@@ -1341,25 +1341,24 @@ box(0,60,2700,2300,220,CEIL, mat.cab);                                         /
 // 厨房
 box(-725,4750,0,970,5350,900, mat.cab); box(-725,4740,900,970,5350,940, mat.cabD);
 tallBox(370,4690,0,970,5350,1860, mat.white); box(380,4680,300,960,4700,1700, new THREE.MeshStandardMaterial({color:0xdcdcdc, roughness:.35, metalness:.5}));   // 雪柜（示範單位：靠大门端）
-// 舱门：圆形玻璃门 + 深色圈，凸出前脸 2 cm，轴向朝室内(-y)
-function porthole(cx, cy, cz, r){
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 32), mat.dark);
-  ring.rotation.x = Math.PI/2; ring.position.set(cx*M, cz*M, -(cy-15)*M); ring.castShadow = true; groups.stuff.add(ring);
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(r*0.78, r*0.78, 0.012, 32), new THREE.MeshPhysicalMaterial({color:0x8fb3c9, roughness:.05, metalness:.1, transparent:true, opacity:.55}));
-  glass.rotation.x = Math.PI/2; glass.position.set(cx*M, cz*M, -(cy-32)*M); groups.stuff.add(glass);
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(r*0.7, r*0.7, 0.02, 24), new THREE.MeshStandardMaterial({color:0x5c6670, roughness:.6, metalness:.5}));
-  drum.rotation.x = Math.PI/2; drum.position.set(cx*M, cz*M, -(cy+10)*M); groups.stuff.add(drum);
+// 舱门：圆形玻璃门 + 深色圈，凸出前脸 2 cm；axis 'y'=门朝室内(-y)，'x'=门朝 +x
+function porthole(cx, cy, cz, r, axis){
+  const mk = (rad, th, m) => { const g = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, th, 32), m); if (axis==='x') g.rotation.z = Math.PI/2; else g.rotation.x = Math.PI/2; return g; };
+  const off = (d) => axis==='x' ? [ (cx+d)*M, cz*M, -cy*M ] : [ cx*M, cz*M, -(cy-d)*M ];
+  const ring = mk(r, 0.03, mat.dark); ring.position.set(...off(15)); ring.castShadow = true; groups.stuff.add(ring);
+  const glass = mk(r*0.78, 0.012, new THREE.MeshPhysicalMaterial({color:0x8fb3c9, roughness:.05, metalness:.1, transparent:true, opacity:.55})); glass.position.set(...off(32)); groups.stuff.add(glass);
+  const drum = mk(r*0.7, 0.02, new THREE.MeshStandardMaterial({color:0x5c6670, roughness:.6, metalness:.5})); drum.position.set(...off(-10)); groups.stuff.add(drum);
 }
-// 干衣机（台上）：机身 + 前脸 + 舱门 + 顶部旋钮
-box(-700,4780,940,-100,5350,1790, mat.white); box(-705,4770,940,-95,4782,1790, new THREE.MeshStandardMaterial({color:0xf7f7f5, roughness:.35}));
-porthole(-400, 4770, 1330, 0.235); box(-680,4772,1690,-560,4790,1740, mat.dark); box(-540,4772,1700,-300,4790,1730, mat.steel);
-// 洗衣机（嵌于柜下）：前脸门板 + 舱门（Siemens 二合一 WK14 嵌入式）
-box(-715,4728,120,-135,4752,880, new THREE.MeshStandardMaterial({color:0xf7f7f5, roughness:.35}));
-porthole(-425, 4728, 500, 0.235); box(-700,4726,820,-560,4740,860, mat.dark);
-box(-80,4880,900,340,5220,930, mat.steel);                                    // 水槽
-box(-725,3700,0,-125,4690,900, mat.cab); box(-725,3690,900,-125,4700,940, mat.cabD);   // L 段（示範單位证实）
-box(-680,3900,940,-170,4500,948, mat.black);                                  // 电磁炉（L 段，业主拆）
-box(-725,3800,2150,-125,4600,2900, mat.cab);                                  // L 段上柜+抽油烟机位
+const front = new THREE.MeshStandardMaterial({color:0xf7f7f5, roughness:.35});
+// 洗衣机（嵌于 L 段柜下，门朝客厅 +x）—— 位置以开发商实际来去水位为准
+box(-147,3720,120,-125,4320,880, front); porthole(-125, 4020, 500, 0.235, 'x'); box(-140,3760,820,-127,3900,860, mat.dark);
+// 干衣机（放 L 段台面上、洗衣机正上方）
+box(-700,3720,940,-100,4320,1790, mat.white); box(-100,3725,940,-88,4315,1790, front);
+porthole(-88, 4020, 1330, 0.235, 'x'); box(-90,3760,1690,-70,3880,1740, mat.dark); box(-90,3900,1700,-70,4140,1730, mat.steel);
+// 水槽（沿墙长段，紧邻转角）
+box(-80,4880,900,380,5220,930, mat.steel);
+box(-725,3700,0,-125,4690,900, mat.cab); box(-725,3690,900,-125,4700,940, mat.cabD);   // L 段柜体+台面（示範單位证实 L 形；灶已拆，整段成台面）
+box(-725,3800,2150,-125,4600,2900, mat.cab);                                  // L 段上柜
 box(-725,4750,2150,970,5350,2900, mat.cab);                                   // 沿墙上柜
 // ---------- BR ----------
 box(-295,150,0,-75,890,440, mat.server); box(-292,150,20,-80,175,420, mat.dark);
@@ -1394,7 +1393,7 @@ label('T630 + UPS · 贴客厅共墙', -185, 750, 1000, .9);
 label('通顶储物柜 0.6×2.05', -1825, 1000, 3050, .9);
 label('地台床 2.0×1.65 · 6ft2 床褥', -3225, 800, 1000);
 label('衣柜 0.6 深 趟门', -3600, 2700, 3050, .9);
-label('雪柜(靠门端)', 670, 5000, 2000, .8); label('洗衣机(嵌柜下,圆门朝厅) + 干衣机(台上)', -420, 5050, 1950, .8); label('电磁炉(L段) → 拆成台面', -425, 4200, 1300, .8);
+label('雪柜(靠门端)', 670, 5000, 2000, .8); label('洗衣机(嵌,门朝厅)', -125, 4020, 1000, .8); label('干衣机(台上)', -100, 4020, 1900, .8); label('水槽', 150, 5050, 1100, .8); label('L段：灶拆成台面', -425, 4500, 1300, .8);
 label('大门 1.1 m', 2500, 4800, 2350, .8);
 label('露台 + 工作平台 · 不可封', 1150, -1000, 1400, .85);
 
