@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>海瑅灣 69C 三维方案</title>
+<title>海瑅灣 69C · V7 空间验证</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <style>
@@ -71,18 +71,34 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Avenir Next","PingFang
   #stage{order:1}
 }
 @media (prefers-reduced-motion: reduce){ .anim{transition:none} }
+#app{grid-template-columns:340px 1fr;height:100dvh}.lbl{font-size:12px}.views button,.tog button,.note{font-size:14px}.tog button{min-height:42px}.tog button span.s{font-size:12px}#validation-result{margin-top:10px;border-left:3px solid var(--sky)}#validation-result p{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;font-size:14px}details .note p{margin:8px 0}button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:3px}@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:52dvh 48dvh}#panel{max-height:none}#panel header{padding:10px 16px}#panel footer{display:none}#hint{max-width:90%;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="panel">
     <header>
-      <h1><small>海瑅灣 I · 第 2 座(2A) 69 楼 C 室</small>三维方案 C</h1>
-      <p class="sub">方案 V6 · 按楼书 p49 结构尺寸 1:1 建模；家具为定案尺寸。拖动旋转，滚轮缩放，右键平移。</p>
+      <h1><small>海瑅灣 I · 第 2 座(2A) 69 楼 C 室</small>V7 · 空间验证</h1>
+      <p class="sub">楼书结构尺寸为底图，家具为方案假设。先看通行与开启空间，再确认订造尺寸。</p>
     </header>
     <div class="scroll">
       <div class="lbl">视角</div>
       <div class="views" id="views"></div>
+      <div class="lbl">方案验证</div>
+      <div class="tog" id="validation-controls">
+        <button id="depthToggle" aria-pressed="false">桌深 <span class="s">800 mm · 方案 A</span></button>
+        <button id="chairToggle" aria-pressed="false">办公椅 <span class="s">坐姿</span></button>
+        <button id="storageToggle" aria-pressed="false">床下储物 <span class="s">关闭</span></button>
+        <button id="deskToggle" aria-pressed="false">升降桌 <span class="s">坐姿 750 mm</span></button>
+        <button id="sofaToggle" aria-pressed="false">沙发 <span class="s">收拢</span></button>
+        <button id="measureToggle" aria-pressed="true">净距 <span class="s">显示</span></button>
+      </div>
+      <div id="validation-result" class="note" role="status" aria-live="polite"></div>
+      <details><summary>尺寸依据 / 待确认项</summary><div class="note">
+      <p><b>楼书：</b>2026-02-26 版，PDF 第49页 / 印刷46页，2A座65–71楼C室。BR 2050×2050、客厅宽2650，均为结构尺寸。</p>
+      <p><b>模型假设：</b>净高2900；窗形、厨房及设备位置沿用V6示意，未按2A-C交付图复核。模型净距未扣饰面、踢脚及安装公差。</p>
+      <p><b>实测：</b>尚无。收楼后复核墙、梁、门窗、来去水与插座。床垫、沙发展开、椅子和投影机需用实物规格替换。</p>
+      <p><b>机房：</b>温度告警不代替散热。需补设备功耗、进排风、关门空调及检修方案。</p></div></details>
       <div class="lbl">显示</div>
       <div class="tog">
         <button id="tScreen" class="on">幕布 <span class="s">放下</span></button>
@@ -95,13 +111,13 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Avenir Next","PingFang
       <div class="lbl">关键数字</div>
       <div class="facts">
         <div><b>客厅主区</b><span>2.65 × 3.03 m</span></div>
-        <div><b>净高</b><span>≈ 3.0 m</span></div>
+        <div><b>净高</b><span>2.9 m · 假设</span></div>
         <div><b>幕布</b><span>100″ · 2.21 m 宽</span></div>
         <div><b>视距</b><span>2.0 坐 / 2.15 躺</span></div>
-        <div><b>升降桌</b><span>1.8 × 0.9 m</span></div>
+        <div><b>升降桌</b><span id="deskFact">1.8 × 0.8 m</span></div>
         <div><b>沙发</b><span>1.90 × 1.0 m</span></div>
         <div><b>BR</b><span>2.05 × 2.05 m</span></div>
-        <div><b>MBR 床</b><span>地台 墙到墙 × 深 1.85</span></div>
+        <div><b>MBR 床</b><span>混合储物 · 深 1.85</span></div>
         <div><b>网络</b><span>BR=MDF · PC 100G</span></div>
         <div><b>预算(V6)</b><span>17.7–29.7 万</span></div>
       </div>
@@ -117,7 +133,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Avenir Next","PingFang
         </ul>
       </div>
     </div>
-    <footer>方案 V6（2026-08-23）。几何精确、材质示意；窗形/厨房 L 形/雪柜位按 2B-F 示範單位实拍校对；全部木作收楼激光复尺后下单。</footer>
+    <footer>V7 · 2026-09-12 · 方案验证，非施工图。预算沿用 V6，尚未因本版改动重算。</footer>
   </aside>
   <div id="stage">
     <div id="viewname"></div>
@@ -1333,7 +1349,8 @@ box(1090,5000,0,1500,5350,1200, mat.cab);
 box(0,200,120,1000,2100,450, mat.fabric); box(0,200,450,220,2100,930, mat.fabricD);
 box(0,200,120,1000,320,660, mat.fabricD); box(0,1980,120,1000,2100,660, mat.fabricD);
 box(220,320,450,1000,1980,540, mat.fabricD);
-box(1750,2450,700,2650,4250,750, mat.oak);                                    // 桌面
+const deskStart = groups.stuff.children.length;
+const deskTop = box(1750,2450,700,2650,4250,750, mat.oak);                                    // 桌面
 box(1880,2520,0,1980,4180,700, mat.dark); box(2470,2520,0,2570,4180,700, mat.dark);   // 桌腿
 [2900,3400,3900].forEach((yc,i)=>{ [850,1200].forEach((zb,j)=>{
   box(2600,yc-250,zb,2622,yc+250,zb+300, mat.black);
@@ -1343,6 +1360,8 @@ box(1880,2520,0,1980,4180,700, mat.dark); box(2470,2520,0,2570,4180,700, mat.dar
 });});
 box(1980,3820,560,2280,4120,640, mat.net);                                     // 桌下 PDU（随桌升降）
 box(1790,2500,750,1990,2640,790, mat.net);                                     // Wi-Fi7 桌面路由器（AP 模式）
+const deskItems = groups.stuff.children.slice(deskStart);
+const deskOriginal = deskItems.map(o=>o.position.clone());
 box(2350,50,2760,2500,2450,CEIL, mat.black);                                   // 幕壳
 const screenGroup = new THREE.Group(); groups.stuff.add(screenGroup);
 { box(2382,140,650,2398,2360,1895, mat.black, screenGroup);
@@ -1390,11 +1409,21 @@ box(-295,950,0,-75,1350,400, mat.net);
   box(-295,950,400,-75,1350,760, mat.net); }             // 机架层设备（ONT/路由/配线/交换）
 box(-1500,1930,2300,-900,2050,2600, mat.white);                                // 冷气
 // ---------- MBR ----------
-box(-4250,0,0,-2200,1850,350, mat.cab); box(-4165,10,350,-2285,1840,570, mat.mattress);
-{ const df = new THREE.MeshStandardMaterial({color:0xcdbfa6, roughness:.65}); const w = 2050/4;
-  for (let i=0;i<4;i++){ const x0 = -4250 + i*w + 15, x1 = -4250 + (i+1)*w - 15;
-    box(x0,1850,40,x1,1872,310, df); box((x0+x1)/2-120,1872,150,(x0+x1)/2+120,1890,175, mat.steel); } }   // 地台抽屉面板 ×4 + 拉手
-box(-4165,30,570,-3200,370,700, mat.white); box(-3250,30,570,-2285,370,700, mat.white);   // 枕头
+box(-4250,0,0,-2200,1850,35, mat.cab);
+box(-4250,0,35,-4230,1850,350,mat.cab);box(-2220,0,35,-2200,1850,350,mat.cab);
+box(-3200,0,35,-3185,1835,350,mat.cab);box(-3200,0,325,-2200,1835,350,mat.cab); box(-4165,10,350,-2285,1840,570, mat.mattress);
+// V7：左侧储物从上方取物，右侧两只独立浅抽屉。
+const drawerParts=[];
+for(const [x0,x1] of [[-3185,-2720],[-2680,-2220]]){
+ const g=new THREE.Group(); groups.stuff.add(g); drawerParts.push(g);
+ box(x0,1400,45,x1,1835,75,mat.cab,g);
+ box(x0,1835,40,x1,1855,310,mat.oak,g);
+ box(x0+25,1855,150,x1-25,1870,165,mat.steel,g);
+}
+const liftLid=new THREE.Group();liftLid.position.set(-4.25,.35,0);groups.stuff.add(liftLid);
+box(0,0,0,1050,1850,25,mat.oak,liftLid);
+const mattressMesh=groups.stuff.children.find(o=>o.material===mat.mattress);
+// 开启演示隐藏床垫；实际需移开床垫，不代表带床垫整体升降。
 // 床头侧墙 通顶趟门柜 1.1 长 × 0.65 深
 tallBox(-4250,1850,0,-3600,2950,CEIL, mat.cab); tallBox(-3610,1850,0,-3600,2950,CEIL, mat.cabD);
 // 顶墙 开放双杆挂区（B 案：退出转角，650 宽 × 杆深 550）——上顶板放行李箱
@@ -1428,14 +1457,14 @@ box(100,-700,1200,450,-350,1900, mat.water); box(-600,-1300,0,-100,-400,800, mat
 // ---------- 标注 ----------
 label('电动沙发 1.90 m wall-hugger · 背靠 BR 墙', 500, 1150, 1250);
 label('100″ 电动幕 · 视距 2.0 m', 2380, 1250, 2150);
-label('升降桌 1.8×0.9 · 6×22″ 向门侧偏置', 2200, 3400, 1900);
+label('升降桌1800 · 800/900可比 · 六屏', 2200, 3400, 1900);
 label('桌下 PDU 随桌升降 · ONT/路由/交换机全在 BR', 2100, 3950, 900);
-label('短焦投影 · 吊天花', 550, 1350, 2500, .9);
+label('投影吊装 · 机型待核', 550, 1350, 2500, .9);
 label('T630 + UPS · 贴客厅共墙', -185, 750, 1000, .9);
 label('设备储物墙 0.6 深 · 四层 · 梯位在吊柜内', -400, 900, 3050, .9);
-label('地台床 墙到墙×深1.85 · 香港King 1830×1880 · 下 4 抽屉', -3225, 900, 1000);
+label('地台深1850 · 左上翻 / 右两抽屉 · 床垫余量待核', -3225, 900, 1000);
 label('侧柜 1.1×0.65 通顶 ＋ 顶墙开放双杆挂区（B案）', -3500, 2500, 3050, .9);
-label('雪柜(靠门端)', 670, 5000, 2000, .8); label('洗衣机(嵌,门朝厅)', -125, 4020, 1000, .8); label('干衣机(台上)', -100, 4020, 1900, .8); label('水槽', 150, 5050, 1100, .8); label('L段：灶拆成台面', -425, 4500, 1300, .8);
+label('雪柜(靠门端)', 670, 5000, 2000, .8); label('洗衣机(嵌,门朝厅)', -125, 4020, 1000, .8); label('干衣机(台上)', -100, 4020, 1900, .8); label('水槽', 150, 5050, 1100, .8); label('L段灶具 / 干衣机 · 待交付图核对', -425, 4500, 1300, .8);
 label('大门 1.1 m', 2500, 4800, 2350, .8);
 label('露台 + 工作平台 · 不可封', 1150, -1000, 1400, .85);
 
@@ -1453,17 +1482,17 @@ const VIEWS = [
   {k:'1', name:'全景轴测', pos:[-2.2, 9.2, 5.2], tgt:[-0.7, 0.2, -2.7], cut:true, fov:44,
    note:'<h3>全户型俯瞰</h3><ul><li>MBR（左）· BR 机房（中）· 客厅（右），窗墙在前，朝东南。</li><li>墙剖切到 0.4 m 便于看内部；切到「完整」可看真实层高。</li></ul>'},
   {k:'2', name:'客厅', pos:[-1.1, 4.3, 1.4], tgt:[1.5, 0.3, -2.7], cut:true, fov:50,
-   note:'<h3>客厅一眼看全</h3><ul><li>沙发背靠 BR 墙，正对入户墙前的 100″ 幕；桌 1.8 m 严丝合缝卡在幕壳与门洞之间。</li><li>ONT/路由/交换机全在 BR，桌下只有 PDU；大变焦 4K 机吊沙发上方，距幕 2.10–2.40 m。</li></ul>'},
+   note:'<h3>客厅一眼看全</h3><ul><li>沙发背靠 BR 墙，正对入户墙前的 100″ 幕；桌长1.8 m；幕壳、门洞与安装余量待实测。</li><li>ONT/路由/交换机全在 BR，桌下只有 PDU；大变焦 4K 机吊沙发上方，距幕 2.10–2.40 m。</li></ul>'},
   {k:'3', name:'沙发视角', pos:[0.28, 1.1, -1.2], tgt:[2.6, 1.05, -1.3], cut:false, fov:78, labels:false,
-   note:'<h3>坐在沙发上</h3><ul><li>幕 2.0 m 外，正对零偏轴；打游戏刚好，看电影偏近——可把画面缩到 90″。</li><li>左手边是桌和 6 屏（在幕左缘之外，不挡）；右手边整面落地玻璃。</li></ul>'},
+   note:'<h3>坐在沙发上</h3><ul><li>幕 2.0 m 外，正对零偏轴；100″水平视角约58°；90″或100″需模拟体验，投影机投射比需另核。</li><li>左手边是桌和 6 屏（在幕左缘之外，不挡）；右手边整面落地玻璃。</li></ul>'},
   {k:'4', name:'桌前', pos:[1.15, 1.55, -3.6], tgt:[2.65, 1.1, -3.35], cut:false, fov:70, labels:false,
    note:'<h3>工作位</h3><ul><li>3×2 六块 22″，外轮廓 1.35–1.45 m，向门侧偏置，与幕布留 ≥100–150 mm。</li><li>桌下只有 PDU（随桌升降）；100G 光纤从 BR 直连 PC，Wi-Fi 7 路由器摆桌面高处。</li></ul>'},
   {k:'5', name:'门口进来', pos:[2.35, 1.6, -5.0], tgt:[0.6, 0.9, -2.0], cut:false, fov:80, labels:false,
-   note:'<h3>进门第一眼</h3><ul><li>桌旁入口通道 0.58 m，但左手厨房地面整片开放，实际斜穿过去。</li><li>正前方是过道条 → 浴室/两房；右手就是桌和幕。</li></ul>'},
+   note:'<h3>进门第一眼</h3><ul><li>请切换坐姿与退椅，检查工作位侧通行。标示为该截面模型净距，不代表全程最窄通道。</li><li>正前方是过道条 → 浴室/两房；右手就是桌和幕。</li></ul>'},
   {k:'6', name:'BR 机房', pos:[-0.3, 4.2, 0.6], tgt:[-1.15, 0.3, -1.1], cut:true, fov:48,
-   note:'<h3>BR：机房 + 工作间</h3><ul><li>客厅共墙＝设备储物墙四层：0–0.8 T630+UPS ｜ 0.8–1.25 机架（ONT/路由/配线/交换）｜ 1.25–1.65 配件 ｜ 1.65–顶 封闭吊柜（含梯位竖槽）。</li><li>V6：MBR 共墙留白；不做通风格栅，改 Zigbee 温湿度 + HA（30 °C 提醒 / 32 °C 告警）。</li></ul>'},
+   note:'<h3>BR：机房 + 工作间</h3><ul><li>客厅共墙＝设备储物墙四层：0–0.8 T630+UPS ｜ 0.8–1.25 机架（ONT/路由/配线/交换）｜ 1.25–1.65 配件 ｜ 1.65–顶 封闭吊柜（含梯位竖槽）。</li><li>MBR 共墙留白；温湿度仅用于告警。关门运行的散热、空调控制及设备检修空间尚待设计。</li></ul>'},
   {k:'7', name:'MBR', pos:[-2.2, 4.0, 1.9], tgt:[-3.3, 0.3, -1.6], cut:true, fov:48,
-   note:'<h3>MBR：地台床横放</h3><ul><li>地台墙到墙 × 深 1.85，香港 King 6呎×6呎2（1830×1880）嵌入，下面全抽屉；长边上下床。</li><li>⚠ 床前净通道只剩 550–600；侧柜 1.1×0.65 与顶墙挂区争转角，本图画的是 B 案（挂区退到 650 宽）。</li></ul>'},
+   note:'<h3>MBR：地台床横放</h3><ul><li>地台深1850，床垫1830×1880横放；对应方向仅20 mm总余量，围边待定。左侧上翻、右侧两抽屉；长边上下床。</li><li>⚠ 床前净通道只剩 550–600；侧柜 1.1×0.65 与顶墙挂区争转角，本图画的是 B 案（挂区退到 650 宽）。</li></ul>'},
   {k:'8', name:'露台看进来', pos:[1.3, 1.5, 1.5], tgt:[0.5, 1.0, -2.6], cut:false, fov:75, labels:false,
    note:'<h3>从露台看客厅</h3><ul><li>幕布沿入户墙垂下，不挡露台趟门；放着幕也能出入。</li><li>露台+工作平台连通 ≈3.5 m²，热水炉挂墙，港例不可封。</li></ul>'},
 ];
@@ -1472,6 +1501,7 @@ const viewsEl = document.getElementById('views'), noteEl = document.getElementBy
 VIEWS.forEach((v,i)=>{ const b=document.createElement('button'); b.innerHTML=`<b>${v.k}</b>${v.name}`; b.onclick=()=>go(i); viewsEl.appendChild(b); });
 function go(i, instant){
   cur = i; const v = VIEWS[i];
+  refreshValidation();
   [...viewsEl.children].forEach((b,j)=>b.classList.toggle('on', j===i));
   noteEl.innerHTML = v.note; vn.innerHTML = `<b>${v.k}</b>${v.name}`;
   setWalls(v.cut); setLabels(v.labels !== false);
@@ -1494,6 +1524,65 @@ window.addEventListener('keydown', e => {
   const i = '12345678'.indexOf(e.key); if (i>=0) go(i);
   if (e.key==='s'||e.key==='S') tS.click(); if (e.key==='w'||e.key==='W') tW.click(); if (e.key==='l'||e.key==='L') tL.click();
 });
+
+// V7 validation: all furniture envelopes are proposals, not certified clearances.
+const validation={depth:800,chairOut:false,storage:false,standing:false,sofa:false,dimensions:true};
+const chair=new THREE.Group();groups.stuff.add(chair);
+box(-300,-300,420,300,300,490,mat.dark,chair);
+box(-340,-300,490,-280,300,1030,mat.fabricD,chair);
+box(-40,-40,100,40,40,420,mat.steel,chair);
+box(-330,-270,60,330,270,100,mat.dark,chair);
+const footrest=box(1000,340,240,1550,1960,440,mat.fabric);footrest.visible=false;
+const measures=new THREE.Group();scene.add(measures);
+const measureMaterial=new THREE.LineBasicMaterial({color:0x267d99,depthTest:false});
+function clearMeasures(){
+ for(const o of [...measures.children]){measures.remove(o);if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==measureMaterial){if(o.material.map)o.material.map.dispose();o.material.dispose();}}
+}
+function dimension(a,b,text){
+ const pts=[new THREE.Vector3(a[0]/1000,a[2]/1000,-a[1]/1000),new THREE.Vector3(b[0]/1000,b[2]/1000,-b[1]/1000)];
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),measureMaterial);l.renderOrder=11;measures.add(l);
+ const dx=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1]);
+ for(const p of [a,b]){const q=dx?[0,70,0]:[70,0,0];const tick=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3((p[0]-q[0])/1000,p[2]/1000,-(p[1]-q[1])/1000),new THREE.Vector3((p[0]+q[0])/1000,p[2]/1000,-(p[1]+q[1])/1000)]),measureMaterial);tick.renderOrder=11;measures.add(tick);}
+ label(text,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2+100,.88);
+ measures.add(groups.labels.children[groups.labels.children.length-1]);
+}
+function setButton(id,active,text){const b=document.getElementById(id);b.setAttribute('aria-pressed',String(active));b.classList.toggle('on',active);b.querySelector('.s').textContent=text;}
+function refreshValidation(){
+ const v=validation,edge=2650-v.depth;
+ // Keep monitors near the wall; only tabletop width and front support move.
+ deskItems.forEach((o,i)=>{o.position.copy(deskOriginal[i]);o.position.y+=v.standing?.35:0;});
+ deskTop.scale.x=v.depth/900;deskTop.position.x=(2650-v.depth/2)/1000;
+ deskItems[1].position.x=deskOriginal[1].x+(900-v.depth)/1000;
+ chair.position.set((edge-550-(v.chairOut?400:0))/1000,0,-3.35);
+ footrest.visible=v.sofa;
+ drawerParts.forEach(g=>g.position.z=v.storage?-.45:0);
+ liftLid.rotation.x=v.storage?Math.PI*.32:0;
+ mattressMesh.visible=!v.storage;
+ setButton('depthToggle',v.depth===900,`${v.depth} mm · 方案 ${v.depth===800?'A':'B'}`);
+ setButton('chairToggle',v.chairOut,v.chairOut?'后退 400 mm':'坐姿');
+ setButton('storageToggle',v.storage,v.storage?'左上翻 / 右抽屉拉出':'关闭');
+ setButton('deskToggle',v.standing,v.standing?'站姿 1100 mm':'坐姿 750 mm');
+ setButton('sofaToggle',v.sofa,v.sofa?'展开至1550 · 假设':'收拢');
+ setButton('measureToggle',v.dimensions,v.dimensions?'显示':'隐藏');
+ document.getElementById('deskFact').textContent=`1.8 × ${(v.depth/1000).toFixed(1)} m`;
+ const passage=edge-550-(v.chairOut?400:0)-340+125;
+ const bedGap=2450-1870-(v.storage?450:0);
+ const sofaGap=2382-(v.sofa?1550:1000);
+ clearMeasures();measures.visible=v.dimensions;
+ if([0,1,3,4,7].includes(cur))dimension([-125,3350,80],[edge-550-(v.chairOut?400:0)-340,3350,80],`椅背至厨房侧 ${passage} mm · 模型`);
+ if([0,6].includes(cur))dimension([-3000,1870+(v.storage?450:0),150],[-3000,2450,150],`抽屉前至挂区 ${bedGap} mm`);
+ if([0,1,2,7].includes(cur))dimension([v.sofa?1550:1000,1250,500],[2382,1250,500],`沙发前至幕 ${sofaGap} mm`);
+ let notes=[];
+ if(cur===6){notes=[`<b>右抽屉前余量 ${bedGap} mm</b>（挂衣区对应截面）。${v.storage?'抽屉已拉出450 mm；正前方不足站人，需从右侧取物。':'打开储物可检查抽屉取物空间。'}`,'左侧上翻盖避开衣柜；演示移开整块床垫，适合低频储物。上翻五金及承重待深化。','床垫对应方向总余量仅20 mm；此版未扩大床体，实物与围边仍待确认。'];}
+ else if(cur===5){notes=['<b>机房尚未完成散热验证</b>','设备柜沿用V6。请补实际设备外形、功耗、风向和接线弯曲空间，再确认柜深及空调策略。'];}
+ else{notes=[`<b>椅背至厨房侧 ${passage} mm</b>（y=3350截面，${v.chairOut?'退椅':'坐姿'}）。${passage<600?'低于本方案600 mm检查线，标为拥挤。':'不代表全程最窄通道；门扇、取衣及搬运需另核。'}`,`桌深800比900在此截面多100 mm；椅子外形为680×600假设。`,`沙发前至幕 ${sofaGap} mm；展开深1550为假设，须换成所选型号实测值。`];}
+ document.getElementById('validation-result').innerHTML=notes.map(n=>`<p>${n}</p>`).join('');
+}
+for(const [id,key] of [['chairToggle','chairOut'],['storageToggle','storage'],['deskToggle','standing'],['sofaToggle','sofa'],['measureToggle','dimensions']]){
+ document.getElementById(id).onclick=()=>{validation[key]=!validation[key];refreshValidation();};
+}
+document.getElementById('depthToggle').onclick=()=>{validation.depth=validation.depth===800?900:800;refreshValidation();};
+refreshValidation();
 
 window.__go = (p,t,f)=>{ anim=null; camera.position.set(...p); controls.target.set(...t); if(f){camera.fov=f; camera.updateProjectionMatrix();} };
 function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
