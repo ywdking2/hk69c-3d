@@ -12,9 +12,11 @@ module HK69CRender
   def self.pt(x, y, z) Geom::Point3d.new(x.mm, y.mm, z.mm) end
   SHELL_TAGS = %w[结构墙 间隔墙-薄墙 玻璃门窗 门扇 楼板 露台 冷气机平台].freeze
   DROP = ['新·预留线'].freeze
+  # 这些方块在 D5 里换成素材库的真实家具，导出时去掉
+  DROP_OBJ = %w[电动沙发 餐椅 办公椅 圆餐桌 圆桌吊灯 床垫 床头软包].freeze
   CAMS = [['01 客厅·入户看窗', [6450, 5150, 1400], [5300, 300, 1100], 65],
           ['02 客厅·窗边看入户', [5750, 260, 1400], [5900, 5000, 1100], 65],
-          ['03 客厅·餐桌与洗衣角', [6650, 2350, 1450], [3950, 4000, 1150], 62],
+          ['03 客厅·沙发看电视墙', [4700, 1150, 1150], [6860, 1300, 1000], 68],
           ['04 主人房·门口看床头', [2300, 2600, 1450], [200, 1800, 600], 65],
           ['05 主人房·床尾看窗', [1850, 2750, 1400], [900, 0, 1100], 65],
           ['06 睡房电脑室·门口看窗', [3950, 1900, 1450], [2600, 300, 1000], 70]].freeze
@@ -34,8 +36,9 @@ module HK69CRender
       ln = e.layer ? e.layer.name : ''
       junk = e.is_a?(Sketchup::Text) || e.is_a?(Sketchup::Dimension) || e.is_a?(Sketchup::SectionPlane) ||
              e.is_a?(Sketchup::ConstructionLine) || e.is_a?(Sketchup::ConstructionPoint)
-      if junk || !keep.include?(ln)
-        dropped[junk ? e.class.name.split('::').last : ln] += 1
+      swap = e.respond_to?(:name) && DROP_OBJ.any? { |n| e.name.to_s.start_with?(n) }
+      if junk || swap || !keep.include?(ln)
+        dropped[junk ? e.class.name.split('::').last : (swap ? "换素材:#{e.name}" : ln)] += 1
         e.erase!
       end
     end
