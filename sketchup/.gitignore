@@ -1,0 +1,6 @@
+build.log
+build_done
+*.skb
+build_status.json
+preview/overlay-check.png
+preview/elevation-window-heights.png

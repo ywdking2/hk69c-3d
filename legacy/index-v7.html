@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>海瑅灣 69C · V7 空间验证</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{
+  --bg:#ebe6dc; --panel:#f6f3ec; --panel-2:#e3ddd0; --line:#d3cbbc;
+  --ink:#1f2125; --ink-2:#4a4c50; --mute:#84807a;
+  --accent:#b8752c; --accent-ink:#ffffff; --sky:#4f7f9c;
+  --scene-a:#e6e0d4; --scene-b:#cfc7b8;
+  --shadow:0 10px 30px rgba(40,30,10,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181d; --panel:#1c2026; --panel-2:#252a31; --line:#343a43;
+    --ink:#e8e4dc; --ink-2:#c2bdb3; --mute:#8b877f;
+    --accent:#d9964a; --accent-ink:#1a120a; --sky:#7fb0cc;
+    --scene-a:#1d2228; --scene-b:#0f1216;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181d; --panel:#1c2026; --panel-2:#252a31; --line:#343a43;
+  --ink:#e8e4dc; --ink-2:#c2bdb3; --mute:#8b877f;
+  --accent:#d9964a; --accent-ink:#1a120a; --sky:#7fb0cc;
+  --scene-a:#1d2228; --scene-b:#0f1216;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:300px 1fr;height:100vh}
+#panel{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#panel header{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+#panel h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.01em;text-wrap:balance}
+#panel h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+#panel .sub{margin:6px 0 0;color:var(--ink-2);font-size:12.5px}
+#panel .scroll{overflow:auto;padding:14px 20px 18px;flex:1;min-height:0}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
+.lbl:first-child{margin-top:0}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.views button,.tog button{appearance:none;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center}
+.views button b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:var(--mute);font-weight:500;min-width:12px}
+.views button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.views button.on b{color:var(--accent-ink);opacity:.8}
+.views button:focus-visible,.tog button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.tog{display:flex;flex-direction:column;gap:6px}
+.tog button{justify-content:space-between}
+.tog button span.s{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--mute)}
+.tog button.on span.s{color:var(--accent);font-weight:600}
+.note{background:var(--panel-2);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--ink-2)}
+.note h3{margin:0 0 6px;font-size:13.5px;color:var(--ink);font-weight:600}
+.note ul{margin:0;padding-left:16px}
+.note li{margin:3px 0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-variant-numeric:tabular-nums}
+.facts div{border-top:1px solid var(--line);padding-top:6px}
+.facts b{display:block;font-size:11px;color:var(--mute);font-weight:500;letter-spacing:.04em}
+.facts span{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px}
+#panel footer{padding:10px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+#stage{position:relative;min-width:0;background:radial-gradient(120% 90% at 50% 20%,var(--scene-a),var(--scene-b))}
+#stage canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--panel) 75%,transparent);padding:5px 9px;border-radius:6px;pointer-events:none}
+#viewname{position:absolute;left:14px;top:12px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:6px 10px;border-radius:6px;box-shadow:var(--shadow)}
+#viewname b{color:var(--accent);margin-right:6px}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  #panel{order:2;border-right:0;border-top:1px solid var(--line);max-height:46vh}
+  #stage{order:1}
+}
+@media (prefers-reduced-motion: reduce){ .anim{transition:none} }
+#app{grid-template-columns:340px 1fr;height:100dvh}.lbl{font-size:12px}.views button,.tog button,.note{font-size:14px}.tog button{min-height:42px}.tog button span.s{font-size:12px}#validation-result{margin-top:10px;border-left:3px solid var(--sky)}#validation-result p{margin:5px 0}details{margin:12px 0}summary{cursor:pointer;font-size:14px}details .note p{margin:8px 0}button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:3px}@media(max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:52dvh 48dvh}#panel{max-height:none}#panel header{padding:10px 16px}#panel footer{display:none}#hint{max-width:90%;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1><small>海瑅灣 I · 第 2 座(2A) 69 楼 C 室</small>V7 · 空间验证</h1>
+      <p class="sub">楼书结构尺寸为底图，家具为方案假设。先看通行与开启空间，再确认订造尺寸。</p>
+    </header>
+    <div class="scroll">
+      <div class="lbl">视角</div>
+      <div class="views" id="views"></div>
+      <div class="lbl">方案验证</div>
+      <div class="tog" id="validation-controls">
+        <button id="depthToggle" aria-pressed="false">桌深 <span class="s">800 mm · 方案 A</span></button>
+        <button id="chairToggle" aria-pressed="false">办公椅 <span class="s">坐姿</span></button>
+        <button id="storageToggle" aria-pressed="false">床下储物 <span class="s">关闭</span></button>
+        <button id="deskToggle" aria-pressed="false">升降桌 <span class="s">坐姿 750 mm</span></button>
+        <button id="sofaToggle" aria-pressed="false">沙发 <span class="s">收拢</span></button>
+        <button id="measureToggle" aria-pressed="true">净距 <span class="s">显示</span></button>
+      </div>
+      <div id="validation-result" class="note" role="status" aria-live="polite"></div>
+      <details><summary>尺寸依据 / 待确认项</summary><div class="note">
+      <p><b>楼书：</b>2026-02-26 版，PDF 第49页 / 印刷46页，2A座65–71楼C室。BR 2050×2050、客厅宽2650，均为结构尺寸。</p>
+      <p><b>模型假设：</b>净高2900；窗形、厨房及设备位置沿用V6示意，未按2A-C交付图复核。模型净距未扣饰面、踢脚及安装公差。</p>
+      <p><b>实测：</b>尚无。收楼后复核墙、梁、门窗、来去水与插座。床垫、沙发展开、椅子和投影机需用实物规格替换。</p>
+      <p><b>机房：</b>温度告警不代替散热。需补设备功耗、进排风、关门空调及检修方案。</p></div></details>
+      <div class="lbl">显示</div>
+      <div class="tog">
+        <button id="tScreen" class="on">幕布 <span class="s">放下</span></button>
+        <button id="tWalls" class="on">墙体 <span class="s">剖切 0.4 m</span></button>
+        <button id="tLabels" class="on">标注 <span class="s">显示</span></button>
+        <button id="tSun" class="on">阳光 <span class="s">上午·东南</span></button>
+      </div>
+      <div class="lbl">此视角要点</div>
+      <div class="note" id="note"></div>
+      <div class="lbl">关键数字</div>
+      <div class="facts">
+        <div><b>客厅主区</b><span>2.65 × 3.03 m</span></div>
+        <div><b>净高</b><span>2.9 m · 假设</span></div>
+        <div><b>幕布</b><span>100″ · 2.21 m 宽</span></div>
+        <div><b>视距</b><span>2.0 坐 / 2.15 躺</span></div>
+        <div><b>升降桌</b><span id="deskFact">1.8 × 0.8 m</span></div>
+        <div><b>沙发</b><span>1.90 × 1.0 m</span></div>
+        <div><b>BR</b><span>2.05 × 2.05 m</span></div>
+        <div><b>MBR 床</b><span>混合储物 · 深 1.85</span></div>
+        <div><b>网络</b><span>BR=MDF · PC 100G</span></div>
+        <div><b>预算(V6)</b><span>17.7–29.7 万</span></div>
+      </div>
+      <div class="lbl">预算 V6（港币 · 不含 PC/床垫）</div>
+      <div class="note">
+        <ul>
+          <li>咬合段工程 <b>3.7–6.7 万</b>（强电最小必要 + 弱电外判 + 局部天花 + 油漆 + 干衣机格）</li>
+          <li>订造傢俬 <b>7.4–11.1 万</b>（内地订造参考 5.2–7.8 万）</li>
+          <li>设备软装 <b>6.05–10.85 万</b>（投影/拉线幕/soundbar/电动窗帘/干衣机/沙发/升降桌/100G 交换机+模块/灯具 IoT）</li>
+          <li>行政 <b>0.5–1 万</b>；按金 1–3 万可退不计入</li>
+          <li><b>总计 17.65–29.65 万</b>（傢俬内地订造 <b>15.43–26.32 万</b>）</li>
+          <li>可选未计入：换 BR 实心门 / 露台 IP66 / 共墙隔音 / 环绕预埋</li>
+        </ul>
+      </div>
+    </div>
+    <footer>V7 · 2026-09-12 · 方案验证，非施工图。预算沿用 V6，尚未因本版改动重算。</footer>
+  </aside>
+  <div id="stage">
+    <div id="viewname"></div>
+    <div id="hint">1–8 切换视角 · S 幕布 · W 墙体 · L 标注 · 拖动旋转 / 滚轮缩放</div>
+  </div>
+</div>
+
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="app-v7.js"></script>
+</body>
+</html>
