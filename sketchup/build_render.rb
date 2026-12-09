@@ -13,7 +13,9 @@ module HK69CRender
   SHELL_TAGS = %w[结构墙 间隔墙-薄墙 玻璃门窗 门扇 楼板 露台 冷气机平台].freeze
   DROP = ['新·预留线'].freeze
   # 这些方块在 D5 里换成素材库的真实家具，导出时去掉
-  DROP_OBJ = %w[电动沙发 餐椅 办公椅 圆餐桌 圆桌吊灯 床垫 床头软包].freeze
+  DROP_OBJ = %w[电动沙发 餐椅 办公椅 圆餐桌 圆桌吊灯 床垫 床头软包 床头柜 灯带：床头柜底 六屏].freeze
+  # 只去掉组里的某种材质的部件（洗衣机、干衣机的白方块换成 D5 素材，格子本身留着）
+  PART_DROP = { '洗衣机格' => '家具-白', '干衣机格' => '家具-白' }.freeze
   CAMS = [['01 客厅·入户看窗', [6450, 5150, 1400], [5300, 300, 1100], 65],
           ['02 客厅·窗边看入户', [5750, 260, 1400], [5900, 5000, 1100], 65],
           ['03 客厅·沙发看电视墙', [4700, 1150, 1150], [6860, 1300, 1000], 68],
@@ -58,6 +60,38 @@ module HK69CRender
     dark = model.materials['家具-柜体深']
     box(ents, '衣柜趟门中缝', [848, 3017, 80, 852, 3020, 2900], dark, model.layers['新·主人房衣柜'] || wtag) if dark
     log("extras: #{n} frame members + 2 rails")
+    kitchen_extras(model)
+  end
+
+  # 楼书「裝置、裝修物料及設備」（PDF 第 249、254 页）写明、毛坯模型里没有的饰面：
+  # 开放式厨房外露墙面配镜（防溅板），厨柜亮光漆门板；客厅连开放式厨房、露台趟门一边，以及厨柜脚下，地板圆边是复合石。
+  # 门板分缝、尺寸是示意（楼书不给），收楼以实物为准。
+  def self.kitchen_extras(model)
+    ents = model.entities
+    mk = lambda do |nm, rgb|
+      m = model.materials[nm] || model.materials.add(nm)
+      m.color = Sketchup::Color.new(*rgb)
+      m
+    end
+    tag = model.layers['厨卫·发展商（示意）'] || model.layers.add('厨卫·发展商（示意）')
+    mirror = mk.call('厨房镜面', [200, 205, 210])
+    door = mk.call('厨柜门-亮光', [238, 236, 232])
+    stone = mk.call('复合石', [214, 208, 198])
+    # 镜面防溅板：台面 940 到吊柜底 2150；顶墙一段、浴室墙一段
+    box(ents, '厨房镜面防溅板 顶墙', [3625, 5317, 940, 4720, 5325, 2150], mirror, tag)
+    box(ents, '厨房镜面防溅板 浴室墙', [3625, 4242, 940, 3633, 5317, 2150], mirror, tag)
+    # 门板：18 厚，分缝 3
+    [[4279, 4657, 100, 4717, 4675, 880], [4276, 4245, 100, 4294, 4672, 880],
+     [3978, 4957, 2153, 4346, 4975, 2897], [4349, 4957, 2153, 4717, 4975, 2897],
+     [3975, 4245, 2153, 3993, 4607, 2897], [3975, 4610, 2153, 3993, 4972, 2897]].each_with_index do |b, i|
+      box(ents, "厨柜门板 #{i + 1}", b, door, tag)
+    end
+    # 复合石地边（150 宽、3 高，压在木地板上）
+    [[4276, 3592, 0, 4426, 4675, 3], [4426, 4525, 0, 4720, 4675, 3], [4720, 4515, 0, 5320, 4665, 3],
+     [4250, -165, 0, 6620, -15, 3]].each_with_index do |b, i|
+      box(ents, "复合石地边 #{i + 1}", b, stone, tag)
+    end
+    log('kitchen extras: mirror 2, doors 6, stone 4')
   end
 
   def self.build(model)
@@ -79,6 +113,15 @@ module HK69CRender
       if junk || swap || !keep.include?(ln)
         dropped[junk ? e.class.name.split('::').last : (swap ? "换素材:#{e.name}" : ln)] += 1
         e.erase!
+      end
+    end
+    ents.grep(Sketchup::Group).each do |g|
+      key = PART_DROP.keys.find { |k| g.name.to_s.start_with?(k) }
+      next unless key
+      g.entities.grep(Sketchup::Group).each do |c|
+        next unless c.valid? && c.material && c.material.name == PART_DROP[key]
+        dropped["部件:#{g.name}"] += 1
+        c.erase!
       end
     end
     model.layers.each { |l| l.visible = true }
