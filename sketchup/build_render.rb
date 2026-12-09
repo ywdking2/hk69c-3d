@@ -21,6 +21,45 @@ module HK69CRender
           ['05 主人房·床尾看窗', [1850, 2750, 1400], [900, 0, 1100], 65],
           ['06 睡房电脑室·门口看窗', [3950, 1900, 1450], [2600, 300, 1000], 70]].freeze
 
+  # 轴对齐方块（毫米），渲染专用的补充构件用
+  def self.box(ents, name, b, mat, tag)
+    x0, y0, z0, x1, y1, z1 = b
+    g = ents.add_group
+    g.name = name
+    f = g.entities.add_face(pt(x0, y0, z0), pt(x1, y0, z0), pt(x1, y1, z0), pt(x0, y1, z0))
+    f.reverse! if f.normal.z < 0
+    f.pushpull((z1 - z0).mm)
+    g.material = mat
+    g.layer = tag
+    g
+  end
+
+  # 渲染专用补充：门窗铝框、露台扶手、衣柜趟门中缝。楼书没给型材尺寸，按常见 50 宽 × 70 深示意。
+  # [名称, x0, x1, 窗台, 窗顶, 竖梃 x 列表, 横梃 z 列表]
+  GLAZING = [['主人房窗', 0, 2050, 380, 2500, [683, 1367], [890]],
+             ['睡房窗', 2125, 3525, 380, 2500, [2825], [890]],
+             ['客厅固定玻璃', 4250, 5440, 0, 2400, [], []],
+             ['客厅趟门', 5440, 6620, 0, 2400, [6030], []]].freeze
+  def self.extras(model)
+    ents = model.entities
+    al = model.materials['铝框'] || model.materials.add('铝框')
+    al.color = Sketchup::Color.new(58, 60, 64)
+    wtag = model.layers['玻璃门窗'] || model.layers.add('玻璃门窗')
+    btag = model.layers['露台'] || model.layers.add('露台')
+    n = 0
+    GLAZING.each do |nm, x0, x1, sill, head, muls, trans|
+      parts = [[x0, sill, x1, sill + 50], [x0, head - 50, x1, head], [x0, sill + 50, x0 + 50, head - 50], [x1 - 50, sill + 50, x1, head - 50]]
+      parts += muls.map { |x| [x - 25, sill + 50, x + 25, head - 50] }
+      parts += trans.map { |z| [x0 + 50, z - 25, x1 - 50, z + 25] }
+      parts.each { |xa, za, xb, zb| box(ents, "#{nm} 铝框", [xa, -235, za, xb, -165, zb], al, wtag); n += 1 }
+    end
+    box(ents, '露台扶手', [4250, -1660, 1100, 6375, -1600, 1150], al, btag)
+    box(ents, '露台左挡板扶手', [4230, -1640, 1100, 4290, -300, 1150], al, btag)
+    dark = model.materials['家具-柜体深']
+    box(ents, '衣柜趟门中缝', [848, 3017, 80, 852, 3020, 2900], dark, model.layers['新·主人房衣柜'] || wtag) if dark
+    log("extras: #{n} frame members + 2 rails")
+  end
+
   def self.build(model)
     fur = JSON.parse(File.read(File.join(DIR, 'hk69c_furniture.json'), encoding: 'utf-8'))
     geo = JSON.parse(File.read(File.join(DIR, 'hk69c_shell.json'), encoding: 'utf-8'))
@@ -53,6 +92,7 @@ module HK69CRender
       view.camera = c
       pages.add(nm)
     end
+    extras(model)
     model.commit_operation
     model.layers.purge_unused
     model.definitions.purge_unused
@@ -73,6 +113,16 @@ module HK69CRender
     f.pushpull(150.mm)
     g.material = m
     g.layer = tag
+    # 上层露台 / 冷气机平台的底板（立面图量得上层露台底 ≈ 2455）：挡掉一部分天光，露台才有顶
+    geo['slabs'].select { |sl| %w[balcony acp].include?(sl['k']) }.each do |sl|
+      ug = ents.add_group
+      ug.name = "上层#{sl['name']}底板"
+      uf = ug.entities.add_face(sl['pts'].map { |p| pt(p[0], p[1], 2455) })
+      uf.reverse! if uf.normal.z < 0
+      uf.pushpull(150.mm)
+      ug.material = m
+      ug.layer = tag
+    end
     ok2 = model.save_copy(File.join(OUT, 'hk69c-render.skp'))
     bb = model.bounds
     st = { open: ok1, render: ok2, version: Sketchup.version, groups: ents.grep(Sketchup::Group).size,
