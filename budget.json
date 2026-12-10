@@ -111,9 +111,9 @@
      "high": 7.9
     },
     {
-     "name": "Apple TV 4K（第四代）+ HomePod mini 2 ×4（四声道环绕，兼 HomeKit 中枢）",
+     "name": "Apple TV 4K（第四代）+ HomePod ×4（前置倾向全尺寸、后置 mini 2，四声道环绕，兼 HomeKit 中枢）",
      "low": 0.65,
-     "high": 0.8
+     "high": 1.05
     },
     {
      "name": "电动窗帘（双轨×2，Aqara Zigbee）",
@@ -207,11 +207,11 @@
  ],
  "total": {
   "low": 27.4,
-  "high": 44.58
+  "high": 44.83
  },
  "total_mainland_furniture": {
   "low": 24.09,
-  "high": 39.26
+  "high": 39.51
  },
  "options": [
   {

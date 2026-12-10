@@ -1,6 +1,6 @@
 # 海瑅灣 69C · V8 空间验证
 
-网页版 3D 户型验证（Three.js，无外部依赖），GitHub Pages 从 `main` 发布。现行为 V8：整套工作位进睡房 BR，客厅 LG OLED 83 吋电视 + 4 个 HomePod mini 2 环绕（前一对放电视矮柜、后一对放沙发墙两端小搁板，接新款 Apple TV 4K）+ 沙发 + Ø900 圆餐桌，露台圆茶几 + 两把休闲椅，主人房门后通顶趟门衣柜，厨房洗衣机格上方加干衣机格。原站点：https://ywdking2.github.io/hk69c-3d/
+网页版 3D 户型验证（Three.js，无外部依赖），GitHub Pages 从 `main` 发布。现行为 V8：整套工作位进睡房 BR，客厅 LG OLED 83 吋电视 + 4 个 HomePod 环绕（前一对放电视矮柜、倾向全尺寸，后一对 mini 2 放沙发墙两端小搁板，都正放贴墙，接新款 Apple TV 4K）+ 沙发 + Ø900 圆餐桌，露台圆茶几 + 两把休闲椅，主人房门后通顶趟门衣柜，厨房洗衣机格上方加干衣机格。原站点：https://ywdking2.github.io/hk69c-3d/
 
 ## 预览
 
