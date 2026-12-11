@@ -50,6 +50,11 @@ module HK69CRender
              ['客厅趟门', 5440, 6620, 0, 2400, [6030], []]].freeze
   def self.extras(model)
     ents = model.entities
+    # 壳体里门扇都画在开启 90° 位置；入户门开着时门洞直通室外（窗边看入户看得到海），渲染里关上：绕合页逆时针转 90°
+    ents.grep(Sketchup::Group).select { |g| g.name == '入户门' }.each do |g|
+      g.transform!(Geom::Transformation.rotation(pt(6900, 5275, 0), Geom::Vector3d.new(0, 0, 1), 90.degrees))
+      log('entry door closed')
+    end
     al = model.materials['铝框'] || model.materials.add('铝框')
     al.color = Sketchup::Color.new(58, 60, 64)
     wtag = model.layers['玻璃门窗'] || model.layers.add('玻璃门窗')
