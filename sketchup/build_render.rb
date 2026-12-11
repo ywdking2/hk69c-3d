@@ -42,6 +42,25 @@ module HK69CRender
     g
   end
 
+  # 竖直圆角矩形板（贴 x 向墙）：在 x0 平面上画圆角矩形（y、z 坐标），沿 +x 拉到 x1。渲染专用
+  def self.xplate(ents, name, x0, x1, y0, y1, z0, z1, r, mat, tag, n = 8)
+    pts = []
+    [[y1 - r, z1 - r, 0], [y0 + r, z1 - r, 90], [y0 + r, z0 + r, 180], [y1 - r, z0 + r, 270]].each do |cy, cz, a0|
+      (0..n).each do |k|
+        a = (a0 + 90.0 * k / n) * Math::PI / 180
+        pts << pt(x0, cy + r * Math.cos(a), cz + r * Math.sin(a))
+      end
+    end
+    g = ents.add_group
+    g.name = name
+    f = g.entities.add_face(pts)
+    f.reverse! if f.normal.x < 0
+    f.pushpull((x1 - x0).mm)
+    g.material = mat
+    g.layer = tag
+    g
+  end
+
   # 渲染专用补充：门窗铝框、露台扶手。楼书没给型材尺寸，按常见 50 宽 × 70 深示意。
   # [名称, x0, x1, 窗台, 窗顶, 竖梃 x 列表, 横梃 z 列表]
   GLAZING = [['主人房窗', 0, 2050, 380, 2500, [683, 1367], [890]],
@@ -117,7 +136,13 @@ module HK69CRender
      [2080, 3080, 0, 3520, 5220, 3]].each_with_index do |b, i|                                                   # 地砖
       box(ents, "浴室瓷砖 #{i + 1}", b, i == 7 ? floor_tile : tile, tag)
     end
-    log("kitchen extras: mirror 2+1, doors 9, stone 4, appliances v2, bath v1 tiles 8")
+    # 2026-12-11 傍晚：示范单位是圆角背光镜（D5 素材库的圆角镜都是付费 PRO，自己画）。镜面 600×750、圆角 100，
+    # 离墙砖 20；后面藏一块小一圈的发光板，光打在墙砖上成一圈光晕。洗手盆柜悬空（柜底离地 150），柜底前沿加一条灯带照地
+    bled = mk.call('浴室灯带', [255, 226, 180])   # 单独一个材质槽：D5 里调得比厨房吊柜灯带亮，互不影响
+    xplate(ents, '浴室背光镜 发光板', 2082, 2098, 3144, 3684, 1130, 1820, 80, bled, tag)
+    xplate(ents, '浴室背光镜 镜面', 2100, 2106, 3114, 3714, 1100, 1850, 100, mk.call('浴室镜面', [205, 210, 214]), tag)
+    box(ents, '灯带：浴室盆柜底', [2615, 3095, 144, 2635, 3733, 150], bled, tag)
+    log("kitchen extras: mirror 2+1, doors 9, stone 4, appliances v2, bath v1 tiles 8, backlit mirror + vanity LED")
     match_show_flat(model, ents, mk, tag)
   end
 
