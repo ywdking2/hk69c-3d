@@ -107,15 +107,58 @@ module HK69CRender
     # 浴室镜柜门：用同一种「厨房镜面」材质（D5 里已调成镜面：粗糙度 0.03、金属度 1），贴在镜柜正面
     box(ents, '浴室镜柜镜面门', [2203, 3098, 1153, 2207, 3730, 1897], mirror, tag)
     # 浴室墙地砖（楼书装修物料：墙外露位置铺瓷砖、地面瓷砖及复合石；颜色款式楼书没写，按浅暖灰示意），贴在毛坯内表面上 5 厚，墙砖到假天花 2450
-    tile = mk.call('浴室瓷砖', [226, 223, 217])
+    # 2026-12-11 对照示范单位实拍（未改动交楼标准）：墙是浅灰大板砖、地是灰白云石纹砖
+    tile = mk.call('浴室墙砖', [206, 206, 203])
+    floor_tile = mk.call('浴室地砖', [224, 223, 220])
     [[2075, 3075, 0, 2080, 4625, 2450], [2075, 4625, 0, 2080, 5225, 900], [2075, 4625, 2400, 2080, 5225, 2450],   # 窗墙（窗 900–2400）
      [2075, 5220, 0, 3525, 5225, 2450],                                                                            # 顶墙（淋浴间里）
      [3520, 3075, 0, 3525, 5225, 2450],                                                                            # 浴室 / 厨房隔墙
      [2075, 3075, 0, 2725, 3080, 2450], [2725, 3075, 2100, 3525, 3080, 2450],                                     # 门那面（门洞 2725–3525，高 2100）
      [2080, 3080, 0, 3520, 5220, 3]].each_with_index do |b, i|                                                   # 地砖
-      box(ents, "浴室瓷砖 #{i + 1}", b, tile, tag)
+      box(ents, "浴室瓷砖 #{i + 1}", b, i == 7 ? floor_tile : tile, tag)
     end
     log("kitchen extras: mirror 2+1, doors 9, stone 4, appliances v2, bath v1 tiles 8")
+    match_show_flat(model, ents, mk, tag)
+  end
+
+  # 2026-12-11 用户看了「示范单位实拍 vs 渲染」对照后要求改材质（「改材质」）。示范单位是未改动的交楼标准：
+  # 厨房地柜暖灰哑光、吊柜浅灰亮光且柜底有灯带、防溅是玻璃罩灰米色小砖；浴室盆柜浅褐木纹胶板 + 米色复合石台面。
+  # 按部件高度分：顶不高过台面（940）的算地柜，其余（吊柜、通顶高柜、立板）算吊柜色。
+  KIT_GROUPS = %w[厨柜 雪柜 洗衣机格 干衣机格].freeze
+  def self.match_show_flat(model, ents, mk, tag)
+    low = mk.call('厨柜-地柜哑光', [158, 150, 140])
+    up = mk.call('厨柜-吊柜亮光', [214, 214, 212])
+    n = Hash.new(0)
+    pick = ->(bb) { bb.max.z.to_mm <= 941 ? low : up }
+    ents.grep(Sketchup::Group).each do |g|
+      nm = g.name.to_s
+      if nm.start_with?('厨柜门板')
+        g.material = pick.call(g.bounds); n[g.material.name] += 1
+      elsif KIT_GROUPS.any? { |k| nm.start_with?(k) }
+        g.entities.grep(Sketchup::Group).each do |c|
+          next unless c.material && c.material.name == '家具-柜体'
+          c.material = pick.call(c.bounds); n[c.material.name] += 1
+        end
+      elsif nm.start_with?('浴室 洗手盆柜')
+        body = mk.call('浴室柜-木纹胶板', [150, 133, 116])
+        top = mk.call('浴室台面-复合石', [216, 206, 190])
+        g.entities.grep(Sketchup::Group).each do |c|
+          next unless c.material
+          c.material = { '家具-橡木' => body, '家具-柜体深' => top }[c.material.name] || c.material
+          n[c.material.name] += 1
+        end
+      elsif nm.start_with?('厨房镜面防溅板')
+        g.material = mk.call('厨房防溅-玻璃砖', [192, 186, 176]); n['防溅'] += 1
+      end
+    end
+    # 吊柜底灯带（6 厚、20 宽，贴吊柜底、靠柜门后 40）：顶墙一段、浴室墙一段
+    led = model.materials['家具-灯带'] || mk.call('家具-灯带', [255, 236, 200])
+    box(ents, '灯带：厨房吊柜底 顶墙', [3650, 4995, 2144, 4700, 5015, 2150], led, tag)
+    box(ents, '灯带：厨房吊柜底 浴室墙', [3935, 4250, 2144, 3955, 4970, 2150], led, tag)
+    # 室内门、入户门：示范单位是浅灰米色木纹饰面（平光），渲染原来是胡桃木偏红棕。换一个新材质名，D5 里就是新槽，不再沿用「门扇」的胡桃木
+    dm = mk.call('门扇-浅灰米', [199, 192, 181])
+    ents.grep(Sketchup::Group).select { |g| g.layer && g.layer.name == '门扇' && g.material && g.material.name == '门扇' }.each { |g| g.material = dm; n['门扇'] += 1 }
+    log("match show flat: #{n.inspect} + 2 under-cabinet LED")
   end
 
   def self.build(model)
