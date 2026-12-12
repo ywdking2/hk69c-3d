@@ -175,7 +175,7 @@ assert(elements.clearances.innerHTML.includes('1,170'),
   'V7 净距应包含 MBR 地台前沿到挂区 1,170 mm');
 assert(!elements.clearances.innerHTML.includes('1,250'), 'V7 不应显示 PC 的净距');
 assert(elements.conflicts.innerHTML.includes('碰撞'), 'V7 应显示冲突提示');
-assert(elements.conflicts.innerHTML.includes('睡房门'), 'V7 冲突应点名睡房门');
+assert(elements.conflicts.innerHTML.includes('书房门'), 'V7 冲突应点名书房门');
 assert.notStrictEqual(visibleCount(), pcVisible, 'V7 的家具/线/标注可见集合应变化');
 
 variants[0].onclick();
@@ -237,6 +237,6 @@ const html = read('index.html');
 ['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'app.js'].forEach((script) => {
   assert(html.includes(script), 'index.html 没有引用 ' + script);
 });
-assert(html.includes('V8 · 电脑进睡房'), 'index.html 标题没有改成 V8');
+assert(html.includes('V8 · 电脑进书房'), 'index.html 标题没有改成 V8');
 
 console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、7 个视角、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
