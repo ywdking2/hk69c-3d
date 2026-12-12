@@ -73,9 +73,10 @@ const document = {
   getElementById: (id) => elements[id] || (elements[id] = new Element('div'))
 };
 
+const listeners = {};
 const windowObject = {
   devicePixelRatio: 1,
-  addEventListener() {},
+  addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
   removeEventListener() {},
   matchMedia: () => ({ matches: true }) // 测试里按「减少动态效果」直接跳视角
 };
@@ -195,6 +196,12 @@ for (let i = 0; i < elements.views.children.length; i++) {
 assert.strictEqual(app.groups.full.visible, true, '室内视角应显示完整层高');
 elements.views.children[0].onclick();
 assert.strictEqual(app.state.cut, true, '回到鸟瞰应恢复剖切');
+// 键盘 1–8（12-13：按键一度只认 1–7，第 8 个视角按 8 没反应）
+for (let i = 0; i < app.views.length; i++) {
+  (listeners.keydown || []).forEach((fn) => fn({ key: app.views[i].k, target: { tagName: 'BODY' } }));
+  assert.strictEqual(app.currentView, i, '按 ' + app.views[i].k + ' 应切到第 ' + (i + 1) + ' 个视角');
+}
+elements.views.children[0].onclick();
 
 /* ---------------- 三个开关 ---------------- */
 
@@ -239,5 +246,6 @@ const html = read('index.html');
   assert(html.includes(script), 'index.html 没有引用 ' + script);
 });
 assert(html.includes('V8 · 电脑进书房'), 'index.html 标题没有改成 V8');
+assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
 console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
