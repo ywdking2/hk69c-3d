@@ -45,6 +45,6 @@ lg = [('#555', '厚墙 ≥150（按结构墙处理）'), ('#d98a2b', '薄墙 75/
 for i, (c, t) in enumerate(lg):
     o.append('<rect x="24" y="%d" width="26" height="12" fill="%s"/><text x="58" y="%d" font-size="13" fill="#333">%s</text>' % (Hh - 150 + i * 22, c, Hh - 139 + i * 22, t))
 o.append('<text x="24" y="30" font-size="18" font-weight="600" fill="#222">海瑅灣 I · 2A 座 69 樓 C 室 · 毛坯户型（楼书结构尺寸，mm）</text>')
-o.append('<text x="24" y="52" font-size="12" fill="#666">来源：售樓說明書 2026-02-26 版 PDF 第 49 页。睡房窗台约 380、窗顶约 2500（立面图量得 ±100）；门洞高、浴室窗、客厅左段玻璃形式为假设。净高 3000（层高 3150 − 楼板 150）。</text>')
+o.append('<text x="24" y="52" font-size="12" fill="#666">来源：售樓說明書 2026-02-26 版 PDF 第 49 页。书房窗台约 380、窗顶约 2500（立面图量得 ±100）；门洞高、浴室窗、客厅左段玻璃形式为假设。净高 3000（层高 3150 − 楼板 150）。</text>')
 o.append('</svg></body></html>')
 open(sys.argv[1], 'w').write('\n'.join(o)); print(W, Hh)
