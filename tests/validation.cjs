@@ -203,6 +203,36 @@ for (let i = 0; i < app.views.length; i++) {
 }
 elements.views.children[0].onclick();
 
+/* ---------------- 标签不出画面 ---------------- */
+// 12-13：手机竖屏（画布约 375×420）上第 8 视角的门顶吊柜标签左半截被裁；锚点贴边时整条标签要留在画面里
+{
+  const aspect0 = app.camera.aspect;
+  app.camera.aspect = 375 / 420;
+  app.camera.updateProjectionMatrix();
+  let shown = 0, shifted = 0;
+  for (let i = 0; i < app.views.length; i++) {
+    app.go(i, true);
+    app.camera.lookAt(app.controls.target);   // 测试里的 OrbitControls 是假的，不会转相机
+    app.camera.updateMatrixWorld();
+    app.layoutLabels();
+    const half = Math.tan(app.camera.fov * Math.PI / 360);
+    app.groups.labels.children.filter((sp) => sp.visible).forEach((sp) => {
+      const p = sp.position.clone().project(app.camera);
+      const w = sp.scale.x / (half * app.camera.aspect), h = sp.scale.y / half;
+      const l = p.x - w * sp.center.x, r = p.x + w * (1 - sp.center.x);
+      const b = p.y - h * sp.center.y, t = p.y + h * (1 - sp.center.y);
+      if (w < 2) assert(l >= -1.0001 && r <= 1.0001, '标签横向出画面：' + app.views[i].name + ' ' + l.toFixed(3) + '…' + r.toFixed(3));
+      if (h < 2) assert(b >= -1.0001 && t <= 1.0001, '标签纵向出画面：' + app.views[i].name + ' ' + b.toFixed(3) + '…' + t.toFixed(3));
+      shown++;
+      if (sp.center.x !== 0.5 || sp.center.y !== 0.5) shifted++;
+    });
+  }
+  assert(shown > 0 && shifted > 0, '窄屏下应有标签贴边被挪进画面（否则这项检查没测到东西）：显示 ' + shown + '、挪过 ' + shifted);
+  app.camera.aspect = aspect0;
+  app.camera.updateProjectionMatrix();
+  app.go(0, true);
+}
+
 /* ---------------- 三个开关 ---------------- */
 
 assert.strictEqual(elements.tWalls.attrs['aria-pressed'], 'true', '剖切开关默认应开');
@@ -248,4 +278,4 @@ const html = read('index.html');
 assert(html.includes('V8 · 电脑进书房'), 'index.html 标题没有改成 V8');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
