@@ -58,7 +58,7 @@ body{
   display:flex;gap:8px;align-items:center;min-height:40px;line-height:1.25;
   transition:background-color .16s ease,border-color .16s ease,color .16s ease;
 }
-.views button:last-child{grid-column:1/-1}
+.views button:last-child:nth-child(odd){grid-column:1/-1}
 .views button b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:var(--mute);font-weight:500;min-width:12px}
 .views button:hover,.seg button:hover,.tog button:hover{background:var(--panel);border-color:var(--mute)}
 .views button.on,.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}

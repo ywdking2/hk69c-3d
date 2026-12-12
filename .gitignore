@@ -6,3 +6,6 @@ sketchup/render/render_status.json
 sketchup/render/sea_done
 sketchup/render/opts_done
 sketchup/render/detail_done
+sketchup/render/vray.log
+sketchup/render/vray_done
+sketchup/render/vray-check-*.png
