@@ -754,9 +754,13 @@
       labelProbe.copy(sp.position).project(camera);
       if (labelProbe.z > 1 || Math.abs(labelProbe.x) > 1.05 || Math.abs(labelProbe.y) > 1.05) { sp.visible = false; return; }
       if (blockedByWall(sp)) { sp.visible = false; return; }
-      var hw = sp.scale.x / (2 * half * aspect) + 0.006;
-      var hh = sp.scale.y / (2 * half) + 0.008;
-      var x = labelProbe.x, y = labelProbe.y;
+      // 标签宽高（NDC）。锚点贴近画面边缘时挪 Sprite 的 center，让整条标签留在画面里
+      // （12-13：手机竖屏上第 8 视角的门顶吊柜标签左半截被裁掉）
+      var w = sp.scale.x / (half * aspect), h = sp.scale.y / half;
+      sp.center.set(fitCenter(labelProbe.x, w), fitCenter(labelProbe.y, h));
+      var hw = w / 2 + 0.006;
+      var hh = h / 2 + 0.008;
+      var x = labelProbe.x + w * (0.5 - sp.center.x), y = labelProbe.y + h * (0.5 - sp.center.y);
       for (var i = 0; i < placed.length; i++) {
         var q = placed[i];
         if (Math.abs(x - q[0]) < hw + q[2] && Math.abs(y - q[1]) < hh + q[3]) { sp.visible = false; return; }
@@ -764,6 +768,13 @@
       placed.push([x, y, hw, hh]);
       sp.visible = true;
     });
+  }
+
+  // 标签在某一轴上占 [p - size·c, p + size·(1 - c)]；在不出 [-1, 1] 的前提下 c 尽量取 0.5（居中）。
+  // c 可以超出 [0, 1]：锚点本身略出画面（容差 1.05 以内）时，整条标签也挪进画面。
+  function fitCenter(p, size) {
+    if (!(size > 0) || size >= 2) return 0.5;
+    return Math.min(Math.max(0.5, 1 - (1 - p) / size), (p + 1) / size);
   }
 
   function tick(now) {
