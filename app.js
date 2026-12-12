@@ -824,6 +824,7 @@
   window.addEventListener('keydown', function (event) {
     var tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (window.HK69C_GALLERY && window.HK69C_GALLERY.isOpen) return;   // 效果图大图开着时按键归 gallery.js
     for (var i = 0; i < VIEWS.length; i++) {
       if (VIEWS[i].k === event.key) { go(i); return; }
     }

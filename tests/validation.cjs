@@ -18,6 +18,7 @@ class Element {
     this.style = {};
     this.attrs = {};
     this.hidden = false;
+    this.disabled = false;
     this.className = '';
     this.innerHTML = '';
     this.textContent = '';
@@ -36,10 +37,14 @@ class Element {
       }
     };
   }
+  get innerHTML() { return this._html; }
+  set innerHTML(value) { this._html = String(value); this.children = []; }   // 同真 DOM：重写 innerHTML 会清掉子节点
   appendChild(child) {
     this.children.push(child);
     return child;
   }
+  focus() { focused = this; }
+  removeAttribute(key) { delete this.attrs[key]; }
   querySelector() {
     return this.span;
   }
@@ -67,6 +72,7 @@ class Element {
   }
 }
 
+let focused = null;
 const elements = {};
 const document = {
   createElement: (tag) => new Element(tag),
@@ -116,9 +122,17 @@ context.THREE.OrbitControls = class {
 vm.runInContext(read('data.js'), context, { filename: 'data.js' });
 assert(windowObject.HK69C && windowObject.HK69C.shell, 'data.js 没能加载');
 
+vm.runInContext(read('renders.js'), context, { filename: 'renders.js' });
+const renders = windowObject.HK69C_RENDERS;
+assert(renders && renders.shots && renders.engines, 'renders.js 没能加载');
+
 vm.runInContext(read('app.js'), context, { filename: 'app.js' });
 const app = windowObject.HK69C_APP;
 assert(app, 'app.js 初始化后没有暴露 HK69C_APP');
+
+vm.runInContext(read('gallery.js'), context, { filename: 'gallery.js' });
+const gallery = windowObject.HK69C_GALLERY;
+assert(gallery, 'gallery.js 初始化后没有暴露 HK69C_GALLERY');
 
 /* ---------------- 初始化与几何 ---------------- */
 
@@ -269,13 +283,83 @@ assert(elements.budget.innerHTML.length > 0, '预算字段缺失时也不应报�
 context.window.HK69C.budget = savedBudget;
 app.renderBudget();
 
+/* ---------------- 效果图（12-13 加：V-Ray / D5 Lite 两套，同 8 个机位） ---------------- */
+
+assert.strictEqual(renders.shots.length, 8, '效果图应列 8 个机位（与 SketchUp 的 8 个场景对应）');
+assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray,d5', '效果图应有 V-Ray、D5 Lite 两套');
+assert.strictEqual(elements.shots.children.length, 8, '面板里应有 8 个效果图缩略图格子');
+assert.strictEqual(elements.renderEngines.children.length, 2, '面板里应有 2 个引擎按钮');
+let renderFiles = 0;
+renders.shots.forEach((shot) => {
+  renders.engines.forEach((en) => {
+    const r = shot[en.key];
+    if (!r || !r.file) return;
+    [r.file, r.thumb].filter(Boolean).forEach((f) => {
+      const full = path.join(root, f);
+      assert(fs.existsSync(full), '效果图文件不存在：' + f);
+      assert(fs.statSync(full).size < 1600 * 1024, '效果图太大（应压成 JPEG）：' + f);
+      assert(/\.jpe?g$/i.test(f), '效果图应是 JPEG：' + f);
+    });
+    assert(r.thumb, '效果图缺缩略图：' + en.key + ' ' + shot.id);
+    renderFiles++;
+  });
+});
+const firstShot = renders.shots.findIndex((shot) => renders.engines.some((en) => shot[en.key] && shot[en.key].file));
+if (renderFiles === 0) {
+  assert.strictEqual(gallery.open(0), false, '还没有效果图时不应打开大图');
+  assert.strictEqual(gallery.isOpen, false, '还没有效果图时大图应保持关闭');
+  assert(elements.shots.children.every((b) => b.disabled), '还没有效果图时缩略图格子都应是「待出」');
+} else {
+  app.go(0, true);
+  const enabled = elements.shots.children.filter((b) => !b.disabled);
+  assert(enabled.length > 0, '有效果图时应有可点的缩略图');
+  enabled[0].onclick();
+  assert.strictEqual(gallery.isOpen, true, '点缩略图应打开大图');
+  assert.strictEqual(elements.lightbox.hidden, false, '大图层应显示');
+  const shot0 = renders.shots[gallery.index];
+  assert.strictEqual(elements.lbImg.src, shot0[gallery.engine].file, '大图应显示对应文件');
+  assert(elements.lbCap.innerHTML.includes(shot0.name), '大图标题应写机位名');
+  assert.strictEqual(focused, elements.lbClose, '打开大图后焦点应在「关闭」上');
+  // 大图开着时数字键归大图，3D 视角不动
+  const view0 = app.currentView;
+  const fire = (key) => (listeners.keydown || []).forEach((fn) => fn({ key, target: { tagName: 'BODY' }, preventDefault() {} }));
+  const with3 = renders.shots.findIndex((s, i) => i === 2 && s[gallery.engine] && s[gallery.engine].file);
+  fire('3');
+  assert.strictEqual(app.currentView, view0, '大图开着时按数字键不应切 3D 视角');
+  if (with3 === 2) assert.strictEqual(gallery.index, 2, '大图里按 3 应跳到 03 机位');
+  const before = gallery.index;
+  fire('ArrowRight');
+  const have = renders.shots.map((s, i) => (s[gallery.engine] && s[gallery.engine].file ? i : -1)).filter((i) => i >= 0);
+  assert.strictEqual(gallery.index, have[(have.indexOf(before) + 1) % have.length], '→ 应换到下一张');
+  fire('ArrowLeft');
+  assert.strictEqual(gallery.index, before, '← 应换回上一张');
+  // 换引擎：只在这张两边都有时才换
+  const other = renders.engines.find((en) => en.key !== gallery.engine).key;
+  const otherHas = !!(renders.shots[gallery.index][other] && renders.shots[gallery.index][other].file);
+  const engine0 = gallery.engine;
+  fire('e');
+  assert.strictEqual(gallery.engine, otherHas ? other : engine0, '按 E 应在两套之间对比同一机位（另一套没有这张就不换）');
+  if (otherHas) assert.strictEqual(elements.lbImg.src, renders.shots[gallery.index][other].file, '换引擎后大图应换成另一套');
+  fire('Escape');
+  assert.strictEqual(gallery.isOpen, false, 'Esc 应关闭大图');
+  assert.strictEqual(elements.lightbox.hidden, true, '关闭后大图层应隐藏');
+  assert.strictEqual(focused, enabled[0], '关闭后焦点应回到点开的缩略图');
+  fire('2');
+  assert.strictEqual(app.currentView, 1, '大图关了以后数字键应恢复切 3D 视角');
+  app.go(0, true);
+}
+
 /* ---------------- 页面接线 ---------------- */
 
 const html = read('index.html');
-['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'app.js'].forEach((script) => {
-  assert(html.includes(script), 'index.html 没有引用 ' + script);
+['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'renders.js', 'app.js', 'gallery.js'].forEach((script) => {
+  assert(html.includes('<script src="' + script + '"></script>'), 'index.html 没有引用 ' + script);
+});
+assert(html.indexOf('src="renders.js"') < html.indexOf('src="gallery.js"'), 'renders.js 要在 gallery.js 之前加载');
+['id="shots"', 'id="renderEngines"', 'id="lightbox"', 'id="lbImg"', 'id="lbClose"'].forEach((id) => {
+  assert(html.includes(id), 'index.html 缺效果图元素 ' + id);
 });
 assert(html.includes('V8 · 电脑进书房'), 'index.html 标题没有改成 V8');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');

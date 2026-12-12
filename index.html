@@ -68,6 +68,37 @@ body{
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .seg button{justify-content:center;text-align:center;font-weight:600;letter-spacing:.01em}
+.seg button .n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10.5px;font-weight:500;opacity:.78}
+
+/* 效果图：面板缩略图 + 大图 */
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.shots button{appearance:none;position:relative;border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:0;overflow:hidden;aspect-ratio:3/2;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .16s ease}
+.shots button:hover{border-color:var(--mute)}
+.shots button:active{transform:translateY(1px)}
+.shots button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.shots button:disabled{cursor:default;transform:none}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.shots b{position:absolute;left:5px;top:3px;font:600 10.5px/1.4 ui-monospace,"SF Mono",Menlo,monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.shots button:disabled b{color:var(--mute);text-shadow:none}
+.shots .todo{font-size:10.5px;color:var(--mute);margin-top:12px}
+.shots-note{margin:7px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
+#lightbox{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(10,11,14,.95);color:#ece8e0}
+#lightbox[hidden]{display:none}
+#lightbox .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+#lbCap{flex:1 1 280px;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35}
+#lbCap b{color:#e0a45c;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;margin-right:8px}
+#lbCap .meta{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#a9a39a}
+#lightbox button{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#ece8e0;border-radius:7px;padding:6px 12px;min-height:36px;font:inherit;font-size:12.5px;cursor:pointer}
+#lightbox button:hover{background:rgba(255,255,255,.15)}
+#lightbox button.on{background:#e0a45c;border-color:#e0a45c;color:#1a120a;font-weight:600}
+#lightbox button:disabled{opacity:.4;cursor:default}
+#lightbox button:focus-visible{outline:2px solid #86b6d0;outline-offset:2px}
+.lb-eng{display:flex;gap:6px}
+#lbStage{min-height:0;padding:0 14px}
+#lbImg{display:block;width:100%;height:100%;object-fit:contain}
+#lightbox .nav{justify-content:center}
+#lbCount{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:#a9a39a;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.lb-hint{font-size:11px;color:#8d877e;margin-left:10px}
 
 .tog{display:flex;flex-direction:column;gap:6px}
 .tog button{justify-content:space-between;min-height:42px}
@@ -131,6 +162,10 @@ details .note{font-size:12px}
   .lbl{margin:14px 0 7px}
   #viewname{left:10px;top:10px;font-size:12px;padding:5px 8px}
   #hint{left:10px;right:10px;bottom:10px;font-size:10.5px;padding:4px 8px}
+  #lightbox .bar{padding:8px 10px}
+  #lbCap{flex-basis:100%;font-size:13px}
+  #lbStage{padding:0 4px}
+  .lb-hint{display:none}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
@@ -147,6 +182,11 @@ details .note{font-size:12px}
     <div class="scroll">
       <div class="lbl">视角</div>
       <div class="views" id="views"></div>
+
+      <div class="lbl">效果图 <span class="count" id="renderMeta"></span></div>
+      <div class="seg" id="renderEngines"></div>
+      <div class="shots" id="shots"></div>
+      <p class="shots-note">同一模型、同 8 个机位，V-Ray 与 D5 Lite 各渲一套。点图看大图，E 键对比两套；只看光线和材质方向，尺寸以 3D 为准。</p>
 
       <div class="lbl">方案</div>
       <div class="seg" id="variants"></div>
@@ -186,9 +226,26 @@ details .note{font-size:12px}
   </div>
 </div>
 
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="效果图">
+  <div class="bar">
+    <div id="lbCap"></div>
+    <div class="lb-eng" id="lbEngines"></div>
+    <button id="lbClose" type="button">关闭</button>
+  </div>
+  <div id="lbStage"><img id="lbImg" alt=""></div>
+  <div class="bar nav">
+    <button id="lbPrev" type="button" aria-label="上一张">←</button>
+    <span id="lbCount"></span>
+    <button id="lbNext" type="button" aria-label="下一张">→</button>
+    <span class="lb-hint">← → 换图 · E 换引擎 · 1–8 跳机位 · Esc 关闭</span>
+  </div>
+</div>
+
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script src="data.js"></script>
+<script src="renders.js"></script>
 <script src="app.js"></script>
+<script src="gallery.js"></script>
 </body>
 </html>
