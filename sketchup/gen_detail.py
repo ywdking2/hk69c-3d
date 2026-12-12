@@ -612,6 +612,48 @@ def tvwall():
     return p
 
 
+# ---------------------------------------------------------------- 客厅悬空电视矮柜（12-12 深夜，照装修公司作品图）
+# 用户看了装修公司一张作品图（通顶木柜墙，电视龛下面一条浅橡木矮柜 + 竖纹背板 + 暗藏灯带），说「离地电视柜 可以用这种」。
+# 尺寸不变：x 4350（格栅面）–4650、y 220（帘盒内侧）–2125（墙端）、z 200–420（离地 200，扫地机能过），走廊端前角 R150。
+# 柜身、台面、门板同一种木（D5 里和电视墙格栅同材质）；正面三扇平板门、缝 3、无拉手按弹：左右是抽屉，中间下翻门
+# （Apple TV、两个双位 13A、USB hub、Cat6A 在这一格）；走廊端是固定的弧形板（外 R150、板厚 18）。
+# 台面后沿贴格栅嵌一条 26 宽铝槽灯带往上洗格栅（图里是电视龛底的灯往下打，我们电视嵌在格栅里、底下没地方藏灯）；
+# 柜底离前沿 40–60 一条灯带往下洗地。柜子怎么挂墙见清单「挂墙」一条（75 厚隔墙，空心就挂在板后钢架上）。
+TK_X0, TK_X1, TK_Y0, TK_Y1, TK_Z0, TK_Z1, TK_R = 4350, 4650, 220, 2125, 200, 420, 150
+TK_T, TK_B = 25, 18                                  # 台面厚、板厚
+TK_FX = TK_X1 - TK_B                                 # 门板背面 x 4632
+TK_GX = TK_X0 + 26                                   # 灯槽前沿 x 4376（台面从这里往前）
+TK_DOORS = ((220, 802), (805, 1387), (1390, 1972))   # 三扇门（缝 3；1975 起是弧形板）
+
+
+def _arc(cx, cy, r, a0, a1, n=12):
+    return [[round(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), 1),
+             round(cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)), 1)] for i in range(n + 1)]
+
+
+def tvcab():
+    m_w, m_in, m_al = '细节-柜门木', '细节-柜体内白', '细节-黑金属'
+    acx, acy = TK_X1 - TK_R, TK_Y1 - TK_R               # 弧心 (4500, 1975)
+    zt = TK_Z1 - TK_T                                    # 台面底 395
+    top = [[TK_GX, TK_Y0], [TK_X1, TK_Y0]] + _arc(acx, acy, TK_R, 0, 90) + [[TK_GX, TK_Y1]]
+    bot = [[TK_X0, TK_Y0], [TK_FX, TK_Y0]] + _arc(acx, acy, TK_R - TK_B, 0, 90) + [[TK_X0, TK_Y1 - TK_B]]
+    endp = _arc(acx, acy, TK_R, 0, 90) + [[TK_X0, TK_Y1], [TK_X0, TK_Y1 - TK_B]] + _arc(acx, acy, TK_R - TK_B, 90, 0)
+    p = [['poly', '电视矮柜 台面（25 厚）', m_w, top, zt, TK_Z1],
+         ['poly', '电视矮柜 底板', m_w, bot, TK_Z0, TK_Z0 + TK_B],
+         ['poly', '电视矮柜 走廊端弧形板（固定，外 R150）', m_w, endp, TK_Z0, zt],
+         box('电视矮柜 窗端侧板', m_w, [TK_X0, TK_Y0, TK_Z0 + TK_B, TK_FX, TK_Y0 + TK_B, zt]),
+         box('电视矮柜 背板', m_in, [TK_X0, TK_Y0 + TK_B, TK_Z0 + TK_B, TK_X0 + 12, TK_Y1 - TK_B, zt]),
+         box('电视矮柜 灯槽铝型材', m_al, [TK_X0, TK_Y0, zt, TK_GX, TK_Y1, TK_Z1 - 2]),
+         box('灯带：电视矮柜台面后沿（往上洗格栅）', '细节-灯带', [TK_X0 + 4, TK_Y0 + 10, TK_Z1 - 2, TK_GX - 4, TK_Y1 - 10, TK_Z1]),
+         box('灯带：电视矮柜底（往下洗地）', '细节-灯带', [TK_FX - 60, TK_Y0 + 20, TK_Z0 - 4, TK_FX - 40, acy, TK_Z0])]
+    for i, (a, b) in enumerate(TK_DOORS):
+        p.append(box(f'电视矮柜 门板 {i + 1}（{"下翻门" if i == 1 else "抽屉"}，按弹）', m_w, [TK_FX, a, TK_Z0, TK_X1, b, zt - 3]))
+    for a in (802, 1387):                              # 中隔板在门缝正后面
+        c = a + 1.5
+        p.append(box(f'电视矮柜 中隔板 y{round(c)}', m_in, [TK_X0 + 12, c - 9, TK_Z0 + TK_B, TK_FX, c + 9, zt]))
+    return p
+
+
 # 键 = 导出文件名（D5 场景资源里按文件名搜，只用英文）
 MODELS = {
     'det-wardrobe': wardrobe(),             # 衣柜：12-12 晚改开放式立杆（原来的两扇趟门 det-wrdoor-l / -r 不要了）
@@ -622,6 +664,7 @@ MODELS = {
     'det-cabdoor': brcab_doors(),           # 书房吊柜门板（名字别以 det-brcab 开头：D5 场景资源按子串搜）
     'det-tvtop': tvtop(),                   # 客厅电视上方吊柜（用户 12-10 否决：打柜难看，留作存档）
     'det-tvwall': tvwall(),                 # 客厅电视背景墙：木格栅 + 电视嵌入凹槽 + 顶部洗墙灯带（12-12 起在 BR 共墙）
+    'det-tvcab': tvcab(),                   # 客厅悬空电视矮柜：三扇平板门 + 弧形端板 + 台面后沿灯槽 + 柜底灯带（12-12 深夜照装修公司作品图）
     'det-gamewall': gamewall(),             # 书房电竞墙：洞洞板 + 键盘 / 耳机 / 手柄 + 背光灯带（客厅共墙靠窗那端 y 350–950）
 }
 
@@ -655,6 +698,7 @@ SWATCHES = {
     'det-desk': ('x', 3300, ['细节-屏幕', '细节-指示灯蓝', '细节-指示灯绿', '细节-黑金属', '细节-机箱', '细节-显示器壳']),  # 桌前一排，面朝门
     'det-brcab': ('x', 3600, ['细节-灯带']),
     'det-tvwall': ('x', 5000, ['细节-灯带']),
+    'det-tvcab': ('x', 5100, ['细节-灯带', '细节-黑金属']),
     'det-gamewall': ('x', 3700, ['细节-灯带', '细节-洞洞孔']),
 }
 if os.environ.get('SWATCH'):
