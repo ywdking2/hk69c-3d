@@ -84,7 +84,10 @@
     '帘': [138, 127, 112],
     '玻璃': [120, 180, 230],
     '冲突': [230, 40, 40],
-    '灯带': [255, 206, 120]
+    '灯带': [255, 206, 120],
+    '古铜': [122, 104, 84],
+    '深木': [92, 64, 46],
+    '石纹': [232, 229, 222]
   };
 
   function colorOf(rgb) {
@@ -95,6 +98,7 @@
   Object.keys(RGB).forEach(function (name) {
     var opts = { color: colorOf(RGB[name]), roughness: 0.84, metalness: 0.02 };
     if (name === '钢') { opts.roughness = 0.34; opts.metalness = 0.62; }
+    if (name === '古铜') { opts.roughness = 0.4; opts.metalness = 0.55; }
     if (name === '服务器') { opts.roughness = 0.5; opts.metalness = 0.38; }
     if (name === '设备') { opts.roughness = 0.55; opts.metalness = 0.3; }
     if (name === '黑') { opts.roughness = 0.55; }

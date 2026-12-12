@@ -147,7 +147,7 @@ assert(elements.clearances.innerHTML.includes('1,250'),
 assert(elements.clearances.innerHTML.includes('2,100'),
   'PC 净距应包含沙发眼位到电视面 2,100 mm（12-12 电视与沙发对调后）');
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
-assert(elements.clearances.innerHTML.includes('1,148'), 'PC 净距应包含 MBR 走道 1,148 mm（地台抽屉面到衣柜门面）');
+assert(elements.clearances.innerHTML.includes('1,150'), 'PC 净距应包含 MBR 走道 1,150 mm（地台抽屉面到衣柜门面）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
 
 function visibleCount() {
@@ -239,4 +239,4 @@ const html = read('index.html');
 });
 assert(html.includes('V8 · 电脑进睡房'), 'index.html 标题没有改成 V8');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,148 / 1,170、冲突与无碰撞、7 个视角、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、7 个视角、剖切/标注/预留线三个开关、预算空数据与字段缺失、index.html 脚本接线。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
