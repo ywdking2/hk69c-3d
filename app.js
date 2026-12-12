@@ -813,8 +813,9 @@
   window.addEventListener('keydown', function (event) {
     var tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    var index = '1234567'.indexOf(event.key);
-    if (index >= 0) { go(index); return; }
+    for (var i = 0; i < VIEWS.length; i++) {
+      if (VIEWS[i].k === event.key) { go(i); return; }
+    }
     var key = (event.key || '').toLowerCase();
     if (key === 'w' && tWalls) tWalls.onclick();
     else if (key === 'l' && tLabels) tLabels.onclick();
