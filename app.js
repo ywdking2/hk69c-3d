@@ -645,7 +645,7 @@
     { k: '3', name: '客厅 · 窗边看入户', pos: [5.15, 1.62, 0.2], target: [6.45, 1.15, -4.55], fov: 72, cut: false },
     { k: '4', name: '客厅 · 入户看窗', pos: [6.35, 1.65, -4.75], target: [5.15, 1.15, -0.3], fov: 72, cut: false },
     { k: '5', name: '电脑室 BR', pos: [4.08, 1.62, -1.92], target: [2.3, 1.05, -1.0], fov: 76, cut: false },
-    { k: '6', name: '主人房 MBR', pos: [2.3, 1.6, -2.6], target: [0.2, 0.45, -2.0], fov: 66, cut: false },
+    { k: '6', name: '主人房 MBR', pos: [2.3, 1.6, -2.6], target: [0.2, 1.0, -1.25], fov: 66, cut: false },
     { k: '7', name: '厨房洗衣角', pos: [6.65, 1.55, -2.35], target: [3.95, 1.2, -4.0], fov: 60, cut: false }
   ];
   var currentView = 0;
