@@ -1,0 +1,963 @@
+# encoding: utf-8
+# 立面交底图：在 V-Ray 拼好的完整模型 render/hk69c-vray.skp 上加 8 面墙的立面场景（竖向剖切、平行投影、
+# 白底黑线、只标硬尺寸和点位）和一张平面索引，再用 LayOut 排成 A3 矢量 PDF（封面、点位表、8 张立面）。
+# 用法：./su_run.sh build_elev.rb elev_done render/hk69c-vray.skp
+#   出图要一两分钟，su_run 等 150 秒没等到会报 TIMEOUT，SketchUp 还在跑，接着等 render/elev_done 出现即可。
+# 产物：render/hk69c-elev.skp（带立面场景，不进仓）；~/Documents/hk69c-renders/v8/elev/ 下的 .layout 和 .pdf（不进仓）。
+# 原模型只读：改动都在内存里，最后 save_copy，不存回 hk69c-vray.skp。
+# 尺寸取模型（hk69c_furniture.json / hk69c_detail.json 同一套坐标，mm）；点位和文字照装修方案文档，
+# 位置没定的写「待定」，不编。
+# 坐标：x 从主人房西墙往入户墙，y 从窗墙内面往里，z 从地面往上。立面横坐标 u：墙垂直 x 轴时 u = y，垂直 y 轴时 u = x。
+require 'json'
+
+module HK69CElev
+  DIR = File.dirname(File.expand_path(__FILE__))
+  RENDER = File.join(DIR, 'render')
+  OUT = File.expand_path('~/Documents/hk69c-renders/v8/elev')
+  SKP = File.join(RENDER, 'hk69c-elev.skp')
+  LOG = File.join(RENDER, 'elev.log')
+  DONE = File.join(RENDER, 'elev_done')
+  DATE = Time.now.strftime('%Y-%m-%d')
+  TITLE = '两房单位 V8 方案 · 立面交底图'
+  FONT = 'PingFang SC'
+  PW = 16.535 # A3 横放，英寸
+  PH = 11.693
+  STUB = 60.0 # 尺寸界线短线长度（模型 mm）
+  CIRC = %w[⓪ ① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ⑪ ⑫ ⑬ ⑭ ⑮].freeze
+
+  # ---------------- 立面数据 ----------------
+  # axis/look：剖切面垂直哪根轴、往哪边看（剖切面法线 = 视线方向，保留视线前方）；sec：剖切位置
+  # clip：视口裁剪 [u0, u1, z0, z1]（模型 mm）；v：竖向尺寸链 [u, [z...], 短线方向]；h/top：横向尺寸链 [z, [u...], 短线方向]
+  # sockets：13A 面板 [u, z, 宽, 高]（中心）；zones：虚线范围 [u0, z0, u1, z1]；dashes：虚线折线；masks：白色遮挡 [u0, z0, u1, z1, 深度]
+  # callouts：图注圈 [编号, [u, z], 引线目标或 nil]
+  ELEVS = [
+    {
+      id: 'E1', name: '客厅·电视墙', scale: 20,
+      view: '站在客厅看电视墙（书房共墙的客厅面）：左手窗、右手走廊口',
+      axis: :x, look: -1, sec: 4700, clip: [-1050, 2165, -1250, 3400],
+      v: [[-420, [0, 200, 420, 630, 1692, 3000]], [-660, [615, 1707]], [-900, [0, 3000]]],
+      h: [[-330, [0, 215, 2061, 2125]], [-560, [0, 220, 2125]], [-790, [0, 438, 1838, 2125]], [-1020, [0, 2125]]],
+      dashes: [[[25, 60], [25, 1100], [1138, 1100]]],
+      callouts: [
+        [1, [1800, 1450]], [2, [1138, 1000]], [3, [330, 850], [25, 850]], [4, [165, 110], [25, 60]],
+        [5, [1650, 300]], [6, [1096, 300]], [7, [690, 520], [438, 500]], [8, [2000, 2750]],
+        [9, [1500, 2528]], [10, [2015, 530], [2015, 419]]
+      ],
+      cnotes: {
+        1 => 'LG OLED 83 吋 G5（机身约 1.85×1.06 m），嵌入格栅凹槽、屏面与格栅面齐平；电视中线离窗墙 1138。',
+        2 => '电视背后：双位 13A＋HDMI 出口＋Cat6A＋32 mm 空管出口，都开在挂架范围内、被机身挡住；按挂架孔距和接口位置定（图上位置示意）。',
+        3 => 'BR 来线（虚线，走线示意）：HDMI 光纤成品线＋Cat6A×2（电视、Apple TV 各一）＋32 mm 空管＋牵引绳，另加一根备用空管；在 40 饰面板后上行到电视背后。',
+        4 => '共墙窗端低位穿墙孔（离地约 60，模型值）；有源 USB 3 线同路进矮柜。收楼确认墙体能否开孔。',
+        5 => '悬空矮柜 1905×300×220，离地 200（扫地机能过）；三扇平板门约 582 宽、缝 3，无拉手按弹：左右抽屉、中间下翻门；走廊端前角 R150 固定弧形板。',
+        6 => '中段下翻门内：2 个双位 13A（前置 HomePod×2、Apple TV、备用）＋USB hub＋Apple TV；柜背开散热孔。',
+        7 => '前置 HomePod 第二代 ×2 放柜面，中心距 1400。',
+        8 => '饰面板 40＋底板 45＋竖木格栅 15（条宽 20、间距 15，约 60 根），总厚 100，通顶；底板和格栅分块可拆（挂条固定），换线整块取下。',
+        9 => '客厅冷气挂机：推定位置，收楼核实。是挂机就格栅照做，托架穿格栅固定，导风板调向上或两侧。',
+        10 => '灯带：格栅顶往下洗墙、矮柜台面后沿 26 宽铝槽往上洗格栅、矮柜底往下洗地；驱动和开关回路强电阶段留（位置待定）。'
+      },
+      notes: [
+        '电视墙整段 2125（窗墙内面到墙端）；线全走饰面板后，墙上不开槽。',
+        '凹槽 1876×1092（比电视四周各大 15），凹槽内保留约 30 厚底板当挂板；G5 机身＋贴墙挂架约 3 cm，以实物为准。',
+        '挂墙：这面共墙约 75 厚，收楼敲墙确认实心还是空心。实心：挂点在凹槽内穿饰面板打重型胀栓；空心或轻质：饰面板后做落地到顶钢架（上下打楼板），电视挂架和矮柜都挂在钢架上。',
+        '墙另一面是书房洞洞板墙（E4），两边挂点错开，别对穿。',
+        '电视型号封墙前锁定：重量、挂架孔距、接口在机身哪一侧，决定出线口开在哪。',
+        '成品 HDMI 线穿管后先点亮测试再封板；HDMI 头约 20 mm，弯位做大弯半径或加过线盒。',
+        '走廊端做 R40 实木圆角收口条。左上角灰块是窗帘盒剖面。'
+      ]
+    },
+    {
+      id: 'E2', name: '客厅·入户墙', scale: 25,
+      view: '站在客厅看入户墙：左手大门、右手窗',
+      axis: :x, look: 1, sec: 5860, clip: [-330, 6650, -1000, 3450],
+      v: [[5850, [0, 200, 750, 2100, 3000]], [6150, [0, 3000]], [2700, [0, 1000, 1300, 2500, 3000], 1]],
+      h: [[-330, [0, 300, 2500, 2890, 4140, 4225, 5325]], [-600, [0, 400, 1000, 1500, 2400, 3290]], [-870, [0, 4225, 5325]]],
+      top: [[3280, [0, 325, 625, 1225, 1575, 2175, 2475, 3450, 4050, 4225]]],
+      sockets: [[400, 1000, 86, 86], [2400, 1000, 86, 86]],
+      zones: [[1000, 120, 1500, 930]],
+      callouts: [
+        [1, [800, 600]], [2, [1250, 600]], [3, [560, 1000]], [3, [2240, 1000]], [4, [400, 1320]], [4, [2400, 1320]],
+        [5, [925, 1900]], [5, [1875, 1900]], [5, [3750, 1900]], [6, [3200, 400]], [7, [3915, 470]], [8, [4030, 1080], [4030, 880]],
+        [9, [3020, 2780], [3290, 3000]], [10, [4825, 1050]], [11, [160, 2200]], [12, [3915, 115]], [13, [5150, 2600]]
+      ],
+      cnotes: {
+        1 => '电动 wall-hugger 沙发约 2.20 m，背靠入户墙：窗端离窗墙 300、门端 2500；选圆角扶手。',
+        2 => '沙发位双位 13A（电动沙发用）：入户墙、离窗墙 1000–1500，不用地插；高度按沙发电机线位定。',
+        3 => '后环绕搁板下 13A ×2（单位）：搁板正下方，中心离窗墙 400 / 2400，中心离地约 1000（靠背顶 930 和搁板底 1080 之间）。',
+        4 => '后环绕搁板 150×150，面高 1100，各放一个 HomePod mini 2（间距 2000）；搁板收楼后坐上去试了再装，1.1–1.3 m 都可。',
+        5 => '挂画 60×120 ×3：底边 1300、顶 2500；沙发上两张间距 350，对沙发中线；边柜上方那张门那侧边离门洞 175。',
+        6 => '入户边柜＋Ø800 圆桌一件，台面 750；圆台面贴墙（圆心离墙 400、距窗墙 3290），独脚 Ø120＋Ø500 底盘。',
+        7 => '边柜沿墙 450×深 350，悬空离地 200：柜后 1 个 13A（喂抽屉插座和灯带驱动）；上抽屉里 1 个 13A＋USB-C。',
+        8 => 'HomeView 桌面款放边柜台面靠墙靠门的角，线从抽屉里的 13A 经台面后角走线孔上去。',
+        9 => '圆桌吊灯：天花出线和开关强电阶段留，出线对圆心；灯底离地 1500（用可调高度吊线）。',
+        10 => '入户门：门洞 1100、门高 2100（模型值）。',
+        11 => '窗帘单向开，收拢在入户墙结构柱前；窗帘盒内 2 个电机电源位（遮光＋纱），和窗帘商对图。',
+        12 => '边柜底灯带往下洗地，接门磁或人体感应做「回家灯」。',
+        13 => '入户门顶吊柜（剖到）：试加方案，未定，见 E8。'
+      },
+      notes: [
+        '入户墙从窗到大门：窗帘让位 300 → 沙发 2200 → 空 390 → 边柜圆桌一件 1250 → 门套 85 → 门洞 1100。',
+        '入户墙 245 厚实墙，搁板、挂画用普通胀栓。',
+        '原来留的入户墙双位 13A（离地 ≤600）原位保留，给边柜圆桌用（本图未画）。',
+        '钉挂画之前用探测仪扫线管：两块搁板下、边柜后都有 13A。',
+        '收楼核实：边柜那段墙（离窗墙 3190–4140）上有没有对讲机、开关、电掣箱。'
+      ]
+    },
+    {
+      id: 'E3', name: '书房·书桌墙', scale: 20,
+      view: '站在书房看书桌墙（主人房共墙）：左手窗、右手房门那面墙',
+      axis: :x, look: -1, sec: 2935, clip: [-1050, 2160, -1250, 3400],
+      v: [[-420, [0, 750, 2200, 3000]], [-660, [0, 1000, 1350]], [-900, [0, 3000]]],
+      h: [[-330, [0, 250, 2050]], [-560, [0, 380, 730, 1105, 1885, 2050]], [-790, [0, 600, 1700, 2050]],
+          [1680, [0, 507, 994, 1481, 1755, 2050], -1]],
+      top: [[3280, [0, 250, 740, 1230, 1720, 2050]]],
+      dashes: [[[495, 60], [25, 60]]],
+      callouts: [
+        [1, [1000, 600], [1000, 735]], [2, [600, 800], [600, 750]], [2, [1700, 800], [1700, 750]], [3, [900, 150]],
+        [4, [495, 240]], [5, [1495, 220]], [6, [1300, 615]], [7, [507, 1000]], [8, [495, 2600]],
+        [9, [1885, 2600]], [10, [1900, 1450]], [11, [1000, 2105]], [12, [250, 160], [250, 60]]
+      ],
+      cnotes: {
+        1 => '定做书桌 1800×800，台面 30 厚、面高 750；窗端侧板落地、门端侧板贴顶墙，两块侧板承重；台面下沿墙木方＋前沿退 60 一根 40×30 钢方管，中间不落腿。',
+        2 => '桌面线孔 Ø60 ×2：离墙 65，距窗墙 600、1700。',
+        3 => '主人房共墙桌下新增 1 个双位 13A（位置待定）：一路喂桌下 PDU（主机、六屏），一路喂机架 PDU（T630、网络设备）；PDU 带计量和远程开关。',
+        4 => '窗一端：主机横放（机身深度朝房内）＋UPS。',
+        5 => '门一端：T630 顺墙放，离墙 80，垫减振脚。',
+        6 => 'T630 上方独立落地机架层（离地 500–680）：ONT、Router、Patch Panel、Switch；不挂在桌上。',
+        7 => '六屏 3×2（22 吋）用夹桌重型支架，不挂墙；三列中心距窗墙 507 / 994 / 1481，两排中心离地 1000 / 1350。',
+        8 => '桌上方吊柜 1800×350，底高 2200 做到顶；三扇门各 490，门下沿 J 形拉手；最里面 330 是转角封板，不开门。',
+        9 => '门顶柜（剖到）。去过道 AP 的 Cat6A 从吊柜转角封板里上行，走门顶柜背后。',
+        10 => '桌上书架朝门那面的封板；书架见 E5。',
+        11 => '吊柜底灯带，兼桌面照明，可单独用中性色温；缩到书架为止。',
+        12 => 'BR 出线（虚线）：主机 → 窗墙踢脚 → 共墙窗端低位穿墙 → 电视墙（E1）。'
+      },
+      notes: [
+        '墙上原有两个单位 13A，位置收楼确认。',
+        '弱电：原弱电入线点 → BR：32 mm 空管＋牵引绳＋2×Cat6A，ONT 落 BR（要跟 ISP 提前讲）；BR → 主人房：2×Cat6A＋25 mm 空管。',
+        '显示线、电源线从台面线孔下到桌下，挂在沿墙木方上的理线槽里。',
+        '隔音：T630 贴的是主人房共墙，入住后夜里在床上实听，听得到再处理。',
+        '窗朝东南，上午太阳斜照到这面墙；书房窗做全遮光帘。'
+      ]
+    },
+    {
+      id: 'E4', name: '书房·洞洞板墙', scale: 20,
+      view: '站在书房看洞洞板墙（客厅共墙，屏幕对面）：左手房门、右手窗',
+      axis: :x, look: 1, sec: 3325, clip: [-1050, 2140, -1250, 3400],
+      v: [[-450, [0, 1300, 2200, 3000]], [-990, [0, 3000]]],
+      h: [[-330, [0, 350, 950, 1100, 1700, 2050]], [-560, [0, 1390, 2090]], [-790, [0, 2050]]],
+      masks: [[-1100, -1300, -310, 3450, nil]],
+      dashes: [[[1390, 0], [1390, 2100], [2090, 2100], [2090, 0]]],
+      hide_tags: ['立面隐藏·书房门扇'],
+      callouts: [
+        [1, [650, 2080]], [2, [180, 1390], [360, 1390]], [3, [1240, 1750]], [4, [1800, 1000]],
+        [5, [1885, 2600]], [6, [180, 1900], [350, 1900]], [7, [1450, 150]]
+      ],
+      cnotes: {
+        1 => '电竞洞洞板 600×900：18 厚木饰面（孔距 50，和全屋木纹一致），钉在 20 厚木方上，板面离墙 38；离窗墙 350–950，1.3–2.2 m。',
+        2 => '最下面一条 127 深搁板，面高约 1.4 m（鼠标、键帽罐、游戏机底座、小盆栽）。',
+        3 => '挂画 60×90：离窗墙 1100–1700，1.3–2.2 m；顶边和吊柜底一条线，靠门那条边和门顶柜的边（1700）对齐。',
+        4 => '房门全开（虚线）贴着这面墙，占离窗墙 1390–2090，盖住画靠门那 310；洞洞板门端离全开门扇 440，碰不到键盘。',
+        5 => '门顶柜（剖到），底高 2200。',
+        6 => '洞洞板背一圈灯带（约 2.8 m，2700K；要 RGB 只换这一段）；电源从板后走，强电阶段留位（位置待定）。',
+        7 => '门后装门吸（墙脚或地上），门停在离墙几厘米；门把手约 1 m 高，碰不到画。'
+      },
+      notes: [
+        '这面墙的客厅侧是电视墙（E1）：两边挂点错开、别对穿；客厅看电视的声音会透过 75 厚隔墙进书房。',
+        '洞洞板和画对这面墙中线对称：两头各空 350、中间空 150。',
+        '挂件：右手那列竖挂 4 把键盘（75 / 75 / 65 / 65，间隔 40）；左手那列上头戴耳机、下两个手柄。',
+        '门铰链离墙 25（模型值）、画框厚 25，门开到 90° 门扇正好贴上画框；收楼量门铰链实际离墙多远。',
+        '椅背到挂件约 470、到搁板前沿约 395。'
+      ]
+    },
+    {
+      id: 'E5', name: '书房·房门墙', scale: 20,
+      view: '站在书房看房门那面墙：左手主人房共墙、右手客厅共墙',
+      axis: :y, look: 1, sec: 1695, clip: [2040, 4260, -1250, 3400],
+      v: [[3200, [0, 750, 2100, 2200, 3000], 1]],
+      h: [[-330, [2125, 2925, 3320, 4175]], [-560, [2125, 2475, 4175]]],
+      top: [[3280, [2475, 2900, 3325, 3750, 4175]]],
+      zones: [[2525, 768, 2907, 1118]],
+      masks: [[3320, 0, 4175, 2100, 2127]],
+      hide_tags: ['立面隐藏·书桌设备'],
+      callouts: [
+        [1, [2525, 1830]], [2, [2716, 943]], [3, [3537, 2600]], [4, [2300, 2650]], [5, [3750, 1100]],
+        [6, [3060, 1300]], [7, [2700, 400]], [8, [3537, 2150]]
+      ],
+      cnotes: {
+        1 => '桌上书架 800×295（外宽 800、内净 764），立在台面 750 上、做到柜底 2200；开口朝显示器，背板贴房门那面墙，朝门口那面封板；不做门。',
+        2 => '最下一格背板 13A＋USB：放外侧那一半（虚线范围），伸手拿得到。',
+        3 => '门顶柜 1700×350，底高 2200 做到顶；四扇门各 425，门下沿 J 形拉手；层板面高约 2.56 m（要踩踏脚凳）。',
+        4 => '桌上方吊柜（剖到）：最里面 330 是转角封板；门顶柜西端不封板，和吊柜转角格连通。',
+        5 => '房门洞 855（模型值），门头 2100；门扇全开贴客厅共墙（E4），图上剖到。',
+        6 => '原有电灯开关：位置收楼确认；书桌右端到门洞这段墙空着，不挡开关。',
+        7 => '书桌（剖到台面），后面是门端侧板（贴顶墙）。',
+        8 => '门顶柜底灯带；吊柜底灯带缩到书架为止。'
+      },
+      notes: [
+        '书架层板 25 厚（764 跨度放满书，18 厚会下垂），做活动层板；四格，每格净高 325–350。',
+        '最下一格（台面高）放游戏机、音箱、无线充电板、移动硬盘；贴墙那一截（约 120 宽）在屏幕背后伸不进手，只放不常用的收纳盒。',
+        '两段柜底齐平在 2200，书架顶贴齐：台面、书架、L 形柜看起来是一整件。',
+        '柜门用木色（白门贴白墙看不出柜子），和书桌台面同色。',
+        '楼书没标书房壁挂冷气内机的位置：若在这面门洞上方，门顶柜要让位或缩短，收楼先看。'
+      ]
+    },
+    {
+      id: 'E6', name: '主人房·床头墙', scale: 20,
+      view: '站在主人房看床头墙（西墙）：左手窗、右手衣柜方向',
+      axis: :x, look: -1, sec: 2045, clip: [-1050, 2650, -1250, 3400],
+      v: [[-420, [0, 350, 570, 1250, 1450, 2050, 3000]], [-660, [0, 380, 2500, 3000]], [-900, [0, 3000]],
+          [2450, [0, 350, 625, 1050], -1]],
+      h: [[-330, [0, 325, 1525, 1850, 2300]], [-560, [10, 1840]], [-790, [0, 2050]]],
+      zones: [[1870, 640, 2280, 1040]],
+      callouts: [[1, [900, 950]], [2, [925, 1750]], [3, [2075, 470]], [4, [2075, 840]], [5, [900, 175]]],
+      cnotes: {
+        1 => '软包床屏 1830 宽、厚约 60，从地台面做到离地 1250（高出床垫面约 680）；和地台一起订造。',
+        2 => '横幅挂画 120×60：对床屏中线（离窗墙 325–1525），底边离地 1450、顶 2050；选没有玻璃的纹理面；西墙是结构墙，打实心墙两点挂。',
+        3 => '床头方案 A：450 宽木饰面背板（离地 350–1050）＋410×250 深窄搁板，面高 625；搁板底灯带当夜灯。',
+        4 => '床头电位：双控开关＋13A＋USB，在背板上、搁板上方（虚线范围），距窗墙约 2050；按床面高度 600–650 定高。',
+        5 => '地台 350 高（剖到），床垫面约 570；地台前沿灯带。'
+      },
+      notes: [
+        '卧室开关用单火版（免开槽拉零线）。',
+        '钉挂画之前扫一下：床头开关插座在背板上，离画靠门那条边约 50 cm。',
+        '主人房留一个 USB 电源位（红外伴侣控冷气），位置待定。',
+        '收楼核实：主人房冷气内机挂在哪面墙；在这面西墙的话，核对机底比挂画顶（2050）高出多少。'
+      ]
+    },
+    {
+      id: 'E7', name: '主人房·衣柜', scale: 20,
+      view: '站在主人房看门后衣柜：左手西墙、右手房门',
+      axis: :y, look: 1, sec: 2990, clip: [-1350, 2470, -1250, 3400],
+      v: [[-450, [0, 700, 1000, 2170, 3000]], [-720, [0, 2250, 2560, 3000]], [-990, [0, 3000]],
+          [-1260, [0, 220, 420, 850, 1250, 1600, 1950]]],
+      h: [[-330, [55, 668]], [-330, [693, 1307]], [-330, [1332, 1945]], [-560, [0, 2000]], [-790, [0, 1710, 2000, 2420]]],
+      dashes: [[[1710, 0], [1710, 2100], [2420, 2100], [2420, 0]]],
+      callouts: [
+        [1, [200, 2880], [55, 2880]], [2, [360, 2060]], [3, [360, 850]], [4, [900, 320]], [5, [1630, 1780]],
+        [6, [1490, 1150]], [7, [1000, 2410]], [8, [1000, 1500]], [9, [1973, 1300]], [10, [2200, 1000]]
+      ],
+      cnotes: {
+        1 => '四根 25 方古铜色立杆落地到顶（顶紧天花或螺丝固定），分三格，每格净宽约 613。',
+        2 => '左、中两格带灯挂杆，离地 2170（左格挂短衣、中格挂长衣）。',
+        3 => '左格悬空两抽屉（700–1000），下面放鞋或脏衣篮。',
+        4 => '中、右两格底下一条悬空低柜（220–420，三个抽屉）。',
+        5 => '右格两层发光层板 1600 / 1950，放叠好的衣服。',
+        6 => '右格悬空 2×2 格子（850–1250）。',
+        7 => '三格顶上两层发光层板 2250 / 2560，放收纳盒、行李。',
+        8 => '背后一整面浅色石纹背板；悬空柜体深木色。',
+        9 => '折叠梯挂在右格最里面、贴浴室隔墙。',
+        10 => '房门开到 90°（虚线）挡住衣柜最右约 290，门扇离立杆 45；门把手离右格格子前沿 45、离低柜 103，碰不到，不用门挡。'
+      },
+      notes: [
+        '开放式立杆衣柜 2000 宽×580 深，占满门后凹位（离窗墙 3020–3600）。',
+        '发光玻璃层板（玻璃＋古铜前框，框底灯带）和带灯挂杆：水电阶段在衣柜位留 1 个电源位＋1 路开关，可单独调光；立杆系统一般自带驱动，位置按选定的系统定（待定）。',
+        '开放式要常收拾；香港潮，房里要开抽湿。不想全开放可在立杆前加玻璃趟门（再占 80–100 进深）。',
+        '收楼核实：门后凹位净宽、净深（定三格宽度）；天花、地面平不平（决定立杆顶紧还是螺丝固定）；左上角 250/600 疑似结构柱。'
+      ]
+    },
+    {
+      id: 'E8', name: '入户·鞋柜墙', scale: 20,
+      view: '站在入户看鞋柜那面墙：左手厨房、右手大门',
+      axis: :y, look: 1, sec: 4600, clip: [5310, 7900, -1250, 3400],
+      v: [[7400, [0, 1200, 2100, 2200, 3000]], [7650, [0, 3000]]],
+      h: [[-330, [5420, 6900]], [-560, [5440, 5850]], [-790, [6000, 6900]]],
+      dashes: [[[6000, 0], [6000, 2100], [6900, 2100], [6900, 0]]],
+      callouts: [[1, [6160, 2600]], [2, [5645, 600]], [3, [6450, 1000]], [4, [7250, 1600], [6922, 1600]]],
+      cnotes: {
+        1 => '入户门顶吊柜 1480×350（雪柜旁隔墙到入户墙），离地 2200 到天花：橡木柜体＋四扇黑框长虹玻璃门，柜内两层灯带。试加方案，还没定。',
+        2 => '入口鞋柜 410×350×1200（模型示意）。',
+        3 => '大门开到底（虚线）贴着这面墙：门顶 2100，碰不到 2200 起的吊柜。',
+        4 => '入户门（剖到），门洞 1100。'
+      },
+      notes: [
+        '收楼核实这面墙：门顶以上到天花有没有电箱、视像对讲机、冷气喉或假天花；入户门实际多高、闭门器装在哪、开到底时最高点离地多少；墙是实心还是空心（吊柜挂不挂得住）。',
+        '入户洞洞板（挂帽子、包）放不了这面墙：大门开到底贴着这面墙；要不要、放哪，收楼前再定。'
+      ]
+    }
+  ].freeze
+
+  PLAN = { id: 'P', page: 'P 平面索引', clip: [-600, 7400, -450, 5800], scale: 50, z: 1200 }.freeze
+  # 平面索引上的箭头：[立面, 箭尾 [x, y], 箭头 [x, y], 字的位置]
+  ARROWS = [
+    ['E1', [5350, 1062], [4760, 1062], :r], ['E2', [5250, 2750], [5820, 2750], :l],
+    ['E3', [3650, 900], [3000, 900], :r], ['E4', [3300, 350], [3950, 350], :l],
+    ['E5', [3150, 1350], [3150, 1850], :b], ['E6', [1750, 2250], [1150, 2250], :r],
+    ['E7', [1000, 2500], [1000, 2950], :l], ['E8', [6150, 4350], [6150, 4900], :l]
+  ].freeze
+
+  NOTES = [
+    '本套图由 SketchUp 模型（V8 方案）出图，尺寸单位 mm，均为模型值；收楼后激光复尺，以现场为准。',
+    '结构净高按 3000 画（层高 3150 含楼板），收楼实测；门窗高度也是模型值。',
+    '灰色填充＝剖到的墙、楼板、柜体；虚线＝被挡住的部件、走线、点位范围或门扇开启位置；圆圈数字见每页右栏图注。',
+    '图上只标硬尺寸和点位。点位表里标「待定」的，位置还没定，水电进场前对图确认，不要按示意位置直接开孔。',
+    '所有固定电力装置由注册电业承办商安排 A 级注册电业工程人员施工，完工交 WR1；强弱电分管。',
+    'Cat6A 用 23AWG 纯铜（非 CCA），两端 Keystone / Patch Panel，Fluke 永久链路认证并编号。',
+    '订造木作统一一种木色（收楼看过地板再定），台面和矮柜横纹、柜门和电视墙格栅竖纹；板材 ENF 多层实木夹板，激光或 PUR 封边，五金只用百隆或海蒂诗。',
+    '灯带统一 2700–3000K、可调光、显色指数 90 以上；灯槽在木作阶段留，电源位和开关回路在强电阶段留。'
+  ].freeze
+
+  # 点位表：[编号, 图上, 位置, 内容, 定位 / 高度, 状态]；[:sec, 标题] 是分组行
+  POINTS = [
+    [:sec, '客厅'],
+    ['1', 'E1-②', '电视墙·电视背后', '双位 13A＋HDMI 出口＋Cat6A＋32 mm 空管出口', '开在挂架范围内、被机身挡住；按挂架孔距和接口位置定', '待定（封墙前锁定电视型号）'],
+    ['2', 'E1-⑥', '电视矮柜·中段下翻门内', '2 个双位 13A（前置 HomePod×2、Apple TV、备用）＋USB hub', '矮柜中段（离窗墙 805–1387），柜背开散热孔', '区间已定'],
+    ['3', 'E1-③④', '书房 → 电视墙走线', 'HDMI 2.1 光纤成品线（约 4.6 m，买 8–10 m）＋Cat6A×2（电视、Apple TV）＋32 mm 空管＋牵引绳（另加一根备用）＋有源 USB 3（进矮柜）', '书房窗墙踢脚 → 共墙窗端低位穿墙（离地约 60，模型值）→ 饰面板后上行', '路线已定，孔位收楼确认'],
+    ['4', 'E1-⑩', '电视墙灯带', '格栅顶、矮柜台面后沿、矮柜底三段的驱动电源和开关回路', '—', '待定'],
+    ['5', 'E2-③', '后环绕搁板下 ×2', '13A（单位）', '搁板正下方：中心离窗墙 400 / 2400，中心离地约 1000', '已定（搁板高度收楼试坐后定）'],
+    ['6', 'E2-②', '入户墙·沙发位', '双位 13A（电动沙发）', '离窗墙 1000–1500；高度按沙发电机线位；不用地插', '区间已定'],
+    ['7', 'E2-⑦', '边柜后', '13A（喂抽屉插座和灯带驱动）', '柜后（离窗墙 3690–4140）', '区间已定'],
+    ['8', 'E2-⑦', '边柜上抽屉里', '13A＋USB-C（手机、手表；HomeView 的线经台面后角走线孔上去）', '抽屉内', '已定'],
+    ['9', '—', '入户墙（原来预留）', '双位 13A', '离地 ≤600，原位保留，给边柜圆桌用', '按原图'],
+    ['10', 'E2-⑨', '圆桌上方天花', '吊灯出线＋开关', '出线对圆心：离入户墙 400、距窗墙 3290；灯底离地 1500', '出线已定，开关待定'],
+    ['11', 'E2-⑫', '边柜底灯带', '驱动电源（接门磁或人体感应做回家灯）', '—', '待定'],
+    ['12', 'E2-⑪', '窗帘盒', '2 个电机电源位（遮光＋纱各一）', '窗帘盒内，和窗帘商对图', '待定'],
+    ['13', '—', '客厅', 'USB 电源位（红外伴侣控冷气）', '—', '待定'],
+    ['14', '—', '露台', 'IP66 防水插座（可选，建议保留：现在不做以后做不了）', '—', '待定'],
+    ['15', '—', '全屋', '海康 PoE 摄像机点位', '入弱电图', '待定'],
+    [:sec, '书房'],
+    ['16', 'E3-③', '主人房共墙桌下', '新增双位 13A：一路喂桌下 PDU（主机、六屏），一路喂机架 PDU（T630、网络设备）', '桌下', '位置待定'],
+    ['17', '—', '书房墙上', '原有单位 13A ×2', '—', '收楼确认位置'],
+    ['18', 'E5-②', '桌上书架最下一格背板', '13A＋USB', '外侧那一半（离主人房共墙 400–782），台面高那一格', '区间已定'],
+    ['19', 'E3-②', '书桌台面', '线孔 Ø60 ×2', '离墙 65，距窗墙 600、1700', '已定'],
+    ['20', '—', '原弱电入线点 → 书房', '32 mm 空管＋牵引绳＋2×Cat6A；ONT 落书房', '入线点在哪收楼确认', '收楼确认'],
+    ['21', 'E3-⑨', '书房 → 过道口天花 AP', 'Cat6A（PoE，吸顶 AP）', '从吊柜转角封板里上行，走门顶柜背后，约 5.3 m', '路线已定'],
+    ['22', '—', '书房 → 主人房', '2×Cat6A＋25 mm 空管', '—', '待定'],
+    ['23', 'E3-⑪ E4-⑥ E5-⑧', '书房灯带', '吊柜底（可单独中性色温）、门顶柜底、洞洞板背一圈（电源从板后走）', '—', '待定'],
+    [:sec, '主人房'],
+    ['24', 'E6-④', '床头背板上、搁板上方', '双控开关＋13A＋USB（卧室用单火开关）', '距窗墙约 2050；按床面 600–650 定高', '区间已定'],
+    ['25', '—', '衣柜位', '1 个电源位＋1 路开关（层板灯、挂杆灯，可单独调光）', '按选定的立杆系统定', '待定'],
+    ['26', 'E6-③⑤', '主人房灯带', '地台前沿、床头搁板底', '—', '待定'],
+    ['27', '—', '主人房', 'USB 电源位（红外伴侣控冷气）', '—', '待定'],
+    [:sec, '入户 · 厨房'],
+    ['28', 'E8-①', '入户门顶吊柜', '柜内两层灯带电源（吊柜还没定）', '—', '待定'],
+    ['29', '—', '厨房干衣机格', '13A', '放格子上方的柜内或侧板上，不放机身正后方；开关要够得着', '已定（具体位置按柜）'],
+    ['30', '—', '厨房干衣机格', '冷凝水排水：台面后沿开 40–50 mm 孔，软管接洗衣机去水位（高位接入或加存水弯防返味）', '台面后沿', '已定（按选定型号复核）']
+  ].freeze
+
+  # ---------------- 通用 ----------------
+  def self.log(s) File.open(LOG, 'a') { |f| f.puts("#{Time.now.strftime('%H:%M:%S')} #{s}") } end
+  def self.pt(x, y, z) Geom::Point3d.new(x.mm, y.mm, z.mm) end
+
+  def self.mpt(e, u, z, w = nil)
+    w ||= e[:ann]
+    e[:axis] == :x ? pt(w, u, z) : pt(u, w, z)
+  end
+
+  def self.uvec(e, d)
+    e[:axis] == :x ? Geom::Vector3d.new(0, d.mm, 0) : Geom::Vector3d.new(d.mm, 0, 0)
+  end
+
+  def self.run(tries = 0)
+    m = Sketchup.active_model
+    if m.nil? || m.path.to_s.empty?
+      UI.start_timer(2, false) { run(tries + 1) } if tries < 60
+      return
+    end
+    begin
+      go(m)
+    rescue => e
+      log("ERROR #{e.class}: #{e.message}\n#{e.backtrace.first(10).join("\n")}")
+    end
+    File.write(DONE, 'ok')
+  end
+
+  # ---------------- SketchUp 端 ----------------
+  def self.style(m)
+    ro = m.rendering_options
+    {
+      'RenderMode' => 1, 'BackgroundColor' => Sketchup::Color.new(255, 255, 255), 'DrawHorizon' => false,
+      'DrawGround' => false, 'DisplayFog' => false, 'DrawSilhouettes' => true, 'SilhouetteWidth' => 2,
+      'SectionCutFilled' => true, 'SectionDefaultFillColor' => Sketchup::Color.new(185, 185, 185),
+      'SectionCutWidth' => 3, 'DisplaySectionPlanes' => false, 'DisplaySectionCuts' => true,
+      'EdgeColorMode' => 1, 'ForegroundColor' => Sketchup::Color.new(30, 30, 30), 'ExtendLines' => false,
+      'DrawLineEnds' => false, 'JitterEdges' => false, 'DrawDepthQue' => false, 'DrawBackEdges' => false,
+      'DrawHidden' => false, 'DisplayDims' => true, 'DisplayText' => true, 'DisplayWatermarks' => false
+    }.each do |k, v|
+      begin
+        ro[k] = v
+      rescue => e
+        log("ro #{k}: #{e.message}")
+      end
+    end
+    m.shadow_info['DisplayShadows'] = false
+    m.options['UnitsOptions']['SuppressUnitsDisplay'] = true
+    m.options['PageOptions']['ShowTransition'] = false
+  end
+
+  HIDE_NAMES = %w[开启弧 餐椅 办公椅 户外桌椅 冷气室外机 露台栏河 露台左侧挡板 露台扶手 露台左挡板扶手 露台+工作平台 冷气机平台（户外） 上层露台 上层冷气机平台].freeze
+  HIDE_LAYERS = %w[露台 冷气机平台 户外设备（示意）].freeze
+
+  def self.hide_global(m)
+    n = 0
+    m.entities.each do |en|
+      next unless en.is_a?(Sketchup::Group) || en.is_a?(Sketchup::ComponentInstance)
+      nm = en.name.to_s
+      if HIDE_NAMES.any? { |k| nm.include?(k) } || HIDE_LAYERS.include?(en.layer.name)
+        en.hidden = true
+        n += 1
+      end
+    end
+    n
+  end
+
+  # build_shell 把家具在 1549（平面剖切高度减 1）切成上下两个组，立面上会多出一条缝：把两边都在 1549 的边藏掉
+  def self.hide_seams(m)
+    groups = m.entities.grep(Sketchup::Group)
+    highs = groups.select { |g| g.name.end_with?('（1550 以上）') }
+    names = highs.map { |g| g.name.sub(/（1550 以上）\z/, '') }
+    n = 0
+    groups.each do |g|
+      next unless highs.include?(g) || names.include?(g.name)
+      n += seam_edges(g.entities, g.transformation)
+    end
+    n
+  end
+
+  def self.seam_edges(ents, tr)
+    n = 0
+    ents.each do |en|
+      case en
+      when Sketchup::Edge
+        a = tr * en.start.position
+        b = tr * en.end.position
+        if (a.z.to_mm - 1549).abs < 0.6 && (b.z.to_mm - 1549).abs < 0.6
+          en.hidden = true
+          n += 1
+        end
+      when Sketchup::Group
+        n += seam_edges(en.entities, tr * en.transformation)
+      end
+    end
+    n
+  end
+
+  def self.retag(m)
+    t_door = m.layers.add('立面隐藏·书房门扇')
+    m.entities.grep(Sketchup::Group).each { |g| g.layer = t_door if g.name == '书房门' }
+    t_desk = m.layers.add('立面隐藏·书桌设备')
+    keys = %w[显示器 屏幕 VESA 主机 UPS T630 机架 交换机 配线架 路由器 ONT PDU 桌下 线槽]
+    n = 0
+    inst = m.entities.find { |en| (en.is_a?(Sketchup::ComponentInstance) || en.is_a?(Sketchup::Group)) && en.name == 'det-desk' }
+    d = m.definitions['det-desk'] || (inst.is_a?(Sketchup::Group) ? inst : inst&.definition)
+    if d
+      d.entities.grep(Sketchup::Group).each do |g|
+        next unless keys.any? { |k| g.name.start_with?(k) }
+        g.layer = t_desk
+        n += 1
+      end
+    end
+    log("retag 书桌设备 #{n} 个")
+    [t_door, t_desk]
+  end
+
+  def self.add_dim(m, tag, a, b, off)
+    d = m.entities.add_dimension_linear(a, b, off)
+    d.layer = tag
+    d.arrow_type = Sketchup::Dimension::ARROW_SLASH
+    if d.respond_to?(:has_aligned_text=)
+      d.has_aligned_text = true
+      d.aligned_text_position = Sketchup::DimensionLinear::ALIGNED_TEXT_ABOVE
+    end
+    d
+  end
+
+  def self.hchain(m, e, tag, z, us, dir = nil)
+    dir ||= (z < 1500 ? 1 : -1)
+    us = us.sort
+    us = us.reverse if e[:s] < 0
+    us.each_cons(2) do |u1, u2|
+      next if (u1 - u2).abs < 1
+      add_dim(m, tag, mpt(e, u1, z + dir * STUB), mpt(e, u2, z + dir * STUB), Geom::Vector3d.new(0, 0, -dir * STUB.mm))
+    end
+  end
+
+  def self.vchain(m, e, tag, u, zs, dir = nil)
+    dir ||= (u < e[:mid] ? 1 : -1)
+    zs.sort.each_cons(2) do |z1, z2|
+      next if (z2 - z1).abs < 1
+      add_dim(m, tag, mpt(e, u + dir * STUB, z1), mpt(e, u + dir * STUB, z2), uvec(e, -dir * STUB))
+    end
+  end
+
+  def self.dashed(g, e, pts, dash = 45.0, gap = 30.0)
+    pts.each_cons(2) do |(u1, z1), (u2, z2)|
+      a = mpt(e, u1, z1)
+      b = mpt(e, u2, z2)
+      len = a.distance(b).to_mm
+      next if len < 1
+      v = b - a
+      v.normalize!
+      t = 0.0
+      while t < len - 0.5
+        t2 = [t + dash, len].min
+        g.entities.add_line(a.offset(v, t.mm), a.offset(v, t2.mm))
+        t += dash + gap
+      end
+    end
+  end
+
+  def self.annotate(m, e, tag)
+    (e[:v] || []).each { |u, zs, dir| vchain(m, e, tag, u, zs, dir) }
+    ((e[:h] || []) + (e[:top] || [])).each { |z, us, dir| hchain(m, e, tag, z, us, dir) }
+    g = m.entities.add_group
+    g.layer = tag
+    g.name = "#{e[:id]} 标注线"
+    (e[:sockets] || []).each do |u, z, w, h|
+      p = [[u - w / 2.0, z - h / 2.0], [u + w / 2.0, z - h / 2.0], [u + w / 2.0, z + h / 2.0], [u - w / 2.0, z + h / 2.0]].map { |a, b| mpt(e, a, b) }
+      4.times { |i| g.entities.add_line(p[i], p[(i + 1) % 4]) }
+      g.entities.add_line(p[0], p[2])
+      g.entities.add_line(p[1], p[3])
+    end
+    (e[:zones] || []).each { |u0, z0, u1, z1| dashed(g, e, [[u0, z0], [u1, z0], [u1, z1], [u0, z1], [u0, z0]]) }
+    (e[:dashes] || []).each { |pts| dashed(g, e, pts) }
+    (e[:masks] || []).each do |u0, z0, u1, z1, w|
+      w ||= e[:sec] + e[:look] * 6
+      mg = m.entities.add_group
+      mg.layer = tag
+      mg.name = "#{e[:id]} 遮挡"
+      f = mg.entities.add_face([[u0, z0], [u1, z0], [u1, z1], [u0, z1]].map { |a, b| mpt(e, a, b, w) })
+      f.edges.each { |ed| ed.hidden = true }
+    end
+  end
+
+  def self.camera_for(e)
+    u0, u1, z0, z1 = e[:clip]
+    tgt = mpt(e, (u0 + u1) / 2.0, (z0 + z1) / 2.0, e[:sec])
+    dir = e[:axis] == :x ? Geom::Vector3d.new(e[:look], 0, 0) : Geom::Vector3d.new(0, e[:look], 0)
+    eye = tgt.offset(dir.reverse, 20_000.mm)
+    c = Sketchup::Camera.new(eye, tgt, Geom::Vector3d.new(0, 0, 1))
+    c.perspective = false
+    c.height = (z1 - z0).mm
+    c.aspect_ratio = (u1 - u0).to_f / (z1 - z0)
+    c
+  end
+
+  def self.build_model(m)
+    style(m)
+    m.pages.to_a.each { |pg| m.pages.erase(pg) }
+    log("hide_global #{hide_global(m)}  seams #{hide_seams(m)}")
+    extra = retag(m)
+    ents = m.entities
+    specs = ELEVS.map { |x| x.dup }
+    ann = {}
+    specs.each do |e|
+      e[:s] = e[:axis] == :x ? -e[:look] : e[:look]
+      e[:ann] = e[:sec] + e[:look] * 3
+      e[:mid] = (e[:clip][0] + e[:clip][1]) / 2.0
+      ann[e[:id]] = m.layers.add("立面标注·#{e[:id]}")
+      annotate(m, e, ann[e[:id]])
+      nrm = e[:axis] == :x ? Geom::Vector3d.new(e[:look], 0, 0) : Geom::Vector3d.new(0, e[:look], 0)
+      org = e[:axis] == :x ? pt(e[:sec], 0, 0) : pt(0, e[:sec], 0)
+      e[:sp] = ents.add_section_plane([org, nrm])
+      e[:sp].name = e[:id] if e[:sp].respond_to?(:name=)
+    end
+    plan_sp = ents.add_section_plane([pt(0, 0, PLAN[:z]), Geom::Vector3d.new(0, 0, -1)])
+    plan_sp.name = 'P' if plan_sp.respond_to?(:name=)
+    v = m.active_view
+    specs.each do |e|
+      ann.each { |id, t| t.visible = (id == e[:id]) }
+      extra.each { |t| t.visible = !(e[:hide_tags] || []).include?(t.name) }
+      ents.active_section_plane = e[:sp]
+      v.camera = camera_for(e)
+      e[:page] = "#{e[:id]} #{e[:name]}"
+      m.pages.add(e[:page])
+    end
+    ann.each_value { |t| t.visible = false }
+    extra.each { |t| t.visible = true }
+    ents.active_section_plane = plan_sp
+    x0, x1, y0, y1 = PLAN[:clip]
+    c = Sketchup::Camera.new(pt((x0 + x1) / 2.0, (y0 + y1) / 2.0, 20_000), pt((x0 + x1) / 2.0, (y0 + y1) / 2.0, 0), Geom::Vector3d.new(0, 1, 0))
+    c.perspective = false
+    c.height = (y1 - y0).mm
+    c.aspect_ratio = (x1 - x0).to_f / (y1 - y0)
+    v.camera = c
+    m.pages.add(PLAN[:page])
+    m.save_copy(SKP)
+    log("pages #{m.pages.map(&:name).inspect} -> #{SKP} #{File.size(SKP)}")
+    specs
+  end
+
+  # ---------------- LayOut 端 ----------------
+  BLACK = Sketchup::Color.new(0, 0, 0)
+  WHITE = Sketchup::Color.new(255, 255, 255)
+  GREY = Sketchup::Color.new(185, 185, 185)
+
+  def self.add(en)
+    @doc.add_entity(en, @lay, @page)
+    en
+  end
+
+  def self.restyle(en)
+    s = en.style
+    yield s
+    en.style = s
+    en
+  rescue => ex
+    log("style #{en.class}: #{ex.message}")
+    en
+  end
+
+  def self.line(p0, p1, w = 0.5)
+    pa = add(Layout::Path.new(p0, p1))
+    restyle(pa) { |s| s.stroke_width = w; s.stroke_color = BLACK }
+  end
+
+  def self.dline(p0, p1, w = 0.5, dash = 0.07, gap = 0.045)
+    dx = p1.x - p0.x
+    dy = p1.y - p0.y
+    len = Math.hypot(dx, dy)
+    t = 0.0
+    while t < len - 0.005
+      t2 = [t + dash, len].min
+      line(Geom::Point2d.new(p0.x + dx * t / len, p0.y + dy * t / len), Geom::Point2d.new(p0.x + dx * t2 / len, p0.y + dy * t2 / len), w)
+      t += dash + gap
+    end
+  end
+
+  def self.rect(x, y, w, h, sw = 0.5, fill = nil)
+    r = add(Layout::Rectangle.new(Geom::Bounds2d.new(x, y, w, h)))
+    restyle(r) do |s|
+      s.stroke_width = sw
+      s.stroke_color = BLACK
+      if fill
+        s.solid_filled = true
+        s.fill_color = fill
+      else
+        s.solid_filled = false
+      end
+    end
+  end
+
+  def self.circle(cx, cy, r, sw = 0.6, fill = WHITE)
+    el = add(Layout::Ellipse.new(Geom::Bounds2d.new(cx - r, cy - r, 2 * r, 2 * r)))
+    restyle(el) do |s|
+      s.stroke_width = sw
+      s.stroke_color = BLACK
+      s.solid_filled = !fill.nil?
+      s.fill_color = fill if fill
+    end
+  end
+
+  ANCH = {
+    tl: :ANCHOR_TYPE_TOP_LEFT, tc: :ANCHOR_TYPE_TOP_CENTER, tr: :ANCHOR_TYPE_TOP_RIGHT,
+    cl: :ANCHOR_TYPE_CENTER_LEFT, cc: :ANCHOR_TYPE_CENTER_CENTER, cr: :ANCHOR_TYPE_CENTER_RIGHT,
+    bl: :ANCHOR_TYPE_BOTTOM_LEFT, bc: :ANCHOR_TYPE_BOTTOM_CENTER
+  }.freeze
+
+  def self.text(str, x, y, size = 7.5, bold: false, anchor: :tl)
+    t = add(Layout::FormattedText.new(str, Geom::Point2d.new(x, y), Layout::FormattedText.const_get(ANCH[anchor])))
+    restyle(t) do |s|
+      s.font_family = FONT
+      s.font_size = size
+      s.text_bold = bold
+      s.text_color = BLACK
+    end
+  end
+
+  # 中文、圈号、箭头按 1 个字宽，西文按 0.62 估；数字和英文单词不拆开；留 5% 余量
+  def self.wrap(str, max_em)
+    max_em *= 0.95
+    lines = []
+    cur = +''
+    w = 0.0
+    str.scan(/[A-Za-z0-9.\-–×\/~≈%°Ø+]+|\s|./).each do |tok|
+      tw = tok.chars.sum { |c| (c.ord < 0x2000 || (0x2010..0x206F).cover?(c.ord)) ? 0.62 : 1.0 }
+      if w + tw > max_em && !cur.strip.empty? && tok !~ /\A[，。、；：）」]\z/
+        lines << cur.rstrip
+        cur = +''
+        w = 0.0
+        next if tok =~ /\A\s\z/
+      end
+      cur << tok
+      w += tw
+    end
+    lines << cur.rstrip unless cur.strip.empty?
+    lines
+  end
+
+  def self.lh(size) size * 1.5 / 72.0 end
+
+  # 一段文字（悬挂缩进），返回占用高度
+  def self.para(prefix, body, x, y, width, size)
+    em = size / 72.0
+    lines = wrap(body, width / em - (prefix.empty? ? 0 : 1.2))
+    return 0 if lines.empty?
+    if prefix.empty?
+      text(lines.join("\n"), x, y, size)
+    else
+      text(prefix, x, y, size)
+      text(lines.join("\n"), x + em * 1.25, y, size)
+    end
+    lines.size * lh(size)
+  end
+
+  def self.para_h(prefix, body, width, size)
+    em = size / 72.0
+    wrap(body, width / em - (prefix.empty? ? 0 : 1.2)).size * lh(size)
+  end
+
+  def self.frame(page_title, scale_txt, no, total)
+    rect(0.35, 0.35, PW - 0.7, PH - 0.7, 0.9)
+    y = PH - 0.35 - 0.48
+    line(Geom::Point2d.new(0.35, y), Geom::Point2d.new(PW - 0.35, y), 0.7)
+    cells = [[0.35, 4.55, TITLE, 9, true], [4.55, 9.75, page_title, 10, true], [9.75, 11.75, scale_txt, 8, false],
+             [11.75, 13.0, '单位 mm', 8, false], [13.0, 14.65, DATE, 8, false], [14.65, PW - 0.35, "第 #{no} / #{total} 页", 8, false]]
+    cells.each_with_index do |(x0, x1, s, sz, b), i|
+      line(Geom::Point2d.new(x0, y), Geom::Point2d.new(x0, PH - 0.35), 0.7) if i > 0
+      text(s, x0 + 0.12, y + 0.24, sz, bold: b, anchor: :cl)
+    end
+  end
+
+  def self.paper(e, u, z)
+    k = 25.4 * e[:scale]
+    u0, u1, _z0, z1 = e[:clip]
+    x = e[:vx] + (e[:s] > 0 ? (u - u0) : (u1 - u)) / k
+    Geom::Point2d.new(x, e[:vy] + (z1 - z) / k)
+  end
+
+  def self.callout(c, n, tgt = nil)
+    r = 0.085
+    if tgt
+      dx = tgt.x - c.x
+      dy = tgt.y - c.y
+      d = Math.hypot(dx, dy)
+      if d > r + 0.01
+        line(Geom::Point2d.new(c.x + dx / d * r, c.y + dy / d * r), tgt, 0.45)
+        circle(tgt.x, tgt.y, 0.018, 0.3, BLACK)
+      end
+    end
+    circle(c.x, c.y, r, 0.6, WHITE)
+    text(n.to_s, c.x, c.y, n > 9 ? 6 : 6.5, bold: true, anchor: :cc)
+  end
+
+  def self.viewport(scene_prefix, x, y, w, h, scale)
+    vp = Layout::SketchUpModel.new(SKP, Geom::Bounds2d.new(x, y, w, h))
+    i = vp.scenes.index { |n| n.to_s.start_with?(scene_prefix) }
+    raise "场景 #{scene_prefix} 不在 #{vp.scenes.inspect}" unless i
+    vp.current_scene = i
+    vp.render_mode = Layout::SketchUpModel::VECTOR_RENDER
+    vp.scale = 1.0 / scale
+    begin
+      vp.line_weight = 0.4
+    rescue => ex
+      log("line_weight #{ex.message}")
+    end
+    add(vp)
+    vp.render if vp.render_needed?
+    vp
+  end
+
+  def self.elev_page(e, no, total)
+    frame("#{e[:id]} #{e[:name]}", "比例 1:#{e[:scale]}（A3）", no, total)
+    line(Geom::Point2d.new(12.3, 0.35), Geom::Point2d.new(12.3, PH - 0.83), 0.7)
+    k = 25.4 * e[:scale]
+    u0, u1, z0, z1 = e[:clip]
+    w = (u1 - u0) / k
+    h = (z1 - z0) / k
+    e[:vx] = 0.45 + (11.8 - w) / 2.0
+    e[:vy] = 0.45 + (10.3 - h) / 2.0
+    viewport("#{e[:id]} ", e[:vx], e[:vy], w, h, e[:scale])
+    e[:callouts].each { |n, at, tg| callout(paper(e, *at), n, tg ? paper(e, *tg) : nil) }
+    notes_column(e)
+  end
+
+  def self.notes_column(e)
+    x = 12.45
+    width = PW - 0.45 - x
+    [7.5, 7.0, 6.5, 6.0].each do |size|
+      need = 0.32 + para_h('', e[:view], width, size + 0.5) + 0.12 + lh(9) + 0.05
+      e[:cnotes].each { |_, s| need += para_h('①', s, width, size) + 0.04 }
+      need += 0.1 + lh(9) + 0.05
+      e[:notes].each { |s| need += para_h('·', s, width, size) + 0.04 }
+      next if need > 10.3 && size > 6.0
+      y = 0.55
+      text("#{e[:id]} #{e[:name]}", x, y, 13, bold: true)
+      y += 0.32
+      y += para('', e[:view], x, y, width, size + 0.5) + 0.12
+      text('图注', x, y, 9, bold: true)
+      y += lh(9) + 0.05
+      e[:cnotes].each { |n, s| y += para(CIRC[n], s, x, y, width, size) + 0.04 }
+      y += 0.1
+      text('说明', x, y, 9, bold: true)
+      y += lh(9) + 0.05
+      e[:notes].each { |s| y += para('·', s, x, y, width, size) + 0.04 }
+      log("#{e[:id]} 右栏字号 #{size}，估高 #{need.round(2)}")
+      break
+    end
+  end
+
+  def self.cover(specs, table_pages, total)
+    frame('封面 · 目录 · 图例 · 总说明 · 平面索引', '平面索引 1:50（A3）', 1, total)
+    text(TITLE, 0.75, 0.7, 22, bold: true)
+    text("第一版 · #{DATE} · 单位 mm · 图中尺寸为模型值，收楼复尺后以现场为准", 0.75, 1.25, 10)
+    y = 1.8
+    text('目录', 0.75, y, 11, bold: true)
+    y += 0.3
+    rows = [['1', '封面（目录、图例、总说明、平面索引）'], [table_pages == 1 ? '2' : "2–#{1 + table_pages}", '点位表（强电、弱电、灯带）']]
+    specs.each_with_index { |e, i| rows << [(2 + table_pages + i).to_s, "#{e[:id]} #{e[:name]}　1:#{e[:scale]}"] }
+    rows.each do |pno, s|
+      text("第 #{pno} 页", 0.8, y, 8.5)
+      text(s, 1.75, y, 8.5)
+      y += 0.21
+    end
+    y += 0.2
+    text('图例', 0.75, y, 11, bold: true)
+    y += 0.32
+    rect(0.8, y, 0.45, 0.16, 0.5, GREY)
+    text('剖到的墙、楼板、柜体', 1.45, y + 0.08, 8.5, anchor: :cl)
+    y += 0.3
+    dline(Geom::Point2d.new(0.8, y + 0.08), Geom::Point2d.new(1.25, y + 0.08), 0.6)
+    text('被挡住的部件、走线、点位范围；门扇开启位置', 1.45, y + 0.08, 8.5, anchor: :cl)
+    y += 0.3
+    rect(0.93, y, 0.2, 0.16, 0.5)
+    line(Geom::Point2d.new(0.93, y), Geom::Point2d.new(1.13, y + 0.16), 0.5)
+    line(Geom::Point2d.new(0.93, y + 0.16), Geom::Point2d.new(1.13, y), 0.5)
+    text('13A 插座面板（单位 86×86、双位 146×86，按实际大小画）', 1.45, y + 0.08, 8.5, anchor: :cl)
+    y += 0.32
+    callout(Geom::Point2d.new(1.03, y + 0.08), 3)
+    text('图注编号，说明见每页右栏；点位表「图上」一列写成 E1-③', 1.45, y + 0.08, 8.5, anchor: :cl)
+    y += 0.32
+    text('尺寸线两端斜杠，数字单位 mm；高度从完成地面（模型 z=0）起算', 1.45, y + 0.08, 8.5, anchor: :cl)
+    line(Geom::Point2d.new(0.8, y + 0.12), Geom::Point2d.new(1.25, y + 0.12), 0.5)
+    [0.8, 1.25].each { |xx| line(Geom::Point2d.new(xx - 0.04, y + 0.16), Geom::Point2d.new(xx + 0.04, y + 0.08), 0.6) }
+    y += 0.42
+    text('总说明', 0.75, y, 11, bold: true)
+    y += 0.32
+    NOTES.each_with_index { |s, i| y += para("#{i + 1}.", s, 0.8, y, 8.2, 8) + 0.06 }
+    # 平面索引
+    x0, x1, y0, y1 = PLAN[:clip]
+    k = 25.4 * PLAN[:scale]
+    w = (x1 - x0) / k
+    h = (y1 - y0) / k
+    vx = PW - 0.55 - w
+    vy = 0.75
+    viewport('P ', vx, vy, w, h, PLAN[:scale])
+    pp = ->(x, yy) { Geom::Point2d.new(vx + (x - x0) / k, vy + (y1 - yy) / k) }
+    ARROWS.each do |id, tail, head, side|
+      a = pp.call(*tail)
+      b = pp.call(*head)
+      line(a, b, 1.2)
+      dx = b.x - a.x
+      dy = b.y - a.y
+      d = Math.hypot(dx, dy)
+      ux = dx / d
+      uy = dy / d
+      s = 0.1
+      p1 = Geom::Point2d.new(b.x - ux * s - uy * s * 0.45, b.y - uy * s + ux * s * 0.45)
+      p2 = Geom::Point2d.new(b.x - ux * s + uy * s * 0.45, b.y - uy * s - ux * s * 0.45)
+      begin
+        tri = Layout::Path.new(b, p1)
+        tri.append_point(p2)
+        tri.close
+        add(tri)
+        restyle(tri) { |st| st.solid_filled = true; st.fill_color = BLACK; st.stroke_width = 0.5 }
+      rescue => ex
+        log("arrow #{ex.message}")
+        line(b, p1, 1.0)
+        line(b, p2, 1.0)
+      end
+      case side
+      when :r then text(id, a.x + 0.06, a.y, 10, bold: true, anchor: :cl)
+      when :l then text(id, a.x - 0.06, a.y, 10, bold: true, anchor: :cr)
+      else text(id, a.x, a.y + 0.04, 10, bold: true, anchor: :tc)
+      end
+    end
+    text('平面索引 1:50（剖切高度 1.2 m）：箭头＝站的位置和看的方向，对应各页立面', vx, vy + h + 0.12, 8.5)
+  end
+
+  TCOLS = [['编号', 0.45], ['图上', 1.35], ['位置', 2.3], ['内容', 4.6], ['定位 / 高度', 4.2], ['状态', 2.2]].freeze
+  TSIZE = 7.5
+
+  def self.table_layout
+    pages = [[]]
+    y = 1.35
+    POINTS.each do |r|
+      h = if r[0] == :sec
+            0.27
+          else
+            em = TSIZE / 72.0
+            r.each_with_index.map { |s, i| wrap(s, (TCOLS[i][1] - 0.12) / em).size }.max * lh(TSIZE) + 0.08
+          end
+      if y + h > 10.7
+        pages << []
+        y = 1.35
+      end
+      pages.last << [r, y, h]
+      y += h
+    end
+    pages
+  end
+
+  def self.table_page(rows, no, total, part, parts)
+    frame(parts > 1 ? "点位表（#{part}/#{parts}）" : '点位表', '—', no, total)
+    text(parts > 1 && part > 1 ? '点位表（续）' : '点位表（强电、弱电、灯带）', 0.7, 0.6, 15, bold: true)
+    text('位置写「待定」的还没定，水电进场前对图确认；「区间已定」＝只定了范围；尺寸为模型值。', 5.2, 0.72, 8.5, anchor: :cl)
+    x0 = 0.7
+    xs = [x0]
+    TCOLS.each { |_, w| xs << xs.last + w }
+    y = 1.05
+    TCOLS.each_with_index { |(s, _), i| text(s, xs[i] + 0.06, y + 0.15, 8, bold: true, anchor: :cl) }
+    line(Geom::Point2d.new(x0, y), Geom::Point2d.new(xs.last, y), 0.8)
+    line(Geom::Point2d.new(x0, 1.35), Geom::Point2d.new(xs.last, 1.35), 0.8)
+    em = TSIZE / 72.0
+    bottom = 1.35
+    rows.each do |r, ry, h|
+      if r[0] == :sec
+        text(r[1], x0 + 0.06, ry + h / 2, 8.5, bold: true, anchor: :cl)
+      else
+        r.each_with_index { |s, i| text(wrap(s, (TCOLS[i][1] - 0.12) / em).join("\n"), xs[i] + 0.06, ry + 0.05, TSIZE) }
+      end
+      line(Geom::Point2d.new(x0, ry + h), Geom::Point2d.new(xs.last, ry + h), r[0] == :sec ? 0.6 : 0.3)
+      bottom = ry + h
+    end
+    xs.each_with_index { |xx, i| line(Geom::Point2d.new(xx, 1.05), Geom::Point2d.new(xx, bottom), (i.zero? || i == xs.size - 1) ? 0.8 : 0.3) }
+  end
+
+  def self.build_layout(specs)
+    Dir.mkdir(OUT) unless File.directory?(OUT)
+    @doc = Layout::Document.new
+    pi = @doc.page_info
+    pi.width = PW
+    pi.height = PH
+    @lay = @doc.layers.first
+    tpages = table_layout
+    total = 1 + tpages.size + specs.size
+    @page = @doc.pages.first
+    @page.name = '封面'
+    cover(specs, tpages.size, total)
+    log('cover ok')
+    tpages.each_with_index do |rows, i|
+      @page = @doc.pages.add("点位表 #{i + 1}")
+      table_page(rows, 2 + i, total, i + 1, tpages.size)
+    end
+    log("table ok (#{tpages.size} 页)")
+    specs.each_with_index do |e, i|
+      @page = @doc.pages.add(e[:page])
+      begin
+        elev_page(e, 2 + tpages.size + i, total)
+        log("#{e[:id]} ok")
+      rescue => ex
+        log("#{e[:id]} ERR #{ex.class}: #{ex.message}\n#{ex.backtrace.first(5).join("\n")}")
+      end
+    end
+    base = File.join(OUT, "立面交底图-V8-#{DATE}")
+    @doc.save("#{base}.layout")
+    r = @doc.export("#{base}.pdf")
+    log("pdf #{r.inspect} #{File.exist?("#{base}.pdf") ? File.size("#{base}.pdf") : 'none'}")
+    begin
+      r2 = @doc.export("#{base}.dwg")
+      log("dwg #{r2.inspect} #{Dir.glob("#{base}*.dwg").map { |f| [File.basename(f), File.size(f)] }.inspect}")
+    rescue => ex
+      log("dwg 不支持：#{ex.class}: #{ex.message}")
+    end
+  end
+
+  def self.go(m)
+    log("start #{m.path}")
+    specs = build_model(m)
+    build_layout(specs)
+    log('done')
+  end
+end
+
+File.write(HK69CElev::LOG, '')
+UI.start_timer(3, false) { HK69CElev.run }
