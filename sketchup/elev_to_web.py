@@ -122,8 +122,9 @@ def main():
         w, h = render(src, i + 1, os.path.join(REPO, rel))
         old.discard(os.path.join(REPO, rel))
         print('%s  %d×%d  %d KB  %s' % (rel, w, h, kb(os.path.join(REPO, rel)), name))
-        links.append('        <a href="%s" target="_blank" rel="noopener" title="第 %d 页大图"><b>%s</b>%s</a>'
-                     % (rel, i + 1, html.escape(tag), html.escape(name)))
+        label = '%s %s，第 %d 页大图' % (tag, name, i + 1)
+        links.append('        <a href="%s" target="_blank" rel="noopener" aria-label="%s"><b>%s</b>%s</a>'
+                     % (rel, html.escape(label), html.escape(tag), html.escape(name)))
     for p in sorted(old):  # 页数变少时，删掉多出来的旧页图
         os.remove(p)
         print('删掉旧页图', os.path.relpath(p, REPO))
