@@ -163,21 +163,40 @@ assert(elements.clearances.innerHTML.includes('2,100'),
   'PC 净距应包含沙发眼位到电视面 2,100 mm（12-12 电视与沙发对调后）');
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
 assert(elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距应包含入户门顶吊柜（12-13 加）');
-assert(elements.clearances.innerHTML.includes('电视上方吊柜'), 'PC 净距应包含电视上方吊柜（12-13 用户定 B）');
+assert(elements.clearances.innerHTML.includes('沙发上方吊柜'), 'PC 净距应包含沙发上方吊柜（12-13 傍晚由电视上方挪来）');
+assert(elements.clearances.innerHTML.includes('沙发靠背顶到画底'), 'PC 净距应包含沙发靠背顶到画底 / 画顶到吊柜底');
 {
   const fur = windowObject.HK69C.furniture;
   const pcTags = new Set(fur.variants.PC.tags);
   const pcObjs = fur.objects.filter(o => pcTags.has(o.tag));
-  assert(pcObjs.some(o => o.name.startsWith('电视上方吊柜')), 'PC 方案应有电视上方吊柜（12-13 用户定 B）');
-  assert(!pcObjs.some(o => o.name.startsWith('冷气室内机 客厅')), 'PC 方案不应再画客厅冷气挂机（吊柜 B 按挂机不在电视墙画）');
-  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), 'PC 方案格栅顶灯带应已改到吊柜底板后沿');
-  // 12-13 下午用户「客厅这个柜子 可以是透明带灯带的  大门上那个  可以不透明」：两个吊柜的门对调
-  const tvu = pcObjs.find(o => o.name.startsWith('电视上方吊柜'));
+  // 12-13 傍晚用户「电视柜放沙发上面吧，电视的上面墙只装饰」：电视上方吊柜挪到沙发上方，电视墙恢复格栅顶灯带
+  assert(!pcObjs.some(o => o.name.startsWith('电视上方吊柜')), 'PC 方案电视上方不应再有吊柜（12-13 傍晚挪到沙发上方）');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), 'PC 方案应恢复电视墙格栅顶灯带');
+  assert(!pcObjs.some(o => o.name.startsWith('冷气室内机 客厅')), 'PC 方案不应画客厅冷气挂机（收楼定了位置再画）');
+  // 12-13 下午用户「客厅这个柜子 可以是透明带灯带的  大门上那个  可以不透明」：玻璃门和柜内灯带跟着客厅这个柜子走
+  const sofu = pcObjs.find(o => o.name.startsWith('沙发上方吊柜'));
   const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
-  assert(tvu.parts.filter(q => q.mat === '玻璃').length === 3, '电视上方吊柜应是三扇玻璃门');
-  assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应改不透明的木门（不再有玻璃）');
-  assert(pcObjs.some(o => o.name.startsWith('灯带：电视上方吊柜柜内')), '电视上方吊柜应有柜内灯带');
+  assert(sofu, 'PC 方案应有沙发上方吊柜');
+  const glass = sofu.parts.filter(q => q.mat === '玻璃');
+  assert(glass.filter(q => q.box[3] - q.box[0] < 10).length === 4, '沙发上方吊柜应是四扇玻璃门');
+  assert(glass.filter(q => q.box[5] - q.box[2] < 10).length === 4, '沙发上方吊柜每格应有一块玻璃层板');
+  assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应是不透明的木门（不再有玻璃）');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：沙发上方吊柜柜内')), '沙发上方吊柜应有柜内灯带');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：沙发上方吊柜底板后沿')), '沙发上方吊柜应有底板后沿洗画灯带');
   assert(!pcObjs.some(o => o.name.startsWith('灯带：入户门顶吊柜')), '入户门顶吊柜的柜内灯带应已取消');
+  // 吊柜底要高过沙发上方两张画的顶，画底要高过沙发靠背
+  const zmin = o => Math.min(...o.parts.map(q => q.box[2]));
+  const zmax = o => Math.max(...o.parts.map(q => q.box[5]));
+  const posters = pcObjs.filter(o => o.name.startsWith('挂画') && o.parts.some(q => q.box[0] >= 6800));
+  assert(posters.length === 3, '入户墙应有三张挂画，实际 ' + posters.length);
+  posters.forEach(o => {
+    assert(zmax(o) <= zmin(sofu), '挂画顶不应高过沙发上方吊柜底：' + o.name);
+    assert(zmin(o) >= 930, '挂画底应高过沙发靠背顶 930：' + o.name);
+  });
+  // 12-13 傍晚用户「卧室要做个有氛围感的台灯  别放床头柜上」：台灯在窗台上（y < 0），不在床头搁板上
+  const lamp = pcObjs.find(o => o.name.startsWith('台灯'));
+  assert(lamp, 'PC 方案主人房应有台灯');
+  assert(Math.max(...lamp.parts.map(q => q.box[4])) <= 0 && zmin(lamp) === 380, '台灯应放在主人房窗台上（窗台面 380）');
 }
 assert(elements.clearances.innerHTML.includes('1,150'), 'PC 净距应包含 MBR 走道 1,150 mm（地台抽屉面到衣柜门面）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
