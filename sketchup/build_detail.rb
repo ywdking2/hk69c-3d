@@ -62,7 +62,9 @@ module HK69CDetail
       mat = lambda do |nm|
         mats[nm] ||= begin
           x = m.materials[nm] || m.materials.add(nm)
-          x.color = Sketchup::Color.new(*spec['materials'][nm])
+          c = spec['materials'][nm]
+          x.color = Sketchup::Color.new(*c[0, 3])
+          x.alpha = c[3] if c[3]   # 12-13 加：第 4 个数是不透明度（电视上方吊柜清玻璃门）
           x
         end
       end

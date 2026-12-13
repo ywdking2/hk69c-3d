@@ -171,6 +171,13 @@ assert(elements.clearances.innerHTML.includes('电视上方吊柜'), 'PC 净距�
   assert(pcObjs.some(o => o.name.startsWith('电视上方吊柜')), 'PC 方案应有电视上方吊柜（12-13 用户定 B）');
   assert(!pcObjs.some(o => o.name.startsWith('冷气室内机 客厅')), 'PC 方案不应再画客厅冷气挂机（吊柜 B 按挂机不在电视墙画）');
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), 'PC 方案格栅顶灯带应已改到吊柜底板后沿');
+  // 12-13 下午用户「客厅这个柜子 可以是透明带灯带的  大门上那个  可以不透明」：两个吊柜的门对调
+  const tvu = pcObjs.find(o => o.name.startsWith('电视上方吊柜'));
+  const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
+  assert(tvu.parts.filter(q => q.mat === '玻璃').length === 3, '电视上方吊柜应是三扇玻璃门');
+  assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应改不透明的木门（不再有玻璃）');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：电视上方吊柜柜内')), '电视上方吊柜应有柜内灯带');
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：入户门顶吊柜')), '入户门顶吊柜的柜内灯带应已取消');
 }
 assert(elements.clearances.innerHTML.includes('1,150'), 'PC 净距应包含 MBR 走道 1,150 mm（地台抽屉面到衣柜门面）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
