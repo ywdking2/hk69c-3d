@@ -179,6 +179,18 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   assert(pcObjs.some(o => o.name.startsWith('灯带：电视上方吊柜柜内')), '电视上方吊柜应有柜内灯带');
   const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方吊柜底板后沿'));
   assert(strip, '电视上方吊柜应有底板后沿洗格栅的灯带');
+  // 12-13 深夜用户「用YouTube视频里跟开发商一样的颜色的柜子」：柜体外面和门框改发展商厨房吊柜的浅灰
+  assert(!tvu.parts.some(q => q.mat === '黑' || q.mat === '橡木'), '电视上方吊柜不应再有黑框或橡木件（改发展商吊柜浅灰）');
+  assert.strictEqual(tvu.parts.filter(q => q.mat === '吊柜浅灰').length, 15, '电视上方吊柜应有 15 块浅灰件（底板、两端板、三扇门各四根框）');
+  // 12-13 深夜书房加天花灯（用户：「加」）
+  const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
+  assert(brl, 'PC 方案应有书房吸顶灯');
+  assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
+  // 12-13 深夜三道室内门补门框（用户：「补」）
+  const frames = windowObject.HK69C.shell.frames || [];
+  assert.strictEqual(frames.length, 8, '门框应有 8 块（入户门 + 书房、主人房、浴室各两边）');
+  ['书房 门框', '主人房 门框', '浴室 门框'].forEach(k => assert.strictEqual(frames.filter(f => f.name.startsWith(k)).length, 2, k + '应有两边'));
+  assert(!frames.some(f => f.name.startsWith('主人房门')), '门框名不能以「主人房门」开头（渲染导出会按前缀去掉）');
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（被吊柜包住）');
   // 12-13 下午用户「大门上那个  可以不透明」：入户门顶吊柜木门、不装灯
   const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
@@ -190,6 +202,18 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const posters = pcObjs.filter(o => o.name.startsWith('挂画') && o.parts.some(q => q.box[0] >= 6800));
   assert(posters.length === 3, '入户墙应有三张挂画，实际 ' + posters.length);
   posters.forEach(o => assert(zmin(o) === 1300 && zmax(o) === 2500, '入户墙挂画应回到 1.3–2.5 m：' + o.name + ' ' + zmin(o) + '–' + zmax(o)));
+  // 12-13 深夜用户「电动沙发 2米就行了 跟餐桌墙椅隔点空间」：沙发 y 300–2300，卡座不动（2520 起），中间空 220；沙发上两张画、两块搁板对新中线 1300
+  const ymin = o => Math.min(...o.parts.map(q => q.box[1]));
+  const ymax = o => Math.max(...o.parts.map(q => q.box[4]));
+  const sofa = pcObjs.find(o => o.name.startsWith('电动沙发'));
+  assert(sofa && sofa.name.startsWith('电动沙发 2.00 m'), 'PC 方案沙发应是 2.00 m：' + (sofa && sofa.name));
+  assert(ymin(sofa) === 300 && ymax(sofa) === 2300, '沙发应占 y 300–2300：' + ymin(sofa) + '–' + ymax(sofa));
+  const bq = pcObjs.find(o => o.name.startsWith('卡座'));
+  assert(bq && ymin(bq) - ymax(sofa) === 220, '沙发门端到卡座应空 220：' + (bq && ymin(bq) - ymax(sofa)));
+  const sp = posters.filter(o => o.name.includes('沙发上方')).map(o => (ymin(o) + ymax(o)) / 2).sort((x, y) => x - y);
+  assert(sp.length === 2 && (sp[0] + sp[1]) / 2 === 1300, '沙发上两张画应对沙发中线 1300：' + sp.join(' / '));
+  const shelves = pcObjs.filter(o => o.name.startsWith('后环绕搁板')).map(o => [ymin(o), ymax(o)]).sort((x, y) => x[0] - y[0]);
+  assert(shelves.length === 2 && shelves[0][0] === 325 && shelves[1][1] === 2275, '两块后环绕搁板应在沙发两端正上方（y 325 / 2275）：' + JSON.stringify(shelves));
   // 12-13 傍晚用户「空调位置你得画上」：三台冷气室内机按示范单位位置画进 PC 方案，柜子给它让位
   const acs = pcObjs.filter(o => o.name.startsWith('冷气室内机'));
   assert(acs.length === 3, 'PC 方案应有三台冷气室内机，实际 ' + acs.length);
