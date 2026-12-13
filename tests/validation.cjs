@@ -445,9 +445,9 @@ assert(html.includes('V8 · 电脑进书房'), 'index.html 标题没有改成 V8
 assert(html.includes('href="drawings/elev-v8.pdf"'), 'index.html 缺立面交底图 PDF 入口');
 assert(fs.existsSync(path.join(root, 'drawings/elev-v8.pdf')), 'drawings/elev-v8.pdf 不存在');
 const sheetLinks = [...html.matchAll(/href="(drawings\/v8\/p\d{2}\.png)"/g)].map((m) => m[1]);
-assert.strictEqual(sheetLinks.length, 10, '立面交底图应有 10 页入口（封面、点位表、E1–E8）');
+assert.strictEqual(sheetLinks.length, 11, '立面交底图应有 11 页入口（封面、点位表两页、E1–E8）');
 sheetLinks.forEach((f) => assert(fs.existsSync(path.join(root, f)), '缺立面交底图页图 ' + f));
 assert.strictEqual(html.split('<!-- drawings:start').length - 1, 1, 'drawings:start 标记应恰好一个');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 10 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
