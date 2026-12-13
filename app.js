@@ -327,6 +327,12 @@
     addDoorArc(door);
   });
 
+  // 门框（12-13 晚补入户门两边，尺寸推定）
+  (shell.frames || []).forEach(function (fr) {
+    var z = fr.z || [0, 2100];
+    addClippedPrism(fr.pts, z[0], z[1], matDoor, null);
+  });
+
   /* ---------------- 家具 ---------------- */
 
   function addPart(part, tag) {

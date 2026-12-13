@@ -73,6 +73,16 @@ doors += [
 ]
 for d in doors: d.update(h=DOOR_H, t=45)
 
+# ---------- 门框（12-13 晚补入户门） ----------
+# 门扇宽是楼书图上量的（入户门 900），门洞 1100 里剩下的两条缝原来没画：渲染时入户门关着，门外天色从缝里透进来（V-Ray / D5 的 07、08）。
+# 合页那边 50（门洞端头就是厨房/玄关顶墙的墙面，只放得下这么宽），锁那边 150（门框 + 门边板）；高同门洞 2100，厚同墙 245（x 6900–7145）。
+# 门扇、合页位置不动（开启范围和净距校核不受影响）。尺寸推定，收楼按实际门扇和门框改。
+# 室内三道门的门扇也比门洞窄 155–165，同样没画门框；渲染里门都开着，看不出缝，这次不补。
+frames = [
+    dict(name='入户门 门框·锁那边 150（推定）', pts=R(6900, 4225, 7145, 4375), z=[0, DOOR_H]),
+    dict(name='入户门 门框·合页那边 50（推定）', pts=R(6900, 5275, 7145, 5325), z=[0, DOOR_H]),
+]
+
 # ---------- 楼板 ----------
 slabs.append(dict(name='室内楼板', k='floor', z=[-150, 0], pts=[
     [-457, -300], [7145, -300], [7145, 5625], [3300, 5625], [3300, 5525], [1925, 5525],
@@ -114,11 +124,11 @@ dims += [
     dict(a=[0, 2600], b=[2385, 2600], off=[0, 150], v=2385), dict(a=[3000, 2125], b=[3000, 3000], off=[150, 0], v=875),
     dict(a=[0, 6000], b=[6900, 6000], off=[0, 250], v=6900),
 ]
-out = dict(H=H, DOOR_H=DOOR_H, SILL=SILL, HEAD=HEAD, BATH_SILL=BATH_SILL, BATH_HEAD=BATH_HEAD, GLZ_HEAD=GLZ_HEAD, RAIL_H=RAIL_H, walls=walls, glass=glass, doors=doors, slabs=slabs,
+out = dict(H=H, DOOR_H=DOOR_H, SILL=SILL, HEAD=HEAD, BATH_SILL=BATH_SILL, BATH_HEAD=BATH_HEAD, GLZ_HEAD=GLZ_HEAD, RAIL_H=RAIL_H, walls=walls, glass=glass, doors=doors, frames=frames, slabs=slabs,
            guides=guides, labels=labels, dims=dims, rooms={k: dict(pts=v, area=round(area(v), 3)) for k, v in rooms.items()})
 here = os.path.dirname(os.path.abspath(__file__))
 json.dump(out, open(os.path.join(here, 'hk69c_shell.json'), 'w'), ensure_ascii=False, indent=1)
 tot = sum(area(v) for v in rooms.values())
 print('rooms:', {k: round(area(v), 2) for k, v in rooms.items()}, '室内净面积合计 %.2f m²' % tot)
 print('楼板外轮廓面积 %.2f m²（对照：实用面积 42.634 − 露台 2.0 − 工作平台 1.5 = 39.134）' % area(slabs[0]['pts']))
-print('walls', len(walls), 'glass', len(glass), 'doors', len(doors))
+print('walls', len(walls), 'glass', len(glass), 'doors', len(doors), 'frames', len(frames))

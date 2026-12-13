@@ -147,6 +147,8 @@ module HK69C
       g.entities.add_arc(pt(h[0], h[1], 3), Geom::Vector3d.new(u[0], u[1], 0), Geom::Vector3d.new(0, 0, nz), w.mm, 0, Math::PI / 2, 16)
       g.layer = tags['门扇']
     end
+    # 门框（12-13 晚补入户门两边，尺寸推定）：和门扇同标签、同材质，渲染导出时跟着换成「门扇-浅灰米」
+    (geo['frames'] || []).each { |f| extrude(ents, [f['pts']], f['z'][0], f['z'][1], m_d, tags['门扇'], f['name']) }
     geo['guides'].each do |gd|
       g = ents.add_group
       g.name = gd['name']
