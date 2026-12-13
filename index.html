@@ -71,7 +71,7 @@ body{
 .seg button .n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10.5px;font-weight:500;opacity:.78}
 
 /* 效果图：面板缩略图 + 大图 */
-.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 .shots button{appearance:none;position:relative;border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:0;overflow:hidden;aspect-ratio:3/2;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .16s ease}
 .shots button:hover{border-color:var(--mute)}
 .shots button:active{transform:translateY(1px)}
@@ -186,7 +186,7 @@ details .note{font-size:12px}
       <div class="lbl">效果图 <span class="count" id="renderMeta"></span></div>
       <div class="seg" id="renderEngines"></div>
       <div class="shots" id="shots"></div>
-      <p class="shots-note">同一模型、同 8 个机位，V-Ray 与 D5 Lite 各渲一套。点图看大图，E 键对比两套；只看光线和材质方向，尺寸以 3D 为准。</p>
+      <p class="shots-note">同一模型、9 个机位，V-Ray 与 D5 Lite 各渲一套。点图看大图，E 键对比两套；只看光线和材质方向，尺寸以 3D 为准。</p>
 
       <div class="lbl">方案</div>
       <div class="seg" id="variants"></div>
@@ -237,7 +237,7 @@ details .note{font-size:12px}
     <button id="lbPrev" type="button" aria-label="上一张">←</button>
     <span id="lbCount"></span>
     <button id="lbNext" type="button" aria-label="下一张">→</button>
-    <span class="lb-hint">← → 换图 · E 换引擎 · 1–8 跳机位 · Esc 关闭</span>
+    <span class="lb-hint">← → 换图 · E 换引擎 · 1–9 跳机位 · Esc 关闭</span>
   </div>
 </div>
 

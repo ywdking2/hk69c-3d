@@ -283,11 +283,11 @@ assert(elements.budget.innerHTML.length > 0, '预算字段缺失时也不应报�
 context.window.HK69C.budget = savedBudget;
 app.renderBudget();
 
-/* ---------------- 效果图（12-13 加：V-Ray / D5 Lite 两套，同 8 个机位） ---------------- */
+/* ---------------- 效果图（12-13 加：V-Ray / D5 Lite 两套；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位） ---------------- */
 
-assert.strictEqual(renders.shots.length, 8, '效果图应列 8 个机位（与 SketchUp 的 8 个场景对应）');
+assert.strictEqual(renders.shots.length, 9, '效果图应列 9 个机位（01–08 对应 SketchUp 的 8 个场景，09 书房看洞洞板与挂画）');
 assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray,d5', '效果图应有 V-Ray、D5 Lite 两套');
-assert.strictEqual(elements.shots.children.length, 8, '面板里应有 8 个效果图缩略图格子');
+assert.strictEqual(elements.shots.children.length, 9, '面板里应有 9 个效果图缩略图格子');
 assert.strictEqual(elements.renderEngines.children.length, 2, '面板里应有 2 个引擎按钮');
 let renderFiles = 0;
 renders.shots.forEach((shot) => {
@@ -340,6 +340,12 @@ if (renderFiles === 0) {
   fire('e');
   assert.strictEqual(gallery.engine, otherHas ? other : engine0, '按 E 应在两套之间对比同一机位（另一套没有这张就不换）');
   if (otherHas) assert.strictEqual(elements.lbImg.src, renders.shots[gallery.index][other].file, '换引擎后大图应换成另一套');
+  // 09（12-13 加的第 9 个机位）：按 9 应能跳过去
+  if (renders.shots[8] && renders.shots[8].d5 && renders.shots[8].d5.file) {
+    gallery.open(0, 'd5');
+    fire('9');
+    assert.strictEqual(gallery.index, 8, '大图里按 9 应跳到 09 机位');
+  }
   fire('Escape');
   assert.strictEqual(gallery.isOpen, false, 'Esc 应关闭大图');
   assert.strictEqual(elements.lightbox.hidden, true, '关闭后大图层应隐藏');
