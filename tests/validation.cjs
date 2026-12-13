@@ -164,16 +164,22 @@ assert(elements.clearances.innerHTML.includes('2,100'),
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
 assert(elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距应包含入户门顶吊柜（12-13 加）');
 assert(!elements.clearances.innerHTML.includes('沙发上方吊柜'), 'PC 净距不应再有沙发上方吊柜（12-13 傍晚撤了）');
+assert(elements.clearances.innerHTML.includes('电视上方吊柜'), 'PC 净距应包含电视上方吊柜（12-13 晚放回）');
 assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包含冷气挂机（12-13 傍晚按示范单位位置画上）');
 {
   const fur = windowObject.HK69C.furniture;
   const pcTags = new Set(fur.variants.PC.tags);
   const pcObjs = fur.objects.filter(o => pcTags.has(o.tag));
-  // 12-13 傍晚：电视上方吊柜先挪到沙发上方，用户又说「沙发上面放柜子是不是会影响空间感 还会把画挡住 且没有支撑」⇒ 客厅上方都不做柜
-  assert(!pcObjs.some(o => o.name.startsWith('电视上方吊柜')), 'PC 方案电视上方不应有吊柜（电视墙只做装饰）');
-  assert(!pcObjs.some(o => o.name.startsWith('沙发上方吊柜') || o.name.startsWith('灯带：沙发上方吊柜')), 'PC 方案不应再有沙发上方吊柜（12-13 傍晚撤了）');
-  const strip = pcObjs.find(o => o.name.startsWith('灯带：电视墙格栅顶'));
-  assert(strip, 'PC 方案应有电视墙格栅顶灯带');
+  // 12-13 傍晚：电视上方吊柜先挪到沙发上方，用户又说「沙发上面放柜子是不是会影响空间感 还会把画挡住 且没有支撑」⇒ 撤掉
+  // 12-13 晚用户「冷气在走廊口，参考视频吧。电视上放展示柜，沙发上不放了」⇒ 电视上方吊柜放回（玻璃门 + 柜内灯带），走廊端让冷气
+  assert(!pcObjs.some(o => o.name.startsWith('沙发上方吊柜') || o.name.startsWith('灯带：沙发上方吊柜')), 'PC 方案不应有沙发上方吊柜');
+  const tvu = pcObjs.find(o => o.name.startsWith('电视上方吊柜'));
+  assert(tvu, 'PC 方案应有电视上方吊柜（12-13 晚放回）');
+  assert(tvu.parts.filter(q => q.mat === '玻璃').length === 3, '电视上方吊柜应是三扇玻璃门');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：电视上方吊柜柜内')), '电视上方吊柜应有柜内灯带');
+  const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方吊柜底板后沿'));
+  assert(strip, '电视上方吊柜应有底板后沿洗格栅的灯带');
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（被吊柜包住）');
   // 12-13 下午用户「大门上那个  可以不透明」：入户门顶吊柜木门、不装灯
   const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
   assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应是不透明的木门（不再有玻璃）');
@@ -195,12 +201,13 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const bL = bb(acL);
   assert(bL[0] === 4250 && bL[4] <= 3000 && bL[1] < 2125, '客厅冷气应贴走廊口门楣客厅面（x 4250），厨房那头不过走廊口（y ≤ 3000），往电视墙这边伸');
   const tvw = pcObjs.find(o => o.name.startsWith('电视墙'));
-  const dtc = pcObjs.find(o => o.name.startsWith('门顶柜'));
   const ap = fur.objects.find(o => o.name.startsWith('吸顶 AP'));
-  assert(tvw && dtc && ap, '应找到电视墙、门顶柜、吸顶 AP');
-  [tvw, strip, dtc, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
+  assert(tvw && ap, '应找到电视墙、吸顶 AP');
+  [tvw, tvu, strip, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
     assert(!ov(q.box, r.box), a.name.slice(0, 9) + ' 不应和 ' + o.name.slice(0, 8) + ' 重叠')))));
-  assert(bb(dtc)[0] - bb(acR)[3] >= 100, '门顶柜西端应离书房冷气至少 100');
+  assert(bL[1] - bb(tvu)[4] >= 50, '电视上方吊柜走廊端应离客厅冷气至少 50');
+  // 12-13 晚用户「书房不放了，榻榻米床坐台床下面的储物空间应该够了」：门顶柜取消
+  assert(!fur.objects.some(o => o.name.startsWith('门顶柜')), '书房门顶柜应已取消');
   assert(bb(acM)[4] - bb(acM)[1] <= 875, '主人房冷气按门洞放得下的宽度画（≤ 875）');
   // 12-13 傍晚用户「卧室要做个有氛围感的台灯  别放床头柜上」：台灯在窗台上（y < 0），不在床头搁板上
   const lamp = pcObjs.find(o => o.name.startsWith('台灯'));

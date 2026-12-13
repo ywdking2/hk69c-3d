@@ -2,7 +2,7 @@
 # 用法：./su_run.sh build_vray.rb vray_done render/hk69c-render.skp（要在 build_render.rb、build_detail.rb 之后跑）
 # 渲染模型 render/hk69c-render.skp（带天花、8 个机位）是给 D5 准备的：沙发、餐椅、吊灯、床垫等在 D5 里换素材库家具，
 # 衣柜、书桌、书房柜、电视墙等由细节模型 det-*.skp 另外导入。V-Ray 没有这些素材，所以在这里拼成一个完整模型：
-#   ① 导入细节模型（和房屋同一坐标，原点对原点放）；12-13 傍晚的 det-sofaupper（沙发上方吊柜）当晚撤了，不再导入；不放 det-mbrdoor-open
+#   ① 导入细节模型（和房屋同一坐标，原点对原点放）；12-13 傍晚的 det-sofaupper（沙发上方吊柜）当晚撤了，不再导入；12-13 晚起含 det-tvupper（电视上方吊柜，1610 宽，走廊端让冷气）；不放 det-mbrdoor-open
 #      （主人房门用关着的版本，和 D5 一致）；
 #   ② D5 用素材代替的家具按 hk69c_furniture.json 补回方块，材质名和总模型一样是「家具-xx」，
 #      V-Ray 里调一次材质（灯带开自发光等）就全部生效；
@@ -14,7 +14,7 @@ module HK69CVray
   DIR = File.dirname(File.expand_path(__FILE__))
   OUT = File.join(DIR, 'render')
   LOG = File.join(OUT, 'vray.log')
-  DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-gamewall].freeze
+  DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall].freeze
   # 渲染模型里去掉、又没有细节模型代替的（D5 素材件）：整件补回
   ADD = ['电动沙发', '餐椅', '办公椅', '圆桌吊灯', '床垫', '床头柜', '床头软包', '灯带：床头柜底',
          '浴室 镜柜（', '浴室 坐厕（', '浴室 花洒套装（', '户外桌椅'].freeze
