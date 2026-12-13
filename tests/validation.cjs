@@ -183,6 +183,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   assert(!tvu.parts.some(q => q.mat === '黑' || q.mat === '橡木'), '电视上方吊柜不应再有黑框或橡木件（改发展商吊柜浅灰）');
   assert.strictEqual(tvu.parts.filter(q => q.mat === '吊柜浅灰').length, 15, '电视上方吊柜应有 15 块浅灰件（底板、两端板、三扇门各四根框）');
   // 12-13 深夜书房加天花灯（用户：「加」）
+  // 12-14 凌晨回家角上柜取消：整件不高过钥匙龛顶 1750
+  const eak = pcObjs.find(o => o.name.startsWith('回家角'));
+  assert(eak, 'PC 方案应有回家角');
+  assert(Math.max(...eak.parts.map(q => q.box[5])) <= 1750, '回家角不做上柜，最高不过钥匙龛顶 1750');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
