@@ -82,6 +82,19 @@ body{
 .shots button:disabled b{color:var(--mute);text-shadow:none}
 .shots .todo{font-size:10.5px;color:var(--mute);margin-top:12px}
 .shots-note{margin:7px 0 0;font-size:11px;line-height:1.45;color:var(--mute)}
+.pdf-link,.sheets a{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:7px;
+  padding:8px 10px;font-size:12.5px;line-height:1.25;text-decoration:none;
+  display:flex;gap:8px;align-items:center;min-height:40px;
+  transition:background-color .16s ease,border-color .16s ease;
+}
+.pdf-link{justify-content:space-between;font-weight:600}
+.pdf-link .s{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sheets a b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:var(--mute);font-weight:500;min-width:16px;flex:none}
+.pdf-link:hover,.sheets a:hover{background:var(--panel);border-color:var(--mute)}
+.pdf-link:active,.sheets a:active{transform:translateY(1px)}
+.pdf-link:focus-visible,.sheets a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 #lightbox{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0a0b0e;color:#ece8e0}
 #lightbox[hidden]{display:none}
 #lightbox .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
@@ -187,6 +200,24 @@ details .note{font-size:12px}
       <div class="seg" id="renderEngines"></div>
       <div class="shots" id="shots"></div>
       <p class="shots-note">同一模型、9 个机位，V-Ray 与 D5 Lite 各渲一套。点图看大图，E 键对比两套；只看光线和材质方向，尺寸以 3D 为准。</p>
+
+      <!-- drawings:start（sketchup/elev_to_web.py 生成，别手改） -->
+      <div class="lbl">立面交底图 <span class="count">12-13 版 · 10 页</span></div>
+      <a class="pdf-link" href="drawings/elev-v8.pdf" target="_blank" rel="noopener">打开 PDF <span class="s">A3 · 可打印 · 587 KB</span></a>
+      <div class="sheets">
+        <a href="drawings/v8/p01.png" target="_blank" rel="noopener" title="第 1 页大图"><b>封</b>封面 · 平面索引</a>
+        <a href="drawings/v8/p02.png" target="_blank" rel="noopener" title="第 2 页大图"><b>表</b>点位表 · 30 项</a>
+        <a href="drawings/v8/p03.png" target="_blank" rel="noopener" title="第 3 页大图"><b>E1</b>客厅 · 电视墙</a>
+        <a href="drawings/v8/p04.png" target="_blank" rel="noopener" title="第 4 页大图"><b>E2</b>客厅 · 入户墙</a>
+        <a href="drawings/v8/p05.png" target="_blank" rel="noopener" title="第 5 页大图"><b>E3</b>书房 · 书桌墙</a>
+        <a href="drawings/v8/p06.png" target="_blank" rel="noopener" title="第 6 页大图"><b>E4</b>书房 · 洞洞板墙</a>
+        <a href="drawings/v8/p07.png" target="_blank" rel="noopener" title="第 7 页大图"><b>E5</b>书房 · 房门墙</a>
+        <a href="drawings/v8/p08.png" target="_blank" rel="noopener" title="第 8 页大图"><b>E6</b>主人房 · 床头墙</a>
+        <a href="drawings/v8/p09.png" target="_blank" rel="noopener" title="第 9 页大图"><b>E7</b>主人房 · 衣柜</a>
+        <a href="drawings/v8/p10.png" target="_blank" rel="noopener" title="第 10 页大图"><b>E8</b>入户 · 鞋柜墙</a>
+      </div>
+      <p class="shots-note">从 SketchUp 模型剖切出的立面，尺寸是模型值；标「待定」的点位收楼或选型后再定。点页名看单页大图。</p>
+      <!-- drawings:end -->
 
       <div class="lbl">方案</div>
       <div class="seg" id="variants"></div>
