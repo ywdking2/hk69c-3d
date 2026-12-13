@@ -16,7 +16,7 @@ module HK69CVray
   LOG = File.join(OUT, 'vray.log')
   DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall].freeze
   # 渲染模型里去掉、又没有细节模型代替的（D5 素材件）：整件补回
-  ADD = ['电动沙发', '餐椅', '办公椅', '圆桌吊灯', '床垫', '床头柜', '床头软包', '灯带：床头柜底',
+  ADD = ['电动沙发', '餐椅', '办公椅', '餐桌吊灯', '床垫', '床头柜', '床头软包', '灯带：床头柜底',
          '浴室 镜柜（', '浴室 坐厕（', '浴室 花洒套装（', '户外桌椅'].freeze
   # 只补某种材质的部件：洗衣机、干衣机那块白方块（格子本身渲染模型里有）
   ADD_PART = { '洗衣机格' => '白', '干衣机格' => '白' }.freeze
