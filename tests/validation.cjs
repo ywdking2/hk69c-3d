@@ -163,6 +163,15 @@ assert(elements.clearances.innerHTML.includes('2,100'),
   'PC 净距应包含沙发眼位到电视面 2,100 mm（12-12 电视与沙发对调后）');
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
 assert(elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距应包含入户门顶吊柜（12-13 加）');
+assert(elements.clearances.innerHTML.includes('电视上方吊柜'), 'PC 净距应包含电视上方吊柜（12-13 用户定 B）');
+{
+  const fur = windowObject.HK69C.furniture;
+  const pcTags = new Set(fur.variants.PC.tags);
+  const pcObjs = fur.objects.filter(o => pcTags.has(o.tag));
+  assert(pcObjs.some(o => o.name.startsWith('电视上方吊柜')), 'PC 方案应有电视上方吊柜（12-13 用户定 B）');
+  assert(!pcObjs.some(o => o.name.startsWith('冷气室内机 客厅')), 'PC 方案不应再画客厅冷气挂机（吊柜 B 按挂机不在电视墙画）');
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), 'PC 方案格栅顶灯带应已改到吊柜底板后沿');
+}
 assert(elements.clearances.innerHTML.includes('1,150'), 'PC 净距应包含 MBR 走道 1,150 mm（地台抽屉面到衣柜门面）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
 
