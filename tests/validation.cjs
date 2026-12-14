@@ -201,33 +201,52 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(strip, '电视上方木龛应有顶板底灯带');
   assert(pcObjs.some(o => o.name.startsWith('灯带：电视龛四角') && o.parts.length === 4), '电视龛四个内角应各有一条灯带');
   // 12-13 深夜书房加天花灯（用户：「加」）
-  // 12-14 凌晨回家角上柜取消：整件不高过钥匙龛顶 1750
-  const eak = pcObjs.find(o => o.name.startsWith('回家角'));
-  assert(eak, 'PC 方案应有回家角');
-  assert(Math.max(...eak.parts.map(q => q.box[5])) <= 1750, '回家角不做上柜，最高不过钥匙龛顶 1750');
-  // 12-14 下午用户「可以 改成挂衣杆」：三个挂钩换成龛下一根平行于墙的挂衣杆（衣架挂外套）
-  assert(eak.name.includes('挂衣杆') && !eak.name.includes('挂钩'), '回家角应是挂衣杆，不再是挂钩');
-  const rail = eak.parts.find(q => q.mat === '古铜' && q.box[4] - q.box[1] > 300);
-  assert(rail && rail.box[2] < 1350 && rail.box[0] >= 6550, '挂衣杆应在钥匙龛底板下、龛深范围内，沿墙长 300 以上');
-  // 12-14 晚用户「这个的外部能不能做成球状 这样不怕撞到」：钥匙龛外壳朝外的边全做 R50（网页里是近似：上下各 4 片圆角板）
-  const niche = pcObjs.find(o => o.name.startsWith('钥匙龛 圆角外壳'));
-  assert(niche, 'PC 方案应有钥匙龛圆角外壳');
-  const nb = niche.parts.reduce((m, q) => [Math.min(m[0], q.box[0]), Math.min(m[1], q.box[1]), Math.min(m[2], q.box[2]), Math.max(m[3], q.box[3]), Math.max(m[4], q.box[4]), Math.max(m[5], q.box[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
-  assert(nb[0] === 6550 && nb[1] === 3640 && nb[2] === 1350 && nb[3] === 6900 && nb[4] === 4040 && nb[5] === 1750, '钥匙龛外尺寸应照旧 400×400×350，实际 ' + nb.map(Math.round));
-  assert(niche.parts.filter(q => q.poly).length >= 10, '钥匙龛外壳应是圆角近似（上下各 4 片 + 两边侧墙）');
-  const bottomSlice = niche.parts.filter(q => q.poly && q.box[2] === 1350)[0];
-  assert(bottomSlice && bottomSlice.box[0] > 6560 && bottomSlice.box[1] > 3650, '钥匙龛最底一片应往里收（圆角），不是直角');
-  eak.parts.filter(q => q.mat === '古铜' && q.box[4] - q.box[1] < 20).forEach(q => assert(q.box[1] >= 3690 && q.box[4] <= 3990, '挂衣杆吊杆应吊在龛底平的那段（y 3690–3990）'));
-  // 12-14 晚用户「换鞋搁板也做圆角吧」：R40（壳厚 40），外尺寸照旧
-  const shoe = pcObjs.find(o => o.name.startsWith('换鞋搁板 圆角外壳'));
-  assert(shoe, 'PC 方案应有换鞋搁板圆角外壳');
-  const sb = shoe.parts.reduce((m, q) => [Math.min(m[0], q.box[0]), Math.min(m[1], q.box[1]), Math.min(m[2], q.box[2]), Math.max(m[3], q.box[3]), Math.max(m[4], q.box[4]), Math.max(m[5], q.box[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
-  assert(sb[0] === 6580 && sb[1] === 3640 && sb[2] === 150 && sb[3] === 6900 && sb[4] === 4040 && sb[5] === 450, '换鞋搁板外尺寸应照旧 400 宽 × 150–450 × 深 320，实际 ' + sb.map(Math.round));
-  const shoeBottom = shoe.parts.filter(q => q.poly && q.box[2] === 150)[0];
-  assert(shoeBottom && shoeBottom.box[0] > 6585 && shoeBottom.box[1] > 3645, '换鞋搁板最底一片应往里收（圆角）');
-  assert(!eak.parts.some(q => q.box[5] <= 450 && q.mat === '橡木'), '回家角对象里不应再有换鞋搁板的直角方块');
+  // 12-15 凌晨回家角改「拖鞋搁板 + 随手台 + 洞洞板」（用户「就放点拖鞋 小物件 HomeView」「入户门右边的墙，是不是可以搞个洞洞板 可以挂外套」）
+  const bbOf = (o) => o.parts.reduce((m, q) => [Math.min(m[0], q.box[0]), Math.min(m[1], q.box[1]), Math.min(m[2], q.box[2]), Math.max(m[3], q.box[3]), Math.max(m[4], q.box[4]), Math.max(m[5], q.box[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]).map(Math.round);
+  ['钥匙龛', '换鞋搁板', '灯带：钥匙龛'].forEach((n) => assert(!pcObjs.some(o => o.name.startsWith(n)), '回家角改版后不应再有「' + n + '」'));
+  assert(!pcObjs.some(o => o.name.startsWith('回家角') && o.name.includes('挂衣杆')), '回家角改版后不应再有挂衣杆');
+  const shelf = pcObjs.find(o => o.name.startsWith('回家角 拖鞋搁板'));
+  const ctab = pcObjs.find(o => o.name.startsWith('回家角 随手台'));
+  const peg = pcObjs.find(o => o.name.startsWith('回家角 洞洞板'));
+  assert(shelf && ctab && peg, '回家角应有拖鞋搁板、随手台、洞洞板三件');
+  assert.deepStrictEqual(bbOf(shelf), [6600, 3640, 160, 6900, 4040, 200], '拖鞋搁板应是 400×300、离地 160–200');
+  assert.deepStrictEqual(bbOf(ctab), [6700, 3640, 810, 6900, 4040, 930], '随手台应是 400×200、810–930');
+  const bench = pcObjs.find(o => o.name.startsWith('卡座'));
+  assert.strictEqual(bbOf(ctab)[5], bbOf(bench)[5], '随手台台面应和卡座靠背顶一样高（930）');
+  [shelf, ctab].forEach((o) => {
+    const pts = o.parts[0].poly;
+    assert(pts && pts.length > 8 && !pts.some(([x, y]) => x === bbOf(o)[0] && (y === 3640 || y === 4040)), o.name.slice(0, 10) + ' 朝外两角应是圆角，不是直角');
+  });
+  const board = peg.parts.find(q => q.mat === '浅橡木');
+  assert(board && board.box[2] === 930 && board.box[5] === 2100 && board.box[0] === 6862, '洞洞板应从台面 930 到 2100、板面 x 6862');
+  const hooks = peg.parts.filter(q => q.mat === '古铜');
+  assert(hooks.length === 3 && hooks.every(q => q.box[1] >= 3640 && q.box[4] <= 4040), '洞洞板上三只古铜挂钩，都在回家角 400 宽里');
+  const coatHooks = hooks.filter(q => q.box[5] >= 1800);
+  assert(coatHooks.length === 2 && coatHooks.every(q => q.box[4] <= 3850), '挂外套的两只钩应在靠卡座那半边（外套往卡座那边铺开，不盖门边开关）');
+  const eaAll = pcObjs.filter(o => o.name.startsWith('回家角'));
+  assert(Math.max(...eaAll.map(o => bbOf(o)[5])) <= 2100, '回家角最高到 2100（和门顶齐），上面刷墙');
   const hv = pcObjs.find(o => o.name.startsWith('HomeView'));
-  assert(hv.parts.every(q => q.box[1] >= 3690 && q.box[4] <= 3990 && q.box[2] >= 1400 && q.box[5] <= 1700), 'HomeView 应在圆角钥匙龛内净 300×300 里');
+  const hvb = bbOf(hv);
+  assert(hvb[2] === 930 && hvb[0] >= 6700 && hvb[3] < 6862 && hvb[1] >= 3640 && hvb[4] <= 4040, 'HomeView 应放在随手台台面上、洞洞板前面，实际 ' + hvb);
+  assert(Math.min(...coatHooks.map(q => q.box[5])) - 50 - hvb[5] >= 690, '外套钩下到 HomeView 顶要留够 69 cm 衣长（下摆不盖屏幕）');
+  const detE = JSON.parse(fs.readFileSync(path.join(root, 'sketchup/hk69c_detail.json'), 'utf8')).models['det-entry'];
+  assert(!detE.some(m => m[0] === 'mesh' || /钥匙龛|换鞋搁板/.test(m[1])), 'det-entry 不应再有钥匙龛 / 换鞋搁板');
+  assert(detE.filter(m => /^回家角 洞洞板 孔/.test(m[1])).length > 150, 'det-entry 洞洞板应有孔');
+  assert(detE.some(m => /^回家角 洞洞板 13A/.test(m[1])), 'det-entry 洞洞板应在 HomeView 背后有 13A 面板');
+  const elevSrc = fs.readFileSync(path.join(root, 'sketchup/build_elev.rb'), 'utf8');
+  // 12-15 凌晨改 build_elev.rb 漏了行末逗号：SketchUp 的 -RubyStartup 遇到语法错误不报错、日志一行不写，只表现为 150 秒超时 ⇒ 这里先用系统 ruby 查语法
+  {
+    const { execFileSync } = require('child_process');
+    let rubyOk = true;
+    try { execFileSync('ruby', ['-v'], { stdio: 'ignore' }); } catch (e) { rubyOk = false; }
+    if (rubyOk) fs.readdirSync(path.join(root, 'sketchup')).filter((f) => /^build_.*\.rb$/.test(f)).forEach((f) => {
+      try { execFileSync('ruby', ['-c', path.join(root, 'sketchup', f)], { stdio: 'pipe' }); } catch (e) { assert.fail(f + ' Ruby 语法错误：' + String(e.stderr).split('\n')[0]); }
+    });
+  }
+  assert(/7 => '回家角宽 400[^\n]*洞洞板/.test(elevSrc) && /'7', 'E2-⑧', '回家角·随手台上方/.test(elevSrc), '立面 E2 图注、点位表第 7 项应改成洞洞板 / 随手台');
+  assert(!/钥匙龛里/.test(elevSrc), '立面里不应再写「钥匙龛里」');
+  const rnd = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
+  assert(/回家角\\ 拖鞋搁板 回家角\\ 随手台 回家角\\ 洞洞板/.test(rnd), '渲染应去掉回家角三件的网页近似、用 det-entry');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
@@ -594,6 +613,15 @@ assert(elements.planBody.innerHTML.includes('drawings/v8/p04.png'), '客厅应�
 planView.select(1, true);
 assert(elements.planBody.innerHTML.includes('入户门内天花一盏筒灯'), '入户页应写入户筒灯（12-14 晚加）');
 assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第 8 个视角');
+// 12-15 凌晨用户「图12 13 能否从多角度展现客厅」：12、13 改拍客厅，书房只留 09、14、15
+{
+  const pl = plan.rooms;
+  assert.strictEqual(pl.find(r => r.key === 'living').shots.join(), '01,02,03,06,12,13', '客厅应链 01、02、03、06、12、13');
+  assert.strictEqual(pl.find(r => r.key === 'study').shots.join(), '09,14,15', '书房应只链 09、14、15');
+  ['12', '13'].forEach((id) => assert(renders.shots.find(s => s.id === id).name.startsWith('客厅'), id + ' 应是客厅机位'));
+  const camSrc = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
+  assert(/\['12 客厅·电视前看沙发墙'/.test(camSrc) && /\['13 客厅·走廊口斜看窗角'/.test(camSrc), 'CAMS 里 12、13 应改成客厅机位');
+}
 // 入户页链 06/07/08 三张效果图：有图的按钮可点，还没出的标「待出」（12-15 凌晨傍晚整套重出齐了，就不该再有待出）
 ['06', '07', '08'].forEach((id) => {
   const i = renders.shots.findIndex((s) => s.id === id);
@@ -610,8 +638,8 @@ plan.rooms.forEach((r) => {
   r.pages.forEach((pg) => assert(fs.existsSync(path.join(root, 'drawings/v8/p' + String(pg[1]).padStart(2, '0') + '.png')), r.name + ' 引用了不存在的立面页 ' + pg[1]));
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
-assert(elements.changes.innerHTML.includes('12-15 凌晨'), '最近改动应从 12-15 凌晨（傍晚效果图出齐）开始');
-assert(elements.changes.innerHTML.includes('更早 7 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
+assert(elements.changes.innerHTML.includes('更早 8 条'), '最近改动前 4 条直接显示，其余收起');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
 assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
 assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
