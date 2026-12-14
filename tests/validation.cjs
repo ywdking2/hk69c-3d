@@ -494,11 +494,19 @@ assert.strictEqual(renders.shots.length, 15, '效果图应列 15 个机位（01�
 assert.strictEqual(renders.shots.map((s) => s.id).join(','), '01,02,03,04,05,06,07,08,09,10,11,12,13,14,15', '机位编号应是 01–15、按顺序');
 renders.shots.forEach((s) => assert(!s.d5, 'D5 Lite 12-14 晚已从网页删掉，' + s.id + ' 不应再有 d5'));
 assert(!fs.existsSync(path.join(root, 'renders/d5')), 'renders/d5 应已删掉');
-assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray', '效果图只剩 V-Ray 一套');
+const multi = renders.engines.length > 1;   // 12-15 起按时段分套：傍晚（vray）、上午（vray_am）、下午（vray_pm）
+assert.strictEqual(renders.engines.map((e) => e.key).join(','), ['vray', 'vray_am', 'vray_pm'].slice(0, renders.engines.length).join(','), '效果图各套应按 傍晚、上午、下午 排');
+if (multi) assert.strictEqual(renders.engines.map((e) => e.name).join(','), ['傍晚', '上午', '下午'].slice(0, renders.engines.length).join(','), '多套时按钮应写时段名');
 assert.strictEqual(elements.shots.children.length, 15, '面板里应有 15 个效果图缩略图格子');
 renders.shots.forEach((s, i) => { if (!(s.vray && s.vray.file)) assert(elements.shots.children[i].disabled, s.id + ' 还没出图，格子应是「待出」'); });
-assert.strictEqual(elements.renderEngines.children.length, 0, '只有一套时面板里不放引擎按钮');
-assert.strictEqual(elements.renderEngines.hidden, true, '只有一套时引擎按钮那一行应隐藏');
+if (!multi) {
+  assert.strictEqual(elements.renderEngines.children.length, 0, '只有一套时面板里不放引擎按钮');
+  assert.strictEqual(elements.renderEngines.hidden, true, '只有一套时引擎按钮那一行应隐藏');
+} else {
+  assert.strictEqual(elements.renderEngines.children.length, renders.engines.length, '多套时面板里每个时段一个按钮');
+  assert.strictEqual(elements.renderEngines.hidden, false, '多套时时段按钮那一行应显示');
+  assert.strictEqual(gallery.engine, 'vray', '多套时默认先看傍晚（最全的一套）');
+}
 let renderFiles = 0;
 renders.shots.forEach((shot) => {
   renders.engines.forEach((en) => {
@@ -543,12 +551,25 @@ if (renderFiles === 0) {
   assert.strictEqual(gallery.index, have[(have.indexOf(before) + 1) % have.length], '→ 应换到下一张');
   fire('ArrowLeft');
   assert.strictEqual(gallery.index, before, '← 应换回上一张');
-  // 只有一套：按 E 不换引擎，大图里也不放引擎按钮
   const engine0 = gallery.engine;
-  fire('e');
-  assert.strictEqual(gallery.engine, engine0, '只有一套时按 E 不应换引擎');
-  assert.strictEqual(elements.lbEngines.children.length, 0, '只有一套时大图里不放引擎按钮');
-  assert.strictEqual(elements.lbEngines.hidden, true, '只有一套时大图里引擎按钮那一行应隐藏');
+  if (!multi) {
+    // 只有一套：按 E 不换引擎，大图里也不放引擎按钮
+    fire('e');
+    assert.strictEqual(gallery.engine, engine0, '只有一套时按 E 不应换引擎');
+    assert.strictEqual(elements.lbEngines.children.length, 0, '只有一套时大图里不放引擎按钮');
+    assert.strictEqual(elements.lbEngines.hidden, true, '只有一套时大图里引擎按钮那一行应隐藏');
+  } else {
+    // 多套：找一张傍晚和别的时段都有的，按 E 换到另一个时段，大图里每个时段一个按钮
+    const both = renders.shots.findIndex((s) => s.vray && s.vray.file && renders.engines.slice(1).some((en) => s[en.key] && s[en.key].file));
+    assert(both >= 0, '多套时至少应有一张两个时段都有');
+    gallery.open(both, 'vray');
+    assert.strictEqual(elements.lbEngines.children.length, renders.engines.length, '多套时大图里每个时段一个按钮');
+    fire('e');
+    assert.notStrictEqual(gallery.engine, 'vray', '多套时按 E 应换到另一个时段');
+    assert.strictEqual(elements.lbImg.src, renders.shots[both][gallery.engine].file, '换时段后大图应换成该时段的文件');
+    fire('e');
+    gallery.open(both, 'vray');
+  }
   // 09：按 9 应能跳过去
   if (renders.shots[8] && renders.shots[8].vray && renders.shots[8].vray.file) {
     gallery.open(0, 'vray');
@@ -617,7 +638,8 @@ const html = read('index.html');
 });
 assert(html.indexOf('src="renders.js"') < html.indexOf('src="gallery.js"'), 'renders.js 要在 gallery.js 之前加载');
 assert(html.indexOf('src="gallery.js"') < html.indexOf('src="plan.js"'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
-assert(!html.includes('E 换引擎'), '只剩 V-Ray，灯箱提示不应再写「E 换引擎」');
+assert(!html.includes('E 换引擎'), '灯箱提示不应再写「E 换引擎」（12-14 晚删了 D5）');
+assert.strictEqual(html.includes('E 换时段'), renders.engines.length > 1, '有多个时段时灯箱提示写「E 换时段」，只有一套时不写');
 assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
 assert(html.includes('点位表 1–30') && html.includes('点位表 31–36'), '点位表页名应按实际分页（第 2 页 1–30、第 3 页 31–36）');
 ['id="shots"', 'id="renderEngines"', 'id="lightbox"', 'id="lbImg"', 'id="lbClose"'].forEach((id) => {
