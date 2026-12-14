@@ -197,6 +197,21 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
+  // 12-14 下午用户「24寸显示器 采纳」：六屏 24 吋，中列正对、两侧内转 35°，全在桌面窗端到书架之间；双立杆不露出屏顶；吊柜门墙色浅灰
+  const six = pcObjs.find(o => o.name.startsWith('六屏'));
+  assert(six && six.name.includes('24 吋'), 'PC 方案六屏应是 24 吋');
+  const scr = six.parts.filter(q => q.mat === '黑');
+  assert.strictEqual(scr.length, 6, '六屏应有 6 块屏');
+  const sy0 = Math.min(...scr.map(q => q.box[1])), sy1 = Math.max(...scr.map(q => q.box[4]));
+  assert(sy0 >= 250 && sy1 <= 1755 - 20, `六屏应在桌面窗端（250）到书架（1755）之间、离书架至少 20（现 ${sy0}–${sy1}）`);
+  assert(scr.filter(q => q.poly).length === 4, '左右两列（4 块）应是斜放的多边形');
+  const sTop = Math.max(...scr.map(q => q.box[5]));
+  const pTop = Math.max(...six.parts.filter(q => q.box[5] - q.box[2] > 500).map(q => q.box[5]));
+  assert(pTop < sTop, `立杆顶 ${pTop} 应低于上排屏顶 ${sTop}`);
+  const brc = pcObjs.find(o => o.name.startsWith('桌上方吊柜'));
+  assert(brc && brc.parts[0].mat === '吊柜浅灰', '书房桌上方吊柜门应是墙色浅灰（12-14 下午）');
+  const brLed = pcObjs.find(o => o.name.startsWith('灯带：书房吊柜底'));
+  assert(brLed && brLed.parts[0].box[3] <= 2125 + 40, '书房吊柜底灯带应贴墙（屏幕背光）');
   // 12-13 深夜三道室内门补门框（用户：「补」）
   const frames = windowObject.HK69C.shell.frames || [];
   assert.strictEqual(frames.length, 8, '门框应有 8 块（入户门 + 书房、主人房、浴室各两边）');
