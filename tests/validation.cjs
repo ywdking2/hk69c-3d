@@ -589,6 +589,26 @@ assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什
 assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
 planView.select(0, false);
 
+/* ---------------- 渲染细节模型：HomePod 回转体（12-14 深夜） ---------------- */
+{
+  const det = JSON.parse(fs.readFileSync(path.join(root, 'sketchup/hk69c_detail.json'), 'utf8')).models['det-homepod'];
+  const furn = JSON.parse(fs.readFileSync(path.join(root, 'sketchup/hk69c_furniture.json'), 'utf8')).objects;
+  const white = furn.filter((o) => o.name.includes('HomePod')).map((o) => o.parts.find((q) => q.mat === '白').box).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const bb = det.map((m) => {
+    const p = m[3];
+    return [0, 1, 2].map((k) => Math.round(Math.min(...p.map((v) => v[k])))).concat([0, 1, 2].map((k) => Math.round(Math.max(...p.map((v) => v[k])))));
+  }).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  assert(det.length === 4 && det.every((m) => m[0] === 'mesh'), 'det-homepod 应是 4 个网格');
+  assert.deepStrictEqual(bb, white, 'det-homepod 四个网格的外包盒应和家具 json 里的 HomePod 圆柱一致');
+  det.forEach((m) => {
+    const e = new Map();
+    m[4].forEach((t) => [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]].forEach(([a, b]) => { const k = Math.min(a, b) + ',' + Math.max(a, b); e.set(k, (e.get(k) || 0) + 1); }));
+    assert([...e.values()].every((n) => n === 2), m[1] + ' 网格应封闭（每条边两个三角形）');
+  });
+  assert(/'后环绕搁板' => '家具-白'/.test(fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8')), '渲染模型应去掉搁板上的 mini 圆柱');
+  assert(/det-homepod/.test(fs.readFileSync(path.join(root, 'sketchup/build_vray.rb'), 'utf8')), 'V-Ray 模型应导入 det-homepod');
+}
+
 /* ---------------- 页面接线 ---------------- */
 
 const html = read('index.html');

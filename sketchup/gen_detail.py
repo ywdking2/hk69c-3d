@@ -692,6 +692,67 @@ def shoe_shelf():
             box('换鞋搁板 背板', '细节-橡木', [6888, iy0, iz0, 6900, iy1, iz1])]
 
 
+# ---------------------------------------------------------------- HomePod（det-homepod）
+# 12-14 深夜 1:1 看傍晚 06 终稿：右下搁板上的 HomePod mini 是家具 json 里的 32 棱柱，侧面一道道棱看得出来；而且 mini 真机是扁球，不是圆柱。
+# 渲染改用这里的回转体网格（夹角 < 0.5 弧度的边柔化）；家具 json 那两个圆柱留给网页，build_render 去掉。位置、外包尺寸和 gen_furniture.py 一致：
+#   后一对 mini 2（HPR 49、HPH 84）：搁板面 1100，中心 (6825, 400) / (6825, 2200)；真机约 Ø98 × 84，底下一小圈平底。
+#   前一对 HomePod 第二代（HFR 71、HFH 168）：洞石台面 440，中心 (4550, 463) / (4550, 1863)；圆柱、上下边圆角（上 R22、下 R12），底面略收。
+HP_N = 48
+
+
+def _lathe(profile, cx, cy, n=HP_N):
+    """回转体：profile = [(半径, z) …] 从底到顶，半径 0 的点是极点；绕过 (cx, cy) 的竖轴转一圈。"""
+    pts, rings = [], []
+    for r, z in profile:
+        if r < 1e-6:
+            rings.append([len(pts)])
+            pts.append([round(cx, 2), round(cy, 2), round(z, 2)])
+            continue
+        rings.append(list(range(len(pts), len(pts) + n)))
+        pts += [[round(cx + r * math.cos(2 * math.pi * k / n), 2), round(cy + r * math.sin(2 * math.pi * k / n), 2), round(z, 2)] for k in range(n)]
+    tris = []
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            k2 = (k + 1) % n
+            if len(a) == 1:
+                tris.append([a[0], b[k2], b[k]])
+            elif len(b) == 1:
+                tris.append([a[k], a[k2], b[0]])
+            else:
+                tris += [[a[k], a[k2], b[k2]], [a[k], b[k2], b[k]]]
+    return pts, tris
+
+
+def _hp_mini(z0, r=49, h=84, foot=70, steps=16):
+    """扁球：赤道半径 r，从南纬 foot° 切平当底，总高 h。"""
+    rz = h / (1 + math.sin(math.radians(foot)))
+    zc = z0 + rz * math.sin(math.radians(foot))
+    prof = [(0, z0)]
+    for i in range(steps + 1):
+        t = math.radians(-foot + (90 + foot) * i / steps)
+        prof.append((r * math.cos(t) if i < steps else 0, zc + rz * math.sin(t)))
+    return prof
+
+
+def _hp_big(z0, r=71, h=168, rb=12, rt=22, n=8):
+    prof = [(0, z0)]
+    prof += [(r - rb + rb * math.cos(math.radians(-90 + 90 * i / n)), z0 + rb + rb * math.sin(math.radians(-90 + 90 * i / n))) for i in range(n + 1)]
+    prof += [(r - rt + rt * math.cos(math.radians(90 * i / n)), z0 + h - rt + rt * math.sin(math.radians(90 * i / n))) for i in range(n + 1)]
+    prof.append((0, z0 + h))
+    return prof
+
+
+def homepods():
+    p = []
+    for tag, y in (('后左（靠窗）', 400), ('后右（靠门）', 2200)):
+        pts, tris = _lathe(_hp_mini(1100), 6825, y)
+        p.append(['mesh', f'HomePod mini 2 {tag}（扁球 Ø98 × 84，白）', '细节-白色设备', pts, tris])
+    for tag, y in (('前左（靠窗）', 463), ('前右（靠走廊）', 1863)):
+        pts, tris = _lathe(_hp_big(440), 4550, y)
+        p.append(['mesh', f'HomePod 第二代 {tag}（Ø142 × 168，上下圆角，白）', '细节-白色设备', pts, tris])
+    return p
+
+
 def tvwall():
     p = [box('电视墙 假墙 窗端（电视龛左边，含窗帘位）', M_WALL, [TW_X0, 0, 0, TW_X1, NC_Y0, UP_Z0]),
          box('电视墙 假墙 走廊端（电视龛右边）', M_WALL, [TW_X0, NC_Y1, 0, TW_X1, TW_Y1, UP_Z0]),
@@ -759,7 +820,8 @@ MODELS = {
     'det-tvwall': tvwall(),                 # 客厅电视墙：假墙 150（艺术漆，12-14 中午起吊柜浅灰）+ 83 吋电视龛（四角灯带）；12-14 起，原来的木格栅墙见 git 历史 e5b8098
     'det-tvcab': tvcab(),                   # 客厅悬空电视矮柜：橡木柜身 + 细竖格栅门 + 洞石台面（12-14 起；柜底灯带 12-14 中午取消）
     'det-tvupper': tvupper(),               # 客厅电视上方：开放橡木龛 1900–2300 + 闭门顶柜到顶（12-14 中午起吊柜浅灰门、四列两排八扇）+ 木龛顶板底灯带（12-14 起；原来是浅灰框玻璃展示柜）
-    'det-entry': entry(),                   # 回家角钥匙龛圆角外壳（12-14 晚用户「这个的外部能不能做成球状 这样不怕撞到」）
+    'det-entry': entry(),
+    'det-homepod': homepods(),               # 四个 HomePod 的回转体网格（12-14 深夜：mini 改扁球、第二代改圆角圆柱，原来的 32 棱柱看得出棱）                   # 回家角钥匙龛圆角外壳（12-14 晚用户「这个的外部能不能做成球状 这样不怕撞到」）
     'det-gamewall': gamewall(),             # 书房电竞墙：洞洞板 + 键盘 / 耳机 / 手柄 + 背光灯带（客厅共墙靠窗那端 y 350–950）
 }
 

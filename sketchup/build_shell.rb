@@ -19,6 +19,12 @@ module HK69C
       f.reverse! if f.normal.z < 0
       f.pushpull((z1 - z0).mm)
     end
+    # 12-14 深夜加：相邻两个竖直侧面夹角 < 0.45 弧度（约 26°）的棱柔化 ⇒ 圆柱、圆角柜这类多边形拉伸体渲染出来是光滑曲面，不再一道道棱；直角不受影响
+    g.entities.grep(Sketchup::Edge).each do |e|
+      next unless e.valid? && e.faces.size == 2
+      n0, n1 = e.faces[0].normal, e.faces[1].normal
+      e.soft = e.smooth = true if n0.z.abs < 0.01 && n1.z.abs < 0.01 && n0.angle_between(n1) < 0.45
+    end
     g.material = mat
     g.layer = tag
     g
