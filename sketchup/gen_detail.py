@@ -604,11 +604,12 @@ def tvupper():
          box('电视上方 木龛顶板（= 顶柜底板）', M_OAK, [x0, y0 + b, UP_Z1 - b, x1, y1 - b, UP_Z1]),
          box('灯带：电视上方木龛顶板底（前沿，往下照）', '细节-灯带', [x1 - 40, y0 + 30, UP_Z1 - b - 6, x1 - 20, y1 - 30, UP_Z1 - b]),
          box('电视上方 顶柜柜体（不画内部）', M_WALL, [x0, y0 + b, UP_Z1, x1 - b, y1 - b, TOP]),
-         box('电视上方 顶柜门板（四扇，暖米灰哑光，按弹）', M_DOOR, [x1 - b, y0 + b, UP_Z1, x1, y1 - b, TOP]),
+         box('电视上方 顶柜窗端收口板 40（固定，和门同色；帘盒凸出 2 m，靠窗那扇门要让开它）', M_DOOR, [x1 - b, y0 + b, UP_Z1, x1, y0 + b + 40, TOP]),
+         box('电视上方 顶柜门板（四扇，暖米灰哑光，按弹）', M_DOOR, [x1 - b, y0 + b + 40, UP_Z1, x1, y1 - b, TOP]),
          box('电视上方 顶柜门底缝', M_SEAM, [x1 - 1, y0 + b, UP_Z1, x1 + 1, y1 - b, UP_Z1 + 3])]
-    dw = (y1 - y0 - 2 * b) / 4
-    for i in (1, 2, 3):
-        y = y0 + b + dw * i
+    dw = (y1 - y0 - 2 * b - 40) / 4           # 12-14：窗端留 40 收口板，四扇门各约 383
+    for i in (0, 1, 2, 3):
+        y = y0 + b + 40 + dw * i
         p.append(box(f'电视上方 顶柜门缝 {i}', M_SEAM, [x1 - 1, round(y - 1.5, 1), UP_Z1 + 2, x1 + 1, round(y + 1.5, 1), TOP - 2]))
     return p
 

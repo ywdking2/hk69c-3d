@@ -152,7 +152,7 @@ assert.strictEqual(app.groups.ceil.visible, false, '剖切时不应显示天花'
 /* ---------------- 默认 PC 方案 ---------------- */
 
 assert.strictEqual(app.variant, 'PC', '默认方案应是 PC（V8 现行方案）');
-assert.strictEqual(elements.views.children.length, 8, '应有 8 个视角按钮（12-13 加入户门顶吊柜）');
+assert.strictEqual(elements.views.children.length, 8, '应有 8 个视角按钮（12-13 加入户门顶吊柜那个视角；12-14 柜子取消，视角改看鞋柜墙）');
 const variants = elements.variants.children;
 assert.strictEqual(variants.length, 2, '应有 2 个方案按钮');
 assert.strictEqual(variants[0].attrs['aria-pressed'], 'true', 'PC 方案按钮应按下');
@@ -162,7 +162,7 @@ assert(elements.clearances.innerHTML.includes('1,250'),
 assert(elements.clearances.innerHTML.includes('2,050'),
   'PC 净距应包含沙发眼位到电视面 2,050 mm（12-12 电视与沙发对调；12-14 电视墙改假墙 150，屏面从 4350 到 4400）');
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
-assert(elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距应包含入户门顶吊柜（12-13 加）');
+assert(!elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距不应再有入户门顶吊柜（12-14 用户：「门顶柜不要了」）');
 assert(!elements.clearances.innerHTML.includes('沙发上方吊柜'), 'PC 净距不应再有沙发上方吊柜（12-13 傍晚撤了）');
 assert(elements.clearances.innerHTML.includes('电视上方木龛'), 'PC 净距应包含电视上方木龛 + 顶柜（12-14 换掉玻璃展示柜）');
 assert(elements.clearances.innerHTML.includes('电视龛'), 'PC 净距应包含电视龛尺寸（12-14）');
@@ -199,10 +199,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   ['书房 门框', '主人房 门框', '浴室 门框'].forEach(k => assert.strictEqual(frames.filter(f => f.name.startsWith(k)).length, 2, k + '应有两边'));
   assert(!frames.some(f => f.name.startsWith('主人房门')), '门框名不能以「主人房门」开头（渲染导出会按前缀去掉）');
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（12-14 起没有格栅了）');
-  // 12-13 下午用户「大门上那个  可以不透明」：入户门顶吊柜木门、不装灯
-  const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
-  assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应是不透明的木门（不再有玻璃）');
-  assert(!pcObjs.some(o => o.name.startsWith('灯带：入户门顶吊柜')), '入户门顶吊柜的柜内灯带应已取消');
+  // 12-14 上午用户「门顶柜不要了」：入户门顶吊柜整件取消（12-13 下午改过木门，见 git 历史 ab5e3e1）
+  assert(!pcObjs.some(o => o.name.includes('门顶吊柜')), '入户门顶吊柜应已取消');
+  // 12-14：电视上方顶柜窗端贴帘盒（2700 起凸出约 2 m），留 40 固定收口板，靠窗那扇门才开得到 90°
+  assert(tvu.name.includes('收口板 40'), '电视上方顶柜窗端应留 40 收口板');
   // 沙发上方吊柜撤掉后，入户墙三张画回到 1.3–2.5 m
   const zmin = o => Math.min(...o.parts.map(q => q.box[2]));
   const zmax = o => Math.max(...o.parts.map(q => q.box[5]));
