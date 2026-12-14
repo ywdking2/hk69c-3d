@@ -181,7 +181,7 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const tvu = pcObjs.find(o => o.name.startsWith('电视上方木龛'));
   assert(tvu, 'PC 方案应有电视上方木龛 + 闭门顶柜');
   assert(!tvu.parts.some(q => q.mat === '玻璃'), '电视上方不应再有玻璃门');
-  assert(tvu.parts.some(q => q.mat === '橡木') && tvu.parts.some(q => q.mat === '艺术漆'), '电视上方应是橡木龛 + 艺术漆同色顶柜');
+  assert(tvu.parts.some(q => q.mat === '橡木') && tvu.parts.some(q => q.mat === '吊柜浅灰') && !tvu.parts.some(q => q.mat === '艺术漆'), '电视上方应是橡木龛 + 发展商吊柜浅灰顶柜（12-14 中午起）');
   const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方木龛'));
   assert(strip, '电视上方木龛应有顶板底灯带');
   assert(pcObjs.some(o => o.name.startsWith('灯带：电视龛四角') && o.parts.length === 4), '电视龛四个内角应各有一条灯带');
@@ -208,7 +208,13 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const zmax = o => Math.max(...o.parts.map(q => q.box[5]));
   const posters = pcObjs.filter(o => o.name.startsWith('挂画') && o.parts.some(q => q.box[0] >= 6800));
   assert(posters.length === 3, '入户墙应有三张挂画，实际 ' + posters.length);
-  posters.forEach(o => assert(zmin(o) === 1300 && zmax(o) === 2500, '入户墙挂画应回到 1.3–2.5 m：' + o.name + ' ' + zmin(o) + '–' + zmax(o)));
+  // 12-14 中午（美学意见第 5 条）：古铜细框 12 + 白卡纸 60，画芯 600×1200 整体抬 50 到 1.35–2.55 m，外框 1278–2622
+  posters.forEach(o => assert(zmin(o) === 1278 && zmax(o) === 2622, '入户墙挂画外框应在 1278–2622：' + o.name + ' ' + zmin(o) + '–' + zmax(o)));
+  posters.forEach(o => {
+    const art = o.parts.find(q => q.mat === '画芯');
+    assert(art && art.box[2] === 1350 && art.box[5] === 2550 && art.box[4] - art.box[1] === 600, '画芯应 600×1200、1.35–2.55 m：' + o.name);
+    assert(o.parts.some(q => q.mat === '古铜') && o.parts.some(q => q.mat === '白') && !o.parts.some(q => q.mat === '黑'), '入户墙挂画应是古铜细框 + 白卡纸，不再是黑框：' + o.name);
+  });
   // 12-13 深夜用户「电动沙发 2米就行了 跟餐桌墙椅隔点空间」：沙发 y 300–2300，卡座不动（2520 起），中间空 220；沙发上两张画、两块搁板对新中线 1300
   const ymin = o => Math.min(...o.parts.map(q => q.box[1]));
   const ymax = o => Math.max(...o.parts.map(q => q.box[4]));
@@ -243,6 +249,28 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const cab = pcObjs.find(o => o.name.startsWith('悬空电视矮柜'));
   assert(cab && cab.parts.some(q => q.mat === '洞石') && cab.parts.filter(q => q.mat === '橡木').length > 50, '悬空矮柜应是洞石台面 + 细竖格栅');
   assert(bb(cab)[2] === 200, '悬空矮柜应离地 200');
+  // 12-14 中午用户逐条批美学意见（「1. 可以 2. 好的 都统一发展商这个色系 3.好 4. 好 5.可以 678ok」）
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视矮柜底')), '电视矮柜底灯带应已取消（第 3 条）');
+  const dls = pcObjs.filter(o => o.name.startsWith('筒灯'));
+  assert(dls.length === 4, '客厅应有 4 盏筒灯（第 3 条），实际 ' + dls.length);
+  assert(dls.every(o => zmax(o) === 3000), '筒灯应贴天花（明装）');
+  assert(dls.filter(o => o.name.includes('洗墙')).every(o => Math.round(bb(o)[0] + bb(o)[3]) / 2 === 6250), '两盏洗墙筒灯应离入户墙 650');
+  assert(tvw.parts.every(q => q.mat === '艺术漆' || q.mat === '深灰'), '电视假墙应只有艺术漆面层和深灰龛底');
+  const seam = tvu.parts.find(q => q.mat === '深灰' && Math.abs((q.box[2] + q.box[5]) / 2 - 2598) < 0.01 && q.box[4] - q.box[1] > 1000);
+  assert(seam, '顶柜门应在冷气机底 2598 横分一道缝（第 7 条）');
+  assert(bq.parts.some(q => q.mat === '卡座面料') && zmax(bq) === 930 && zmax(bq) === zmax(sofa), '卡座靠背应 930、和沙发齐，面料用「卡座面料」（第 6 条）');
+  const ldy = fur.objects.find(o => o.name.startsWith('洗衣机格门'));
+  assert(ldy && ldy.parts.length === 2 && ldy.parts.every(q => q.mat === '柜体' && q.box[3] === 4275), '洗衣机格、干衣机格应各有一扇门、门面齐台面前沿 4275、跟发展商厨柜同材质（第 1 条）');
+  ['地台床', '书桌 定做', '桌上书架', '床头柜方案 A', '电竞洞洞板墙'].forEach(k => {
+    const o = fur.objects.find(x => x.name.startsWith(k));
+    assert(o && o.parts.some(q => q.mat === '浅橡木') && !o.parts.some(q => q.mat === '橡木'), k + ' 应改浅橡木（第 4 条）');
+  });
+  const wr = pcObjs.find(o => o.name.startsWith('门后壁龛开放式立杆衣柜'));
+  assert(wr && !wr.parts.some(q => q.mat === '深木' || q.mat === '石纹'), '衣柜不应再有深木和石纹（第 2、4 条）');
+  ['矮柜', '方桌', '卡座'].forEach(k => {
+    const o = pcObjs.find(x => x.name.includes(k) && (x.name.startsWith('悬空电视矮柜') || x.name.startsWith('方桌') || x.name.startsWith('卡座')));
+    assert(o && o.parts.some(q => q.mat === '橡木'), k + ' 应仍是烟熏橡木（客厅小件）');
+  });
   [tvw, tvu, strip, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
     assert(!ov(q.box, r.box), a.name.slice(0, 9) + ' 不应和 ' + o.name.slice(0, 8) + ' 重叠')))));
   assert(bL[1] - bb(tvu)[4] >= 50, '电视上方顶柜走廊端应离客厅冷气至少 50');
