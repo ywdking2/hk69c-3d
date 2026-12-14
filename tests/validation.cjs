@@ -448,15 +448,17 @@ assert(elements.budget.innerHTML.length > 0, '预算字段缺失时也不应报�
 context.window.HK69C.budget = savedBudget;
 app.renderBudget();
 
-/* ---------------- 效果图（12-13 加：V-Ray / D5 Lite 两套；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位） ---------------- */
+/* ---------------- 效果图（12-13 加；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位，10–15 是 12-14 加的；12-14 晚删了 D5 Lite，只剩 V-Ray） ---------------- */
 
 assert.strictEqual(renders.shots.length, 15, '效果图应列 15 个机位（01–08 对应 SketchUp 的 8 个场景，09 书房看洞洞板与挂画，10–15 是 12-14 加的主人房、书房机位）');
 assert.strictEqual(renders.shots.map((s) => s.id).join(','), '01,02,03,04,05,06,07,08,09,10,11,12,13,14,15', '机位编号应是 01–15、按顺序');
-renders.shots.slice(9).forEach((s) => assert(!(s.d5 && s.d5.file), 'D5 已停用，' + s.id + ' 不应有 D5 图'));
-assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray,d5', '效果图应有 V-Ray、D5 Lite 两套');
+renders.shots.forEach((s) => assert(!s.d5, 'D5 Lite 12-14 晚已从网页删掉，' + s.id + ' 不应再有 d5'));
+assert(!fs.existsSync(path.join(root, 'renders/d5')), 'renders/d5 应已删掉');
+assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray', '效果图只剩 V-Ray 一套');
 assert.strictEqual(elements.shots.children.length, 15, '面板里应有 15 个效果图缩略图格子');
-renders.shots.forEach((s, i) => { if (!(s.vray && s.vray.file) && !(s.d5 && s.d5.file)) assert(elements.shots.children[i].disabled, s.id + ' 还没出图，格子应是「待出」'); });
-assert.strictEqual(elements.renderEngines.children.length, 2, '面板里应有 2 个引擎按钮');
+renders.shots.forEach((s, i) => { if (!(s.vray && s.vray.file)) assert(elements.shots.children[i].disabled, s.id + ' 还没出图，格子应是「待出」'); });
+assert.strictEqual(elements.renderEngines.children.length, 0, '只有一套时面板里不放引擎按钮');
+assert.strictEqual(elements.renderEngines.hidden, true, '只有一套时引擎按钮那一行应隐藏');
 let renderFiles = 0;
 renders.shots.forEach((shot) => {
   renders.engines.forEach((en) => {
@@ -501,16 +503,15 @@ if (renderFiles === 0) {
   assert.strictEqual(gallery.index, have[(have.indexOf(before) + 1) % have.length], '→ 应换到下一张');
   fire('ArrowLeft');
   assert.strictEqual(gallery.index, before, '← 应换回上一张');
-  // 换引擎：只在这张两边都有时才换
-  const other = renders.engines.find((en) => en.key !== gallery.engine).key;
-  const otherHas = !!(renders.shots[gallery.index][other] && renders.shots[gallery.index][other].file);
+  // 只有一套：按 E 不换引擎，大图里也不放引擎按钮
   const engine0 = gallery.engine;
   fire('e');
-  assert.strictEqual(gallery.engine, otherHas ? other : engine0, '按 E 应在两套之间对比同一机位（另一套没有这张就不换）');
-  if (otherHas) assert.strictEqual(elements.lbImg.src, renders.shots[gallery.index][other].file, '换引擎后大图应换成另一套');
-  // 09（12-13 加的第 9 个机位）：按 9 应能跳过去
-  if (renders.shots[8] && renders.shots[8].d5 && renders.shots[8].d5.file) {
-    gallery.open(0, 'd5');
+  assert.strictEqual(gallery.engine, engine0, '只有一套时按 E 不应换引擎');
+  assert.strictEqual(elements.lbEngines.children.length, 0, '只有一套时大图里不放引擎按钮');
+  assert.strictEqual(elements.lbEngines.hidden, true, '只有一套时大图里引擎按钮那一行应隐藏');
+  // 09：按 9 应能跳过去
+  if (renders.shots[8] && renders.shots[8].vray && renders.shots[8].vray.file) {
+    gallery.open(0, 'vray');
     fire('9');
     assert.strictEqual(gallery.index, 8, '大图里按 9 应跳到 09 机位');
   }
@@ -543,4 +544,4 @@ sheetLinks.forEach((f) => assert(fs.existsSync(path.join(root, f)), '缺立面�
 assert.strictEqual(html.split('<!-- drawings:start').length - 1, 1, 'drawings:start 标记应恰好一个');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,050 / 1,130 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,050 / 1,130 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / 只有一套时不显示引擎切换 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');

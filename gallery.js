@@ -1,7 +1,7 @@
-/* 海瑅灣 69C · 效果图浏览（V-Ray / D5 Lite 两套，15 个机位；D5 只有 01–09）
+/* 海瑅灣 69C · 效果图浏览（15 个机位；12-14 晚删了 D5 Lite，现在只有 V-Ray 一套，切换按钮只在有两套以上时显示）
  * 清单在 renders.js（window.HK69C_RENDERS）。本文件只管面板里的缩略图和大图，不碰 3D 场景。
  * 大图里：← → 换图，E 换引擎（对比同一机位），1–9 跳到 01–09 机位，Esc 关闭；手机上左右滑动换图。
- * 网址带 #render=08&engine=d5 可直接打开某一张。
+ * 网址带 #render=08（多套时再加 &engine=vray）可直接打开某一张。
  */
 (function () {
   'use strict';
@@ -70,7 +70,8 @@
   function renderPanel() {
     if (engEl) {
       engEl.innerHTML = '';
-      engines.forEach(function (en) {
+      engEl.hidden = engines.length < 2;
+      if (engines.length > 1) engines.forEach(function (en) {
         var n = countOf(en.key);
         engEl.appendChild(engineButton(en, en.key === engine, false,
           esc(en.name) + ' <span class="n">' + n + '/' + shots.length + '</span>',
@@ -111,7 +112,8 @@
     }
     if (lbEngEl) {
       lbEngEl.innerHTML = '';
-      engines.forEach(function (x) {
+      lbEngEl.hidden = engines.length < 2;
+      if (engines.length > 1) engines.forEach(function (x) {
         var ok = !!shotOf(index, x.key);
         lbEngEl.appendChild(engineButton(x, x.key === engine, !ok,
           esc(x.name) + (ok ? '' : ' · 待出'),
