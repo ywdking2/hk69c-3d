@@ -159,12 +159,13 @@ assert.strictEqual(variants[0].attrs['aria-pressed'], 'true', 'PC 方案按钮�
 
 assert(elements.clearances.innerHTML.includes('1,250'),
   'PC 净距应包含 BR 桌前沿到客厅共墙 1,250 mm');
-assert(elements.clearances.innerHTML.includes('2,100'),
-  'PC 净距应包含沙发眼位到电视面 2,100 mm（12-12 电视与沙发对调后）');
+assert(elements.clearances.innerHTML.includes('2,050'),
+  'PC 净距应包含沙发眼位到电视面 2,050 mm（12-12 电视与沙发对调；12-14 电视墙改假墙 150，屏面从 4350 到 4400）');
 assert(elements.clearances.innerHTML.includes('mm'), '净距应带 mm 单位');
 assert(elements.clearances.innerHTML.includes('门顶吊柜'), 'PC 净距应包含入户门顶吊柜（12-13 加）');
 assert(!elements.clearances.innerHTML.includes('沙发上方吊柜'), 'PC 净距不应再有沙发上方吊柜（12-13 傍晚撤了）');
-assert(elements.clearances.innerHTML.includes('电视上方吊柜'), 'PC 净距应包含电视上方吊柜（12-13 晚放回）');
+assert(elements.clearances.innerHTML.includes('电视上方木龛'), 'PC 净距应包含电视上方木龛 + 顶柜（12-14 换掉玻璃展示柜）');
+assert(elements.clearances.innerHTML.includes('电视龛'), 'PC 净距应包含电视龛尺寸（12-14）');
 assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包含冷气挂机（12-13 傍晚按示范单位位置画上）');
 {
   const fur = windowObject.HK69C.furniture;
@@ -173,15 +174,17 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   // 12-13 傍晚：电视上方吊柜先挪到沙发上方，用户又说「沙发上面放柜子是不是会影响空间感 还会把画挡住 且没有支撑」⇒ 撤掉
   // 12-13 晚用户「冷气在走廊口，参考视频吧。电视上放展示柜，沙发上不放了」⇒ 电视上方吊柜放回（玻璃门 + 柜内灯带），走廊端让冷气
   assert(!pcObjs.some(o => o.name.startsWith('沙发上方吊柜') || o.name.startsWith('灯带：沙发上方吊柜')), 'PC 方案不应有沙发上方吊柜');
-  const tvu = pcObjs.find(o => o.name.startsWith('电视上方吊柜'));
-  assert(tvu, 'PC 方案应有电视上方吊柜（12-13 晚放回）');
-  assert(tvu.parts.filter(q => q.mat === '玻璃').length === 3, '电视上方吊柜应是三扇玻璃门');
-  assert(pcObjs.some(o => o.name.startsWith('灯带：电视上方吊柜柜内')), '电视上方吊柜应有柜内灯带');
-  const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方吊柜底板后沿'));
-  assert(strip, '电视上方吊柜应有底板后沿洗格栅的灯带');
-  // 12-13 深夜用户「用YouTube视频里跟开发商一样的颜色的柜子」：柜体外面和门框改发展商厨房吊柜的浅灰
-  assert(!tvu.parts.some(q => q.mat === '黑' || q.mat === '橡木'), '电视上方吊柜不应再有黑框或橡木件（改发展商吊柜浅灰）');
-  assert.strictEqual(tvu.parts.filter(q => q.mat === '吊柜浅灰').length, 15, '电视上方吊柜应有 15 块浅灰件（底板、两端板、三扇门各四根框）');
+  // 12-14 用户看了参考图那套的 V-Ray 看效果图（77 / 83 吋两版），回「83」：整面电视墙换成艺术漆假墙 + 83 吋电视龛齐平、
+  //   上方开放橡木龛 + 闭门顶柜、悬空矮柜细竖格栅门 + 洞石台面；浅灰框玻璃展示柜和木格栅取消
+  assert(!pcObjs.some(o => o.name.startsWith('电视上方吊柜') || o.name.startsWith('灯带：电视上方吊柜')), '玻璃展示柜（电视上方吊柜）应已取消');
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视矮柜台面后沿') || o.name.startsWith('灯带：电视凹槽背光')), '洗格栅的台面后沿灯带、凹槽背光应已取消');
+  const tvu = pcObjs.find(o => o.name.startsWith('电视上方木龛'));
+  assert(tvu, 'PC 方案应有电视上方木龛 + 闭门顶柜');
+  assert(!tvu.parts.some(q => q.mat === '玻璃'), '电视上方不应再有玻璃门');
+  assert(tvu.parts.some(q => q.mat === '橡木') && tvu.parts.some(q => q.mat === '艺术漆'), '电视上方应是橡木龛 + 艺术漆同色顶柜');
+  const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方木龛'));
+  assert(strip, '电视上方木龛应有顶板底灯带');
+  assert(pcObjs.some(o => o.name.startsWith('灯带：电视龛四角') && o.parts.length === 4), '电视龛四个内角应各有一条灯带');
   // 12-13 深夜书房加天花灯（用户：「加」）
   // 12-14 凌晨回家角上柜取消：整件不高过钥匙龛顶 1750
   const eak = pcObjs.find(o => o.name.startsWith('回家角'));
@@ -195,7 +198,7 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   assert.strictEqual(frames.length, 8, '门框应有 8 块（入户门 + 书房、主人房、浴室各两边）');
   ['书房 门框', '主人房 门框', '浴室 门框'].forEach(k => assert.strictEqual(frames.filter(f => f.name.startsWith(k)).length, 2, k + '应有两边'));
   assert(!frames.some(f => f.name.startsWith('主人房门')), '门框名不能以「主人房门」开头（渲染导出会按前缀去掉）');
-  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（被吊柜包住）');
+  assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（12-14 起没有格栅了）');
   // 12-13 下午用户「大门上那个  可以不透明」：入户门顶吊柜木门、不装灯
   const ent = pcObjs.find(o => o.name.startsWith('入户门顶吊柜'));
   assert(ent && !ent.parts.some(q => q.mat === '玻璃'), '入户门顶吊柜应是不透明的木门（不再有玻璃）');
@@ -231,9 +234,18 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const tvw = pcObjs.find(o => o.name.startsWith('电视墙'));
   const ap = fur.objects.find(o => o.name.startsWith('吸顶 AP'));
   assert(tvw && ap, '应找到电视墙、吸顶 AP');
+  assert(!tvw.parts.some(q => q.mat === '橡木') && tvw.parts.filter(q => q.mat === '艺术漆').length === 6, '电视墙应是艺术漆假墙（6 块），不再有木格栅');
+  assert(bb(tvw)[0] === 4250 && bb(tvw)[3] === 4400, '假墙应是 x 4250–4400（厚 150）');
+  const tv = pcObjs.find(o => o.name.startsWith('83 吋电视'));
+  const tb = tv && tv.parts[0].box;
+  assert(tb && tb[4] - tb[1] === 1846 && tb[3] === 4400 && tb[2] === 630, '83 吋电视应宽 1846、屏面和假墙面齐平（x 4400）、底边 630');
+  assert(tb[1] - 35 >= 200 && tb[4] + 35 <= 2125, '电视龛（电视四周各大 35）应在窗帘位 200 和墙端 2125 之间');
+  const cab = pcObjs.find(o => o.name.startsWith('悬空电视矮柜'));
+  assert(cab && cab.parts.some(q => q.mat === '洞石') && cab.parts.filter(q => q.mat === '橡木').length > 50, '悬空矮柜应是洞石台面 + 细竖格栅');
+  assert(bb(cab)[2] === 200, '悬空矮柜应离地 200');
   [tvw, tvu, strip, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
     assert(!ov(q.box, r.box), a.name.slice(0, 9) + ' 不应和 ' + o.name.slice(0, 8) + ' 重叠')))));
-  assert(bL[1] - bb(tvu)[4] >= 50, '电视上方吊柜走廊端应离客厅冷气至少 50');
+  assert(bL[1] - bb(tvu)[4] >= 50, '电视上方顶柜走廊端应离客厅冷气至少 50');
   // 12-13 晚用户「书房不放了，榻榻米床坐台床下面的储物空间应该够了」：门顶柜取消
   assert(!fur.objects.some(o => o.name.startsWith('门顶柜')), '书房门顶柜应已取消');
   assert(bb(acM)[4] - bb(acM)[1] <= 875, '主人房冷气按门洞放得下的宽度画（≤ 875）');
@@ -454,4 +466,4 @@ sheetLinks.forEach((f) => assert(fs.existsSync(path.join(root, f)), '缺立面�
 assert.strictEqual(html.split('<!-- drawings:start').length - 1, 1, 'drawings:start 标记应恰好一个');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,100 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,050 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
