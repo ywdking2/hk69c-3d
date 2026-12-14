@@ -639,7 +639,8 @@ plan.rooms.forEach((r) => {
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
-assert(elements.changes.innerHTML.includes('更早 8 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('更早 9 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部出齐'), '最近改动第一条应是上午效果图出齐');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
 assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
 assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
