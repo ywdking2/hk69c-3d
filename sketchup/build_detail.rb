@@ -46,6 +46,21 @@ module HK69CDetail
     end
   end
 
+  # 12-14 晚加：三角网格（钥匙龛圆角外壳），夹角 < 0.5 弧度的边柔化（同 cyl）
+  def self.mesh(ents, name, pts, tris, mat)
+    solid(ents, name, mat) do |e|
+      pm = Geom::PolygonMesh.new(pts.size, tris.size)
+      idx = pts.map { |x, y, z| pm.add_point(pt(x, y, z)) }
+      tris.each do |a, b, c|
+        ia, ib, ic = idx[a], idx[b], idx[c]
+        next if ia == ib || ib == ic || ia == ic
+        pm.add_polygon(ia, ib, ic)
+      end
+      e.add_faces_from_mesh(pm, 0)
+      e.grep(Sketchup::Edge).each { |ed| ed.soft = ed.smooth = true if ed.faces.size == 2 && ed.faces[0].normal.angle_between(ed.faces[1].normal) < 0.5 }
+    end
+  end
+
   def self.run(tries = 0)
     m = Sketchup.active_model
     if m.nil? || m.path.to_s.empty?
@@ -76,6 +91,7 @@ module HK69CDetail
         when 'box' then box(m.entities, p[1], p[3], mat.call(p[2]))
         when 'poly' then poly(m.entities, p[1], p[3], p[4], p[5], mat.call(p[2]))
         when 'cyl' then cyl(m.entities, p[1], p[3], p[4], p[5], p[6], mat.call(p[2]))
+        when 'mesh' then mesh(m.entities, p[1], p[3], p[4], mat.call(p[2]))
         end
       end
       m.commit_operation

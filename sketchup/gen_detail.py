@@ -9,6 +9,7 @@
   ['box', 名, 材质, [x0, y0, z0, x1, y1, z1]]
   ['poly', 名, 材质, [[x, y], ...], z0, z1]          平面多边形拉伸
   ['cyl', 名, 材质, 轴('x'|'y'|'z'), [cx, cy, cz], r, 长]   cx/cy/cz 是起点圆心，沿轴正向长「长」
+  ['mesh', 名, 材质, [[x, y, z], ...], [[i, j, k], ...]]   三角网格（12-14 晚加，给钥匙龛圆角外壳；夹角 < 0.5 弧度的边柔化）
 跑完会做一遍包围盒碰撞检查（同一模型内、只查 box），重叠的列出来，允许的重叠写在 ALLOW 里。
 """
 import json
@@ -635,6 +636,51 @@ def _arc(cx, cy, r, a0, a1, n=12):
              round(cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n)), 1)] for i in range(n + 1)]
 
 
+# ---------------------------------------------------------------- 回家角钥匙龛圆角外壳（det-entry）
+# 12-14 晚用户发两张渲染截图问「这个的外部能不能做成球状 这样不怕撞到」⇒ 外壳朝外的边全做 R50，四个前角是球面。
+# 尺寸和 gen_furniture.py 的回家角一致（EAX0 6550、EAY0/1 3640/4040、EAZN0/1 1350/1750、ENR 50）：
+#   外形 = 龛芯方块 (x 6600–6900, y 3690–3990, z 1400–1700) 外扩一个 R50 的球、靠墙那面切平；再挖掉龛口 (y 3690–3990, z 1400–1700, x 6550–6900)。
+#   做法：龛芯截面（y-z 平面的矩形）四周每点沿外法线出 R —— 往墙那段是直的筒，前面那段是 1/4 圆的圆唇，四个角上法线转 90° 就成了球面。
+EN_X0, EN_Y0, EN_Y1, EN_Z0, EN_Z1, EN_R = 6550, 3640, 4040, 1350, 1750, 50
+EN_L = 12                                     # 龛底、龛背橡木内衬厚
+
+
+def _round_shell(x_front, x_back, y0, y1, z0, z1, r, n=8):
+    cx, cy0, cy1, cz0, cz1 = x_front + r, y0 + r, y1 - r, z0 + r, z1 - r
+    samp = []                                 # (龛芯截面上的点, 外法线)：左下 → 右下 → 右上 → 左上，每个角法线转 90°
+    for (py, pz), a0 in (((cy0, cz0), 180), ((cy1, cz0), 270), ((cy1, cz1), 0), ((cy0, cz1), 90)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            samp.append((py, pz, math.cos(a), math.sin(a)))
+    pts, rows = [], []
+    for py, pz, ny, nz in samp:               # 每条经线：墙边外表面 → 圆唇起点 → 圆唇 → 龛口内沿 → 龛里到墙
+        row = [(x_back, py + r * ny, pz + r * nz), (cx, py + r * ny, pz + r * nz)]
+        for k in range(1, n + 1):
+            t = math.radians(90 * k / n)
+            row.append((cx - r * math.sin(t), py + r * math.cos(t) * ny, pz + r * math.cos(t) * nz))
+        row.append((x_back, py, pz))
+        rows.append([len(pts) + i for i in range(len(row))])
+        pts += [[round(v, 2) for v in q] for q in row]
+    tris = []
+    key = lambda i: tuple(pts[i])
+    for j in range(len(rows)):
+        a, b = rows[j], rows[(j + 1) % len(rows)]
+        for i in range(len(a)):               # 最后一段接回第一个点 = 贴墙那圈封口
+            i2 = (i + 1) % len(a)
+            for t in ((a[i], a[i2], b[i2]), (a[i], b[i2], b[i])):
+                if len({key(v) for v in t}) == 3:
+                    tris.append(list(t))
+    return pts, tris
+
+
+def entry():
+    pts, tris = _round_shell(EN_X0, 6900, EN_Y0, EN_Y1, EN_Z0, EN_Z1, EN_R)
+    iy0, iy1, iz0, iz1 = EN_Y0 + EN_R, EN_Y1 - EN_R, EN_Z0 + EN_R, EN_Z1 - EN_R
+    return [['mesh', '钥匙龛 圆角外壳（R50，四个前角是球面；浅灰哑光，和发展商吊柜同色）', '细节-顶柜门吊柜浅灰', pts, tris],
+            box('钥匙龛 龛底橡木内衬', '细节-橡木', [EN_X0 + 10, iy0, iz0, 6888, iy1, iz0 + EN_L]),
+            box('钥匙龛 龛背橡木', '细节-橡木', [6888, iy0, iz0 + EN_L, 6900, iy1, iz1])]
+
+
 def tvwall():
     p = [box('电视墙 假墙 窗端（电视龛左边，含窗帘位）', M_WALL, [TW_X0, 0, 0, TW_X1, NC_Y0, UP_Z0]),
          box('电视墙 假墙 走廊端（电视龛右边）', M_WALL, [TW_X0, NC_Y1, 0, TW_X1, TW_Y1, UP_Z0]),
@@ -702,6 +748,7 @@ MODELS = {
     'det-tvwall': tvwall(),                 # 客厅电视墙：假墙 150（艺术漆，12-14 中午起吊柜浅灰）+ 83 吋电视龛（四角灯带）；12-14 起，原来的木格栅墙见 git 历史 e5b8098
     'det-tvcab': tvcab(),                   # 客厅悬空电视矮柜：橡木柜身 + 细竖格栅门 + 洞石台面（12-14 起；柜底灯带 12-14 中午取消）
     'det-tvupper': tvupper(),               # 客厅电视上方：开放橡木龛 1900–2300 + 闭门顶柜到顶（12-14 中午起吊柜浅灰门、四列两排八扇）+ 木龛顶板底灯带（12-14 起；原来是浅灰框玻璃展示柜）
+    'det-entry': entry(),                   # 回家角钥匙龛圆角外壳（12-14 晚用户「这个的外部能不能做成球状 这样不怕撞到」）
     'det-gamewall': gamewall(),             # 书房电竞墙：洞洞板 + 键盘 / 耳机 / 手柄 + 背光灯带（客厅共墙靠窗那端 y 350–950）
 }
 

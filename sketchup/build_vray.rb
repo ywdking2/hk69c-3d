@@ -14,7 +14,7 @@ module HK69CVray
   DIR = File.dirname(File.expand_path(__FILE__))
   OUT = File.join(DIR, 'render')
   LOG = File.join(OUT, 'vray.log')
-  DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall].freeze
+  DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall det-entry].freeze   # det-entry 12-14 晚加：钥匙龛圆角外壳
   # 渲染模型里去掉、又没有细节模型代替的（D5 素材件）：整件补回
   ADD = ['电动沙发', '餐椅', '办公椅', '床垫', '床头柜', '床头软包', '灯带：床头柜底',
          '浴室 镜柜（', '浴室 坐厕（', '浴室 花洒套装（', '户外桌椅'].freeze

@@ -209,6 +209,17 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(eak.name.includes('挂衣杆') && !eak.name.includes('挂钩'), '回家角应是挂衣杆，不再是挂钩');
   const rail = eak.parts.find(q => q.mat === '古铜' && q.box[4] - q.box[1] > 300);
   assert(rail && rail.box[2] < 1350 && rail.box[0] >= 6550, '挂衣杆应在钥匙龛底板下、龛深范围内，沿墙长 300 以上');
+  // 12-14 晚用户「这个的外部能不能做成球状 这样不怕撞到」：钥匙龛外壳朝外的边全做 R50（网页里是近似：上下各 4 片圆角板）
+  const niche = pcObjs.find(o => o.name.startsWith('钥匙龛 圆角外壳'));
+  assert(niche, 'PC 方案应有钥匙龛圆角外壳');
+  const nb = niche.parts.reduce((m, q) => [Math.min(m[0], q.box[0]), Math.min(m[1], q.box[1]), Math.min(m[2], q.box[2]), Math.max(m[3], q.box[3]), Math.max(m[4], q.box[4]), Math.max(m[5], q.box[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
+  assert(nb[0] === 6550 && nb[1] === 3640 && nb[2] === 1350 && nb[3] === 6900 && nb[4] === 4040 && nb[5] === 1750, '钥匙龛外尺寸应照旧 400×400×350，实际 ' + nb.map(Math.round));
+  assert(niche.parts.filter(q => q.poly).length >= 10, '钥匙龛外壳应是圆角近似（上下各 4 片 + 两边侧墙）');
+  const bottomSlice = niche.parts.filter(q => q.poly && q.box[2] === 1350)[0];
+  assert(bottomSlice && bottomSlice.box[0] > 6560 && bottomSlice.box[1] > 3650, '钥匙龛最底一片应往里收（圆角），不是直角');
+  eak.parts.filter(q => q.mat === '古铜' && q.box[4] - q.box[1] < 20).forEach(q => assert(q.box[1] >= 3690 && q.box[4] <= 3990, '挂衣杆吊杆应吊在龛底平的那段（y 3690–3990）'));
+  const hv = pcObjs.find(o => o.name.startsWith('HomeView'));
+  assert(hv.parts.every(q => q.box[1] >= 3690 && q.box[4] <= 3990 && q.box[2] >= 1400 && q.box[5] <= 1700), 'HomeView 应在圆角钥匙龛内净 300×300 里');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
