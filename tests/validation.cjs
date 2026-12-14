@@ -194,6 +194,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const eak = pcObjs.find(o => o.name.startsWith('回家角'));
   assert(eak, 'PC 方案应有回家角');
   assert(Math.max(...eak.parts.map(q => q.box[5])) <= 1750, '回家角不做上柜，最高不过钥匙龛顶 1750');
+  // 12-14 下午用户「可以 改成挂衣杆」：三个挂钩换成龛下一根平行于墙的挂衣杆（衣架挂外套）
+  assert(eak.name.includes('挂衣杆') && !eak.name.includes('挂钩'), '回家角应是挂衣杆，不再是挂钩');
+  const rail = eak.parts.find(q => q.mat === '古铜' && q.box[4] - q.box[1] > 300);
+  assert(rail && rail.box[2] < 1350 && rail.box[0] >= 6550, '挂衣杆应在钥匙龛底板下、龛深范围内，沿墙长 300 以上');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
