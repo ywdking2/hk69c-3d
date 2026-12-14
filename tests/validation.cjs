@@ -265,8 +265,18 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
     const o = fur.objects.find(x => x.name.startsWith(k));
     assert(o && o.parts.some(q => q.mat === '浅橡木') && !o.parts.some(q => q.mat === '橡木'), k + ' 应改浅橡木（第 4 条）');
   });
-  const wr = pcObjs.find(o => o.name.startsWith('门后壁龛开放式立杆衣柜'));
-  assert(wr && !wr.parts.some(q => q.mat === '深木' || q.mat === '石纹'), '衣柜不应再有深木和石纹（第 2、4 条）');
+  // 12-14 下午用户发参考图「卧室衣柜按这个改」：上实下茶玻平开门，柜内深胡桃（「深木」），门面齐凹位口 3000，到顶
+  assert(!fur.objects.some(o => o.name.startsWith('门后壁龛开放式立杆衣柜')), '开放式立杆衣柜应已换掉');
+  const wr = pcObjs.find(o => o.name.startsWith('门后衣柜'));
+  assert(wr, 'PC 方案主人房应有门后衣柜');
+  const wrb = bb(wr);
+  assert(wrb[0] === 0 && wrb[3] <= 2000 && wrb[1] === 2985 && wrb[4] === 3600 && wrb[5] === 3000, '衣柜应占满门后凹位 x 0–2000、y 3000–3600、到顶 3000（门面 3000，竖拉手凸出 15 到 2985）');
+  assert(wr.parts.filter(q => q.mat === '茶玻').length === 3, '衣柜下面应有三扇茶玻门');
+  assert(wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[2] === 2382).length === 3, '衣柜上面应有三扇吊柜浅灰平板门（2382 起，和玻璃门对齐）');
+  wr.parts.filter(q => q.mat === '茶玻').forEach(g => assert(wr.parts.some(u => u.mat === '吊柜浅灰' && u.box[2] === 2382 && Math.abs(u.box[0] - (g.box[0] - 20)) < 1 && Math.abs(u.box[3] - (g.box[3] + 20)) < 1), '上下门应对齐'));
+  assert(wr.parts.some(q => q.mat === '深木') && !wr.parts.some(q => q.mat === '石纹' || q.mat === '浅橡木' || q.mat === '玻璃'), '衣柜柜内应是深胡桃（深木），没有石纹、浅橡木、发光玻璃层板');
+  const md = windowObject.HK69C.shell.doors.find(d => d.name === '主人房门');
+  assert(md && Math.abs(Math.atan2(md.open[1], md.open[0]) * 180 / Math.PI + 170) < 0.5, '主人房门应限位开到 80°');
   ['矮柜', '方桌', '卡座'].forEach(k => {
     const o = pcObjs.find(x => x.name.includes(k) && (x.name.startsWith('悬空电视矮柜') || x.name.startsWith('方桌') || x.name.startsWith('卡座')));
     assert(o && o.parts.some(q => q.mat === '橡木'), k + ' 应仍是烟熏橡木（客厅小件）');
@@ -282,7 +292,7 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   assert(lamp, 'PC 方案主人房应有台灯');
   assert(Math.max(...lamp.parts.map(q => q.box[4])) <= 0 && zmin(lamp) === 380, '台灯应放在主人房窗台上（窗台面 380）');
 }
-assert(elements.clearances.innerHTML.includes('1,150'), 'PC 净距应包含 MBR 走道 1,150 mm（地台抽屉面到衣柜门面）');
+assert(elements.clearances.innerHTML.includes('1,130'), 'PC 净距应包含 MBR 走道 1,130 mm（地台抽屉面到衣柜门面，12-14 下午衣柜门面挪到凹位口 3000）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
 
 function visibleCount() {
@@ -494,4 +504,4 @@ sheetLinks.forEach((f) => assert(fs.existsSync(path.join(root, f)), '缺立面�
 assert.strictEqual(html.split('<!-- drawings:start').length - 1, 1, 'drawings:start 标记应恰好一个');
 assert(html.includes('1–8 切换视角'), '底部提示应写 1–8 切换视角（12-13 加第 8 个视角）');
 
-console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,050 / 1,150 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');
+console.log('PASS: 初始化、PC/V7 方案切换（家具/线/标注可见集合变化）、净距 1,250 / 2,050 / 1,130 / 1,170、冲突与无碰撞、8 个视角（含键盘 1–8、窄屏标签不出画面）、剖切/标注/预留线三个开关、预算空数据与字段缺失、效果图（' + renderFiles + ' 张：缩略图、大图、← → / 数字键 / E 换引擎 / Esc、3D 快捷键让位）、index.html 脚本接线、立面交底图入口（PDF + 11 页）。DOM 和渲染器为替代实现，未做浏览器视觉验收。');

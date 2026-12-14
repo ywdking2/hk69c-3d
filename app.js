@@ -93,7 +93,8 @@
     '洞石': [221, 208, 188],      // 12-14 电视矮柜台面
     '浅橡木': [205, 172, 130],    // 12-14 中午：主人房、书房大件（床、书桌、书架、洞洞板、衣柜木件）
     '卡座面料': [128, 150, 122],  // 12-14 中午：卡座座垫和靠背（和沙发同色系的耐脏科技布）
-    '画芯': [205, 205, 205]       // 12-14 中午：客厅三张画的画芯（外面一圈白卡纸 + 古铜细框）
+    '画芯': [205, 205, 205],      // 12-14 中午：客厅三张画的画芯（外面一圈白卡纸 + 古铜细框）
+    '茶玻': [96, 88, 80]          // 12-14 下午：主人房衣柜玻璃门（浅灰茶玻，半透明看得到柜里）
   };
 
   function colorOf(rgb) {
@@ -112,6 +113,11 @@
     if (name === '玻璃') {
       opts.roughness = 0.1; opts.metalness = 0.05;
       opts.transparent = true; opts.opacity = 0.35;
+      opts.side = THREE.DoubleSide; opts.depthWrite = false;
+    }
+    if (name === '茶玻') {
+      opts.roughness = 0.08; opts.metalness = 0.05;
+      opts.transparent = true; opts.opacity = 0.5;
       opts.side = THREE.DoubleSide; opts.depthWrite = false;
     }
     if (name === '冲突') {
