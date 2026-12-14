@@ -15,7 +15,7 @@ window.HK69C_RENDERS = {
   shots: [
     { id: "01", name: "客厅 · 入户看窗", vray: { file: "renders/vray/01.jpg", thumb: "renders/vray/thumb/01.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 22 秒" }, note: "从入户往窗看整个客厅：电视墙、沙发和上方两张画、窗帘。" },
     { id: "02", name: "客厅 · 窗边看入户", note: "从窗边往大门看：沙发、卡座和方桌、回家角、入户门。", vray: { file: "renders/vray/02.jpg", thumb: "renders/vray/thumb/02.jpg", size: "原图 3200×2266", time: "渲染 26 分 21 秒" } },
-    { id: "03", name: "客厅 · 沙发看电视墙", note: "电视墙：83 吋嵌龛（四周一圈灯带）、上方开放橡木龛 + 浅灰顶柜、悬空格栅矮柜 + 洞石台面、两头 HomePod。", vray: { file: "renders/vray/03.jpg", thumb: "renders/vray/thumb/03.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 19 秒" } },
+    { id: "03", name: "客厅 · 沙发看电视墙", vray: { file: "renders/vray/03.jpg", thumb: "renders/vray/thumb/03.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 30 秒" }, note: "电视墙：83 吋嵌龛（四周一圈灯带）、上方开放橡木龛 + 浅灰顶柜、悬空格栅矮柜 + 洞石台面、两头 HomePod。" },
     { id: "04", name: "主人房 · 门口看床头", vray: { file: "renders/vray/04.jpg", thumb: "renders/vray/thumb/04.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 26 秒" }, note: "床头那面墙：软包床屏、走道侧木背板和窄搁板、地台床。" },
     { id: "05", name: "主人房 · 床尾看窗", note: "往窗看：窗台和床；台灯放在窗台床尾那头。", vray: { file: "renders/vray/05.jpg", thumb: "renders/vray/thumb/05.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 24 秒" } },
     { id: "06", name: "客厅 · 窗角看入户墙（三张画 + 入户门）", note: "入户墙一整面：沙发上两张画、卡座上方那张、回家角（钥匙龛 + 挂衣杆）、入户门和入户筒灯。" },
