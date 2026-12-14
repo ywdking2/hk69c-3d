@@ -275,7 +275,16 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   // 12-14 中午用户逐条批美学意见（「1. 可以 2. 好的 都统一发展商这个色系 3.好 4. 好 5.可以 678ok」）
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视矮柜底')), '电视矮柜底灯带应已取消（第 3 条）');
   const dls = pcObjs.filter(o => o.name.startsWith('筒灯'));
-  assert(dls.length === 4, '客厅应有 4 盏筒灯（第 3 条），实际 ' + dls.length);
+  assert(dls.length === 5, '客厅应有 5 盏筒灯（第 3 条 4 盏 + 12-14 傍晚餐桌吊灯改筒灯），实际 ' + dls.length);
+  // 12-14 傍晚用户「4 我觉得可以挂啊 灯罩倒是可以不要吧」：画照挂、吊灯取消，原出线改筒灯，离墙 650 和洗墙灯一条线、对桌心
+  assert(!fur.objects.some(o => o.name.startsWith('餐桌吊灯')), '餐桌吊灯应已取消');
+  const dd = dls.find(o => o.name.includes('餐桌'));
+  assert(dd && Math.round(bb(dd)[0] + bb(dd)[3]) / 2 === 6250 && Math.round(bb(dd)[1] + bb(dd)[4]) / 2 === 3080, '餐桌筒灯应离入户墙 650、对桌心 y 3080');
+  assert(pcObjs.some(o => o.name.startsWith('挂画 60×120 卡座上方')), '卡座上方那张画应照挂');
+  // 12-14 傍晚书房窗定落地帘：帘盒 y 60–250、2700 到顶，收拢在窗东边实墙前（窗 x 2125–3525）
+  const bc = fur.objects.find(o => o.name.startsWith('书房窗帘盒'));
+  assert(bc && bc.parts.some(q => q.box[1] === 60 && q.box[4] === 250 && q.box[2] === 2700 && q.box[5] === 3000), '书房应有窗帘盒（离窗墙 60–250、2700 到顶）');
+  assert(bc.parts.some(q => q.mat === '帘' && q.box[0] >= 3525 && q.box[4] < 250), '书房窗帘应收拢在窗东边实墙前、不碰吊柜'); 
   assert(dls.every(o => zmax(o) === 3000), '筒灯应贴天花（明装）');
   assert(dls.filter(o => o.name.includes('洗墙')).every(o => Math.round(bb(o)[0] + bb(o)[3]) / 2 === 6250), '两盏洗墙筒灯应离入户墙 650');
   assert(tvw.parts.every(q => q.mat === '艺术漆' || q.mat === '深灰'), '电视假墙应只有艺术漆面层和深灰龛底');
@@ -295,6 +304,7 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   const wrb = bb(wr);
   assert(wrb[0] === 0 && wrb[3] <= 2000 && wrb[1] === 2985 && wrb[4] === 3600 && wrb[5] === 3000, '衣柜应占满门后凹位 x 0–2000、y 3000–3600、到顶 3000（门面 3000，竖拉手凸出 15 到 2985）');
   assert(wr.parts.filter(q => q.mat === '茶玻').length === 3, '衣柜下面应有三扇茶玻门');
+  assert(wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[5] === 2376).length === 9 && !wr.parts.some(q => q.mat === '古铜' && q.box[5] === 2376), '衣柜玻璃门框应改浅灰（12-14 傍晚），不再是古铜');
   assert(wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[2] === 2382).length === 3, '衣柜上面应有三扇吊柜浅灰平板门（2382 起，和玻璃门对齐）');
   wr.parts.filter(q => q.mat === '茶玻').forEach(g => assert(wr.parts.some(u => u.mat === '吊柜浅灰' && u.box[2] === 2382 && Math.abs(u.box[0] - (g.box[0] - 20)) < 1 && Math.abs(u.box[3] - (g.box[3] + 20)) < 1), '上下门应对齐'));
   assert(wr.parts.some(q => q.mat === '深木') && !wr.parts.some(q => q.mat === '石纹' || q.mat === '浅橡木' || q.mat === '玻璃'), '衣柜柜内应是深胡桃（深木），没有石纹、浅橡木、发光玻璃层板');
