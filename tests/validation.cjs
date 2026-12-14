@@ -480,6 +480,13 @@ app.renderBudget();
 assert(elements.budget.innerHTML.length > 0, '预算字段缺失时也不应报错');
 context.window.HK69C.budget = savedBudget;
 app.renderBudget();
+const realBudget = savedBudget;
+assert.strictEqual(realBudget.date, '2026-12-14', '预算应是 12-14 按报价重算的版本');
+assert(Math.abs(realBudget.groups.reduce((s, g) => s + g.low, 0) - realBudget.total.low) < 0.05 &&
+  Math.abs(realBudget.groups.reduce((s, g) => s + g.high, 0) - realBudget.total.high) < 0.05, '预算各组之和应等于总计');
+realBudget.groups.forEach((g) => assert(Math.abs(g.items.reduce((s, x) => s + x.low, 0) - g.low) < 0.05, g.name + ' 明细之和应等于小计'));
+assert(!/入户门顶吊柜|圆餐桌|圆桌吊灯/.test(JSON.stringify(realBudget)), '预算里不应再有已取消的门顶吊柜、圆桌、吊灯');
+assert(elements.budget.innerHTML.includes('1.168'), '预算说明应写汇率');
 
 /* ---------------- 效果图（12-13 加；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位，10–15 是 12-14 加的；12-14 晚删了 D5 Lite，只剩 V-Ray） ---------------- */
 
@@ -575,8 +582,8 @@ plan.rooms.forEach((r) => {
   r.pages.forEach((pg) => assert(fs.existsSync(path.join(root, 'drawings/v8/p' + String(pg[1]).padStart(2, '0') + '.png')), r.name + ' 引用了不存在的立面页 ' + pg[1]));
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
-assert(elements.changes.innerHTML.includes('12-14 晚'), '最近改动应从 12-14 晚开始');
-assert(elements.changes.innerHTML.includes('更早 5 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('12-14 深夜'), '最近改动应从 12-14 深夜（预算重算）开始');
+assert(elements.changes.innerHTML.includes('更早 6 条'), '最近改动前 4 条直接显示，其余收起');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
 assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
 assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
