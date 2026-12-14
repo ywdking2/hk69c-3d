@@ -594,7 +594,14 @@ assert(elements.planBody.innerHTML.includes('drawings/v8/p04.png'), '客厅应�
 planView.select(1, true);
 assert(elements.planBody.innerHTML.includes('入户门内天花一盏筒灯'), '入户页应写入户筒灯（12-14 晚加）');
 assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第 8 个视角');
-assert(elements.planBody.innerHTML.includes('plan-shot pending'), '06 待出时按钮应标待出');
+// 入户页链 06/07/08 三张效果图：有图的按钮可点，还没出的标「待出」（12-15 凌晨傍晚整套重出齐了，就不该再有待出）
+['06', '07', '08'].forEach((id) => {
+  const i = renders.shots.findIndex((s) => s.id === id);
+  const ready = renders.engines.some((en) => renders.shots[i][en.key] && renders.shots[i][en.key].file);
+  const btn = new RegExp('class="plan-shot( pending)?" data-shot="' + i + '"').exec(elements.planBody.innerHTML);
+  assert(btn, '入户页应有 ' + id + ' 的按钮');
+  assert.strictEqual(!!btn[1], !ready, id + (ready ? ' 已出图，按钮不该标待出' : ' 待出时按钮应标待出'));
+});
 planView.select(7, true);
 assert(elements.planBody.innerHTML.includes('6 盏明装筒灯'), '灯光页应写 6 盏筒灯');
 assert.strictEqual(app.currentView, 7, '「灯光与电」不动相机');
