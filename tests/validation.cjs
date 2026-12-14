@@ -275,7 +275,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   // 12-14 中午用户逐条批美学意见（「1. 可以 2. 好的 都统一发展商这个色系 3.好 4. 好 5.可以 678ok」）
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视矮柜底')), '电视矮柜底灯带应已取消（第 3 条）');
   const dls = pcObjs.filter(o => o.name.startsWith('筒灯'));
-  assert(dls.length === 5, '客厅应有 5 盏筒灯（第 3 条 4 盏 + 12-14 傍晚餐桌吊灯改筒灯），实际 ' + dls.length);
+  assert(dls.length === 6, '客厅应有 6 盏筒灯（第 3 条 4 盏 + 12-14 傍晚餐桌吊灯改筒灯 + 12-14 晚入户加一盏），实际 ' + dls.length);
+  // 12-14 晚用户「入户加一盏筒灯吧」：门洞（离窗墙 4225–5325）中线、离入户墙 650
+  const de = dls.find(o => o.name.includes('入户'));
+  assert(de && Math.round(bb(de)[0] + bb(de)[3]) / 2 === 6250 && Math.round(bb(de)[1] + bb(de)[4]) / 2 === 4775, '入户筒灯应离入户墙 650、对门洞中线 y 4775');
   // 12-14 傍晚用户「4 我觉得可以挂啊 灯罩倒是可以不要吧」：画照挂、吊灯取消，原出线改筒灯，离墙 650 和洗墙灯一条线、对桌心
   assert(!fur.objects.some(o => o.name.startsWith('餐桌吊灯')), '餐桌吊灯应已取消');
   const dd = dls.find(o => o.name.includes('餐桌'));
