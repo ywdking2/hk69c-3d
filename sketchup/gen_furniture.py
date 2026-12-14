@@ -332,31 +332,41 @@ obj('回家角 400（钥匙龛 1350–1750 + 龛下挂衣杆 + 悬空换鞋搁�
     ('柜体', 6888, EAY0, EAZS1, 6900, EAY1, EAZN0),                                     # 背板（换鞋搁板顶到龛底）
     ('古铜', EARX - 12, ENI0 - 6, EAZR - 12, EARX + 12, ENI1 + 6, EAZR + 12),           # 挂衣杆（平行于墙，衣架挂外套）
     *[('古铜', EARX - 6, y - 6, EAZR + 12, EARX + 6, y + 6, EAZN0) for y in (ENI0 + 10, ENI1 - 10)],   # 两根吊杆在杆两头（吊在龛底平的那段，杆上留 68 好摘衣架）
-    ('橡木', 6900 - EASD, EAY0, EAZS0, 6900, EAY1, EAZS0 + 18),                         # 换鞋搁板底板
-    ('橡木', 6900 - EASD, EAY0, EAZS1 - 18, 6900, EAY1, EAZS1),                         # 换鞋搁板顶板
-    ('橡木', 6900 - EASD, EAY0, EAZS0 + 18, 6900, EAI0, EAZS1 - 18),                    # 换鞋搁板侧板（窗那侧）
-    ('橡木', 6900 - EASD, EAI1, EAZS0 + 18, 6900, EAY1, EAZS1 - 18),                    # 换鞋搁板侧板（门那侧）
-    ('橡木', 6900 - EASD, EAI0, (EAZS0 + EAZS1) // 2 - 9, 6888, EAI1, (EAZS0 + EAZS1) // 2 + 9),   # 中间层板
-    ('橡木', 6888, EAI0, EAZS0 + 18, 6900, EAI1, EAZS1 - 18))                           # 换鞋搁板背板
-def _niche_plate(z0, z1, rr):
-    """钥匙龛上下圆角带的一片：龛芯 (x 6600–6900, y 3690–3990) 外扩 rr，前两角圆、靠墙两角方"""
-    cx = EAX0 + ENR
-    pts = [(6900, ENI0 - rr)] + arc(cx, ENI0, rr, 270, 180, 6) + arc(cx, ENI1, rr, 180, 90, 6) + [(6900, ENI1 + rr)]
-    return prism('柜体', pts, z0, z1)
-_bands = []
-for _k in range(4):                               # 上下圆角带各切 4 片，每片按片中高度算外扩量
-    _h = ENR * (_k + 0.5) / 4
-    _rr = (ENR ** 2 - (ENR - _h) ** 2) ** 0.5
-    _bands.append(_niche_plate(EAZN0 + ENR * _k / 4, EAZN0 + ENR * (_k + 1) / 4, _rr))
-    _bands.append(_niche_plate(EAZN1 - ENR * (_k + 1) / 4, EAZN1 - ENR * _k / 4, _rr))
+    )   # 换鞋搁板 12-14 晚改圆角外壳，单独成件（见下面「换鞋搁板 圆角外壳」）
+def _round_plate(mat, cx, i0, i1, z0, z1, rr):
+    """圆角外壳上下圆角带的一片：芯 (x cx–6900, y i0–i1) 外扩 rr，前两角圆、靠墙两角方"""
+    pts = [(6900, i0 - rr)] + arc(cx, i0, rr, 270, 180, 6) + arc(cx, i1, rr, 180, 90, 6) + [(6900, i1 + rr)]
+    return prism(mat, pts, z0, z1)
+def _round_shell_web(mat, x0, i0, i1, z0, z1, r):
+    """网页近似：上下圆角带各切 4 片（每片按片中高度算外扩量）+ 两边侧墙前角圆"""
+    cx, parts = x0 + r, []
+    for k in range(4):
+        h = r * (k + 0.5) / 4
+        rr = (r ** 2 - (r - h) ** 2) ** 0.5
+        parts.append(_round_plate(mat, cx, i0, i1, z0 + r * k / 4, z0 + r * (k + 1) / 4, rr))
+        parts.append(_round_plate(mat, cx, i0, i1, z1 - r * (k + 1) / 4, z1 - r * k / 4, rr))
+    parts.append(prism(mat, [(6900, i0 - r)] + arc(cx, i0, r, 270, 180, 6) + [(6900, i0)], z0 + r, z1 - r))   # 窗那侧侧墙
+    parts.append(prism(mat, [(6900, i1)] + arc(cx, i1, r, 180, 90, 6) + [(6900, i1 + r)], z0 + r, z1 - r))   # 门那侧侧墙
+    return parts
+_bands = _round_shell_web('柜体', EAX0, ENI0, ENI1, EAZN0, EAZN1, ENR)[:8]
 obj('钥匙龛 圆角外壳（R50，四个前角是球面，不怕撞头；外 400×400×350、壳厚 50、龛内净 300×300；网页里是近似，渲染和立面用 det-entry）', T_PCV,
     *_bands,
-    prism('柜体', [(6900, EAY0)] + arc(EAX0 + ENR, ENI0, ENR, 270, 180, 6) + [(6900, ENI0)], ENZ0, ENZ1),   # 窗那侧侧墙
-    prism('柜体', [(6900, ENI1)] + arc(EAX0 + ENR, ENI1, ENR, 180, 90, 6) + [(6900, EAY1)], ENZ0, ENZ1),   # 门那侧侧墙
+    *_round_shell_web('柜体', EAX0, ENI0, ENI1, EAZN0, EAZN1, ENR)[8:],                 # 两边侧墙
     ('橡木', EAX0 + 10, ENI0, ENZ0, 6888, ENI1, ENZ0 + ENL),                            # 龛底橡木内衬
     ('橡木', 6888, ENI0, ENZ0 + ENL, 6900, ENI1, ENZ1))                                  # 龛背橡木
 obj('灯带：钥匙龛顶（回家感应）', T_LED, ('灯带', EAX0 + 30, ENI0 + 12, ENZ1 - 8, EAX0 + 42, ENI1 - 12, ENZ1))
-obj('灯带：换鞋搁板底（洗地，回家感应）', T_LED, ('灯带', 6900 - EASD + 40, EAI0 + 12, EAZS0 - 8, 6900 - EASD + 52, EAI1 - 12, EAZS0))
+# 换鞋搁板（12-14 晚用户「换鞋搁板也做圆角吧」）：同钥匙龛的做法，外壳朝外的边全圆、四个前角球面；在小腿高度，R 取 40（壳厚 40）：
+#   R50 的话两层各只剩约 90 高，厚拖鞋放不进；R40 两层各净高约 101，拖鞋、平底鞋放得下（原来 18 板两层各 123，高帮运动鞋现在放不进）。
+#   外尺寸照旧 400 宽 × 150–450 × 深 320，橡木一体成型（原来就是橡木），中间一块 18 层板，背后橡木背板。
+ESR = 40                                          # 换鞋搁板外壳圆角半径 = 壳厚
+ESI0, ESI1 = EAY0 + ESR, EAY1 - ESR               # 换鞋搁板内净 y 3680–4000
+ESZ0, ESZ1 = EAZS0 + ESR, EAZS1 - ESR             # 换鞋搁板内净 z 190–410
+ESM = (ESZ0 + ESZ1) // 2                          # 中间层板中心 300
+obj('换鞋搁板 圆角外壳（R40，四个前角是球面，不怕踢到；外 400 宽 × 150–450 × 深 320、壳厚 40，两层各净高约 101；网页里是近似，渲染和立面用 det-entry）', T_PCV,
+    *_round_shell_web('橡木', 6900 - EASD, ESI0, ESI1, EAZS0, EAZS1, ESR),
+    ('橡木', 6900 - EASD + 10, ESI0, ESM - 9, 6888, ESI1, ESM + 9),                     # 中间层板
+    ('橡木', 6888, ESI0, ESZ0, 6900, ESI1, ESZ1))                                       # 背板
+obj('灯带：换鞋搁板底（洗地，回家感应）', T_LED, ('灯带', 6900 - EASD + 40, ESI0 + 12, EAZS0 - 8, 6900 - EASD + 52, ESI1 - 12, EAZS0))   # 12-14 晚收到底面平的那段
 # 餐桌吊灯 12-14 傍晚取消：我说吊灯挂在卡座上方那张画前面（灯罩挡画下半、吊线穿过画中间），建议画不挂；
 #   用户：「4 我觉得可以挂啊 灯罩倒是可以不要吧」⇒ 画照挂、吊灯不要，原出线改一盏明装筒灯（下面 DLS 第 5 盏）。
 #   吊灯原来的样子（Ø320、灯底离地 1500）见 git 历史 a11a0db 及以前。
@@ -866,6 +876,7 @@ clear = {
     '新 客厅 回家角前沿到厨柜台面前沿（入户主通道）': EAX0 - LX1,
     '新 客厅 方桌 / 厨房台面 离地': '%d / 940' % TBZ,
     '新 客厅 钥匙龛外壳圆角半径 / 外宽 × 外高 × 深 / 龛内净宽 × 净高（12-14 晚改圆角）': '%d / %d × %d × %d / %d × %d' % (ENR, EAY1 - EAY0, EAZN1 - EAZN0, 6900 - EAX0, ENI1 - ENI0, ENZ1 - ENZ0),
+    '新 客厅 换鞋搁板外壳圆角半径 / 内净宽 / 两层各净高（12-14 晚改圆角）': '%d / %d / %d' % (ESR, ESI1 - ESI0, ESM - 9 - ESZ0),
     '新 客厅 回家角离地：换鞋搁板 / 挂衣杆 / 钥匙龛（1750 以上不做柜）': '%d–%d / %d / %d–%d' % (EAZS0, EAZS1, EAZR, EAZN0, EAZN1),
     '新 客厅 回家角挂衣杆：离墙 / 挂上衣服外沿离墙（衣架约 460）/ 卡座前沿离墙': '%d / %d / %d' % (6900 - EARX, 6900 - EARX + 230, 6900 - BQX0),
     '新 客厅 回家角挂衣杆：杆长 / 两根吊杆之间净长 / 不盖住换鞋搁板的衣长（肩在杆下约 30）': '%d / %d / %d' % (ENI1 - ENI0 + 12, (ENI1 - 10 - 6) - (ENI0 + 10 + 6), EAZR - 30 - EAZS1),

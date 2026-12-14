@@ -218,6 +218,14 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const bottomSlice = niche.parts.filter(q => q.poly && q.box[2] === 1350)[0];
   assert(bottomSlice && bottomSlice.box[0] > 6560 && bottomSlice.box[1] > 3650, '钥匙龛最底一片应往里收（圆角），不是直角');
   eak.parts.filter(q => q.mat === '古铜' && q.box[4] - q.box[1] < 20).forEach(q => assert(q.box[1] >= 3690 && q.box[4] <= 3990, '挂衣杆吊杆应吊在龛底平的那段（y 3690–3990）'));
+  // 12-14 晚用户「换鞋搁板也做圆角吧」：R40（壳厚 40），外尺寸照旧
+  const shoe = pcObjs.find(o => o.name.startsWith('换鞋搁板 圆角外壳'));
+  assert(shoe, 'PC 方案应有换鞋搁板圆角外壳');
+  const sb = shoe.parts.reduce((m, q) => [Math.min(m[0], q.box[0]), Math.min(m[1], q.box[1]), Math.min(m[2], q.box[2]), Math.max(m[3], q.box[3]), Math.max(m[4], q.box[4]), Math.max(m[5], q.box[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
+  assert(sb[0] === 6580 && sb[1] === 3640 && sb[2] === 150 && sb[3] === 6900 && sb[4] === 4040 && sb[5] === 450, '换鞋搁板外尺寸应照旧 400 宽 × 150–450 × 深 320，实际 ' + sb.map(Math.round));
+  const shoeBottom = shoe.parts.filter(q => q.poly && q.box[2] === 150)[0];
+  assert(shoeBottom && shoeBottom.box[0] > 6585 && shoeBottom.box[1] > 3645, '换鞋搁板最底一片应往里收（圆角）');
+  assert(!eak.parts.some(q => q.box[5] <= 450 && q.mat === '橡木'), '回家角对象里不应再有换鞋搁板的直角方块');
   const hv = pcObjs.find(o => o.name.startsWith('HomeView'));
   assert(hv.parts.every(q => q.box[1] >= 3690 && q.box[4] <= 3990 && q.box[2] >= 1400 && q.box[5] <= 1700), 'HomeView 应在圆角钥匙龛内净 300×300 里');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));

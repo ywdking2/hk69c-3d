@@ -643,6 +643,8 @@ def _arc(cx, cy, r, a0, a1, n=12):
 #   做法：龛芯截面（y-z 平面的矩形）四周每点沿外法线出 R —— 往墙那段是直的筒，前面那段是 1/4 圆的圆唇，四个角上法线转 90° 就成了球面。
 EN_X0, EN_Y0, EN_Y1, EN_Z0, EN_Z1, EN_R = 6550, 3640, 4040, 1350, 1750, 50
 EN_L = 12                                     # 龛底、龛背橡木内衬厚
+# 换鞋搁板（12-14 晚用户「换鞋搁板也做圆角吧」）：x 6580–6900、y 3640–4040、z 150–450，R40，橡木一体，中间一块 18 层板（gen_furniture.py ESR）
+ES_X0, ES_Z0, ES_Z1, ES_R = 6580, 150, 450, 40
 
 
 def _round_shell(x_front, x_back, y0, y1, z0, z1, r, n=8):
@@ -678,7 +680,16 @@ def entry():
     iy0, iy1, iz0, iz1 = EN_Y0 + EN_R, EN_Y1 - EN_R, EN_Z0 + EN_R, EN_Z1 - EN_R
     return [['mesh', '钥匙龛 圆角外壳（R50，四个前角是球面；浅灰哑光，和发展商吊柜同色）', '细节-顶柜门吊柜浅灰', pts, tris],
             box('钥匙龛 龛底橡木内衬', '细节-橡木', [EN_X0 + 10, iy0, iz0, 6888, iy1, iz0 + EN_L]),
-            box('钥匙龛 龛背橡木', '细节-橡木', [6888, iy0, iz0 + EN_L, 6900, iy1, iz1])]
+            box('钥匙龛 龛背橡木', '细节-橡木', [6888, iy0, iz0 + EN_L, 6900, iy1, iz1])] + shoe_shelf()
+
+
+def shoe_shelf():
+    pts, tris = _round_shell(ES_X0, 6900, EN_Y0, EN_Y1, ES_Z0, ES_Z1, ES_R)
+    iy0, iy1, iz0, iz1 = EN_Y0 + ES_R, EN_Y1 - ES_R, ES_Z0 + ES_R, ES_Z1 - ES_R
+    zm = (iz0 + iz1) // 2
+    return [['mesh', '换鞋搁板 圆角外壳（R40，四个前角是球面；橡木一体）', '细节-橡木', pts, tris],
+            box('换鞋搁板 中间层板', '细节-橡木', [ES_X0 + 10, iy0, zm - 9, 6888, iy1, zm + 9]),
+            box('换鞋搁板 背板', '细节-橡木', [6888, iy0, iz0, 6900, iy1, iz1])]
 
 
 def tvwall():
