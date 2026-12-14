@@ -182,6 +182,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   assert(tvu, 'PC 方案应有电视上方木龛 + 闭门顶柜');
   assert(!tvu.parts.some(q => q.mat === '玻璃'), '电视上方不应再有玻璃门');
   assert(tvu.parts.some(q => q.mat === '橡木') && tvu.parts.some(q => q.mat === '吊柜浅灰') && !tvu.parts.some(q => q.mat === '艺术漆'), '电视上方应是橡木龛 + 发展商吊柜浅灰顶柜（12-14 中午起）');
+  // 12-14 下午用户嫌左右不对称：开放木龛做到墙端 2125（和矮柜两头齐），2300 以上的顶柜仍到 1830 给冷气让位
+  const oakMaxY = Math.max(...tvu.parts.filter(q => q.mat === '橡木').map(q => q.box[4]));
+  assert(oakMaxY === 2125 - 18, '开放木龛应做到墙端（走廊端侧板 18 内侧 2107），实际 ' + oakMaxY);
+  assert(Math.max(...tvu.parts.filter(q => q.box[2] >= 2300).map(q => q.box[4])) === 1830, '2300 以上的闭门顶柜应仍到 1830');
   const strip = pcObjs.find(o => o.name.startsWith('灯带：电视上方木龛'));
   assert(strip, '电视上方木龛应有顶板底灯带');
   assert(pcObjs.some(o => o.name.startsWith('灯带：电视龛四角') && o.parts.length === 4), '电视龛四个内角应各有一条灯带');
@@ -283,7 +287,10 @@ assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包�
   });
   [tvw, tvu, strip, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
     assert(!ov(q.box, r.box), a.name.slice(0, 9) + ' 不应和 ' + o.name.slice(0, 8) + ' 重叠')))));
-  assert(bL[1] - bb(tvu)[4] >= 50, '电视上方顶柜走廊端应离客厅冷气至少 50');
+  // 12-14 下午开放木龛做到墙端、伸进冷气底下：侧向 50 只量 2300 以上的闭门顶柜；木龛顶板离机底至少 250
+  const tvuTop = tvu.parts.filter(q => q.box[2] >= 2300);
+  assert(bL[1] - Math.max(...tvuTop.map(q => q.box[4])) >= 50, '电视上方顶柜走廊端应离客厅冷气至少 50');
+  assert(bL[2] - Math.max(...tvu.parts.filter(q => q.box[2] < 2300 && q.box[4] > bL[1]).map(q => q.box[5])) >= 250, '伸进冷气底下的木龛顶板应离机底至少 250');
   // 12-13 晚用户「书房不放了，榻榻米床坐台床下面的储物空间应该够了」：门顶柜取消
   assert(!fur.objects.some(o => o.name.startsWith('门顶柜')), '书房门顶柜应已取消');
   assert(bb(acM)[4] - bb(acM)[1] <= 875, '主人房冷气按门洞放得下的宽度画（≤ 875）');
