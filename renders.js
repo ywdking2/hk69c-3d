@@ -25,7 +25,7 @@ window.HK69C_RENDERS = {
     { id: "10", name: "主人房 · 窗角看衣柜" },
     { id: "11", name: "主人房 · 床头柜特写" },
     { id: "12", name: "书房电脑室 · 窗边看书桌" },
-    { id: "13", name: "书房电脑室 · 椅后看三屏", vray: { file: "renders/vray/13.jpg", thumb: "renders/vray/thumb/13.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 23 秒" } },
+    { id: "13", name: "书房电脑室 · 椅后看六屏", vray: { file: "renders/vray/13.jpg", thumb: "renders/vray/thumb/13.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 23 秒" } },
     { id: "14", name: "书房电脑室 · 窗角看桌上吊柜" },
     { id: "15", name: "书房电脑室 · 正对书桌墙" }
   ]
