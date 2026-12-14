@@ -1,0 +1,181 @@
+/* 方案要点 + 最近改动（12-14 晚加：用户「网站上信息是不是有点太少」）。
+ * 只写「现在定了什么」，经过和尺寸推导在 README；改了方案要同步改这里（tests/validation.cjs 会查几条关键事实）。
+ * view：点房间时 3D 跳到第几个视角（app.js VIEWS 的序号，从 0 数）；shots：效果图机位号；pages：立面交底图页（drawings/v8/pNN.png）。
+ */
+window.HK69C_PLAN = {
+  updated: '2026-12-14 晚',
+  rooms: [
+    {
+      key: 'living', name: '客厅', view: 2, shots: ['01', '02', '03', '06'], pages: [['E1 电视墙', 4], ['E2 入户墙', 5]],
+      points: [
+        '电视墙：贴书房共墙做 150 厚假墙，面层浅灰哑光艺术漆（和发展商吊柜同色）；LG OLED 83 吋嵌在龛里、屏面和墙齐平，龛四周一圈灯带，单独一路、可调光。',
+        '电视上方是开放橡木龛 + 八扇浅灰顶柜门；下方悬空矮柜离地 200，细竖格栅橡木门 + 洞石台面，两头放前置 HomePod 第二代。',
+        '沙发：电动 wall-hugger 2.0 m，背靠入户墙；眼位到屏约 2.05 m，83 吋水平视角约 48°。',
+        '沙发上方两张 60×120 画（古铜细框 + 白卡纸 + 无反光玻璃），两盏筒灯洗墙；画两边的搁板放后环绕 HomePod mini 2。',
+        '窗帘单向开，收拢在入户墙结构柱前，窗帘盒里留两个电机电源位。',
+        '客厅天花不做假天花，筒灯明装；走线槽还是做一条假天花带，收楼问装修公司。'
+      ]
+    },
+    {
+      key: 'entry', name: '入户 · 餐位', view: 7, shots: ['06', '07', '08'], pages: [['E2 入户墙', 5], ['E8 鞋柜墙', 11]],
+      points: [
+        '卡座沿入户墙 1120×520：橡木底座两个按弹抽屉，科技布座垫，靠背 930 和沙发齐；配方桌 1000×600、两把椅子。',
+        '卡座上方挂第三张画、对桌心；正上方一盏筒灯照桌面（原来的吊灯取消）。',
+        '回家角 400 宽：钥匙龛（放 HomeView 桌面款，龛里 13A＋USB-C）、龛下古铜挂衣杆（挂 4–5 件短外套）、悬空换鞋搁板；龛顶和搁板底两条灯带接门磁或人体感应做「回家灯」。',
+        '入户门内天花一盏筒灯，对门洞中线，门边开关单独一路（12-14 晚加）。',
+        '鞋柜墙只放入口鞋柜 410×350×1200；门顶吊柜取消，大门开到底贴着这面墙。'
+      ]
+    },
+    {
+      key: 'study', name: '书房', view: 4, shots: ['09', '12', '13', '14', '15'], pages: [['E3 书桌墙', 6], ['E4 洞洞板墙', 7], ['E5 房门墙', 8]],
+      points: [
+        '定做书桌 1800×800、面高 750，贴主人房共墙，桌下不落腿；六块 24 吋屏用双立杆支架，左右两列往里转 35°。',
+        '桌下一排：主机、UPS、T630，加一个独立落地机架（光猫、路由、交换机）。',
+        '桌上方吊柜 1800×350，底高 2.2 m，浅灰门，转角一扇小门；桌右端满宽书架四格，放书、游戏机、相机。',
+        '屏幕对面那面墙：洞洞板 600×900 和 60×90 画并排对称，洞洞板后贴深色背衬、加背光。',
+        '窗做落地帘（电动双轨：遮光＋纱），收拢在窗东边那段实墙前，整扇窗让得出来。',
+        '待入住实听：T630 隔墙是主人房床尾，夜里硬盘声听不听得到。'
+      ]
+    },
+    {
+      key: 'mbr', name: '主人房', view: 5, shots: ['04', '05', '10', '11'], pages: [['E6 床头墙', 9], ['E7 衣柜', 10]],
+      points: [
+        '衣柜放门后壁龛（宽 2000）：上面三扇浅灰实心门，下面三扇浅灰窄框茶色玻璃门；柜内深胡桃，两层短衣区、长衣区、西裤架、抽屉。',
+        '房门装限位，开到 80°（开到 90° 把手会撞衣柜玻璃门）。',
+        '床头：软包床屏到 1250 高；走道那侧 450 宽木背板 + 窄搁板代替床头柜，搁板底灯带。',
+        '地台床，地台前沿灯带；床头挂一张 120×60 画。',
+        '台灯放窗台床尾那头：蘑菇形、暖光可调，建议充电款（窗台边没插座）。'
+      ]
+    },
+    {
+      key: 'kitchen', name: '厨房洗衣', view: 6, shots: [], pages: [['点位表 1–30', 2], ['点位表 31–36', 3]],
+      points: [
+        '厨房电器都是发展商的：雪柜、双头电磁炉、拉出式抽油烟机、蒸焗炉、二合一洗衣乾衣机；没有洗碗碟机。',
+        '过道一端加一格干衣机（选热泵式），洗衣机格、干衣机格都加门，跟发展商厨柜同款同色。',
+        '干衣机冷凝水接洗衣机去水位（点位表第 31 项）。',
+        '电器摆位按示范单位实拍推定，收楼核实。'
+      ]
+    },
+    {
+      key: 'bath', name: '浴室 · 露台', view: 0, shots: [], pages: [],
+      points: [
+        '浴室照发展商交楼不改：洗手盆柜、镜柜、坐厕、淋浴间，没有浴缸。',
+        '露台放一把户外防水摇椅，在西段固定玻璃前、面朝海，进出那段空着。'
+      ]
+    },
+    {
+      key: 'finish', name: '颜色材质', view: null, shots: ['03', '10'], pages: [],
+      points: [
+        '大面浅、小件深：艺术漆和高柜门统一用发展商吊柜那种浅灰，门框、踢脚做墙色。',
+        '木：客厅小件（矮柜、木龛、卡座底座、方桌、回家角）烟熏橡木；主人房、书房大件（地台、床头背板、书桌、书架、洞洞板）浅一档的自然橡木；衣柜内深胡桃。',
+        '金属只用一种深古铜：画框、衣柜拉手和挂杆、回家角挂衣杆。',
+        '石头只留电视矮柜的洞石台面。'
+      ]
+    },
+    {
+      key: 'power', name: '灯光与电', view: null, shots: [], pages: [['点位表 1–30', 2], ['点位表 31–36', 3]],
+      points: [
+        '客厅 6 盏明装筒灯（Ø80、2700 K、Ra≥90、深藏防眩）：洗画 2、基础照明 2、餐桌 1、入户 1。',
+        '灯带全屋统一 2700–3000 K、可调光、Ra≥90，一律带乳白罩铝槽，看不到灯珠。',
+        '插座、出线、电源位共 36 项，见立面交底图的点位表；标「待定」的收楼后再定。',
+        '网线：书房机架 → 过道吸顶 AP 走 Cat6A；主机到电视用 HDMI 光纤线，经共墙低位穿墙，约 4.6 m。',
+        '三台冷气挂机按示范单位推定位置画，收楼核实。'
+      ]
+    }
+  ],
+  changes: [
+    { d: '12-14 晚', t: '入户门内加一盏筒灯；效果图 06 改拍客厅入户墙（三张画 + 入户门）；网页效果图只留 V-Ray。' },
+    { d: '12-14 傍晚', t: '书房做电动落地帘；衣柜玻璃门框改浅灰；电视龛一圈灯带保留、单独一路；餐桌吊灯取消改筒灯，卡座上方的画照挂。' },
+    { d: '12-14 下午', t: '主人房衣柜改上实下茶玻，房门限位 80°；书房换 24 吋六屏（两侧内转 35°）、双立杆、吊柜门浅灰、转角加小门、屏幕挂灯；回家角挂钩改挂衣杆。' },
+    { d: '12-14 中午', t: '美学调整：颜色统一到发展商浅灰、洗衣/干衣机格加门、客厅加 4 盏筒灯、卧室书房换浅橡木、挂画加古铜框、卡座靠背加高、顶柜门改八扇。' },
+    { d: '12-14 上午', t: '入户门顶吊柜取消。' },
+    { d: '12-14 凌晨', t: '电视墙改艺术漆假墙 + 83 吋嵌龛 + 上方橡木龛 + 格栅矮柜。' },
+    { d: '12-13 晚', t: '入户边柜和圆桌改成卡座 + 方桌 + 回家角；书房门顶柜取消。' },
+    { d: '12-13 下午', t: '三台冷气按示范单位推定位置画上。' },
+    { d: '12-12', t: '电视和沙发对调（电视上书房共墙）；露台放摇椅；前置音箱定 HomePod 第二代。' }
+  ]
+};
+
+(function () {
+  'use strict';
+  var PLAN = window.HK69C_PLAN;
+  var tabsEl = document.getElementById('planTabs');
+  var bodyEl = document.getElementById('planBody');
+  var changesEl = document.getElementById('changes');
+  var footEl = document.getElementById('updated');
+  if (!PLAN || !tabsEl || !bodyEl) return;
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"]/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+    });
+  }
+
+  var current = 0;
+  var buttons = [];
+
+  function render() {
+    var room = PLAN.rooms[current];
+    buttons.forEach(function (b, i) {
+      b.classList.toggle('on', i === current);
+      b.setAttribute('aria-pressed', i === current ? 'true' : 'false');
+    });
+    var html = '<ul class="plan-points">' + room.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    var links = [];
+    var gallery = window.HK69C_GALLERY;
+    (room.shots || []).forEach(function (id) {
+      var idx = -1;
+      if (gallery && gallery.shots) {
+        for (var i = 0; i < gallery.shots.length; i++) if (gallery.shots[i].id === id) idx = i;
+      }
+      var ready = idx >= 0 && gallery.shots[idx].vray;
+      links.push('<button type="button" class="plan-shot' + (ready ? '' : ' pending') + '" data-shot="' + idx + '"' +
+        (ready ? '' : ' disabled') + ' title="' + (ready ? '看效果图 ' : '效果图待出 ') + esc(id) + '">' + esc(id) + '</button>');
+    });
+    (room.pages || []).forEach(function (pg) {
+      var n = pg[1] < 10 ? '0' + pg[1] : String(pg[1]);
+      links.push('<a class="plan-page" href="drawings/v8/p' + n + '.png" target="_blank" rel="noopener">' + esc(pg[0]) + '</a>');
+    });
+    if (links.length) html += '<div class="plan-links"><span>效果图 / 立面</span>' + links.join('') + '</div>';
+    bodyEl.innerHTML = html;
+    var shotBtns = bodyEl.querySelectorAll ? bodyEl.querySelectorAll('button[data-shot]') : [];
+    Array.prototype.forEach.call(shotBtns, function (b) {
+      b.addEventListener('click', function () {
+        var i = Number(b.getAttribute('data-shot'));
+        if (i >= 0 && window.HK69C_GALLERY) window.HK69C_GALLERY.open(i);
+      });
+    });
+  }
+
+  function select(i, moveCamera) {
+    if (i < 0 || i >= PLAN.rooms.length) return;
+    current = i;
+    render();
+    var app = window.HK69C_APP;
+    if (moveCamera && app && app.go && typeof PLAN.rooms[i].view === 'number') app.go(PLAN.rooms[i].view);
+  }
+
+  PLAN.rooms.forEach(function (room, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = room.name;
+    b.addEventListener('click', function () { select(i, true); });
+    tabsEl.appendChild(b);
+    buttons.push(b);
+  });
+  select(0, false);
+
+  if (changesEl) {
+    var head = PLAN.changes.slice(0, 4);
+    var rest = PLAN.changes.slice(4);
+    var item = function (c) { return '<li><b>' + esc(c.d) + '</b>' + esc(c.t) + '</li>'; };
+    changesEl.innerHTML = '<ul class="changes">' + head.map(item).join('') + '</ul>' +
+      (rest.length ? '<details><summary>更早 ' + rest.length + ' 条</summary><ul class="changes">' + rest.map(item).join('') + '</ul></details>' : '');
+  }
+  if (footEl) footEl.textContent = PLAN.updated;
+
+  window.HK69C_PLAN_VIEW = {
+    select: select,
+    get current() { return current; }
+  };
+})();

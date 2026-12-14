@@ -108,7 +108,8 @@
     }
     if (capEl) {
       capEl.innerHTML = '<b>' + esc(shot.id) + '</b>' + esc(shot.name) +
-        '<span class="meta">' + esc([en.note || en.name, r && r.size, r && r.time].filter(Boolean).join(' · ')) + '</span>';
+        '<span class="meta">' + esc([en.note || en.name, r && r.size, r && r.time].filter(Boolean).join(' · ')) + '</span>' +
+        (shot.note ? '<span class="desc">' + esc(shot.note) + '</span>' : '');
     }
     if (lbEngEl) {
       lbEngEl.innerHTML = '';

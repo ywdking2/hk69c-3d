@@ -101,6 +101,7 @@ body{
 #lbCap{flex:1 1 280px;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35}
 #lbCap b{color:#e0a45c;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;margin-right:8px}
 #lbCap .meta{display:block;margin-top:2px;font-size:11px;font-weight:400;color:#a9a39a}
+#lbCap .desc{display:block;margin-top:4px;font-size:12px;font-weight:400;color:#d9d3c8;line-height:1.5;max-width:60em}
 #lightbox button{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#ece8e0;border-radius:7px;padding:6px 12px;min-height:36px;font:inherit;font-size:12.5px;cursor:pointer}
 #lightbox button:hover{background:rgba(255,255,255,.15)}
 #lightbox button.on{background:#e0a45c;border-color:#e0a45c;color:#1a120a;font-weight:600}
@@ -133,6 +134,27 @@ body{
 .row .k{font-size:12px;color:var(--ink-2);line-height:1.35}
 .row .v{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .row .v i{font-style:normal;font-size:10px;font-weight:500;color:var(--mute);margin-left:3px}
+.plan-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.plan-tabs button{appearance:none;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;min-height:30px;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+.plan-tabs button:hover{border-color:var(--mute)}
+.plan-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.plan-tabs button:focus-visible,.plan-shot:focus-visible,.plan-page:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.plan-points{margin:0;padding-left:16px}
+.plan-points li{margin:0 0 6px}
+.plan-points li:last-child{margin-bottom:0}
+.plan-links{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.plan-links span{font-size:11px;color:var(--mute);margin-right:3px}
+.plan-shot,.plan-page{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:3px 8px;font:inherit;font-size:11.5px;line-height:1.4;text-decoration:none;cursor:pointer}
+.plan-shot{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.plan-shot.pending{color:var(--mute);border-style:dashed;cursor:default}
+.plan-shot:hover:not(.pending),.plan-page:hover{border-color:var(--mute)}
+.changes{list-style:none;margin:0;padding:0}
+.changes li{padding:7px 0;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.5}
+.changes li:first-child{border-top:0;padding-top:0}
+.changes li b{display:block;font-size:11px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;margin-bottom:1px}
+#changes details{margin-top:7px}
+.row.stack{grid-template-columns:1fr;gap:3px}
+.row.stack .v{white-space:normal;text-align:left;font-size:12.5px}
 .conflict+.conflict{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 
 .budget-groups{display:flex;flex-direction:column}
@@ -196,6 +218,13 @@ details .note{font-size:12px}
       <div class="lbl">视角</div>
       <div class="views" id="views"></div>
 
+      <div class="lbl">方案要点 <span class="count">点房间，3D 跟着转过去</span></div>
+      <div class="plan-tabs" id="planTabs" role="group" aria-label="选房间"></div>
+      <div class="note plan" id="planBody" aria-live="polite"></div>
+
+      <div class="lbl">最近改动</div>
+      <div id="changes"></div>
+
       <div class="lbl">效果图 <span class="count" id="renderMeta"></span></div>
       <div class="seg" id="renderEngines"></div>
       <div class="shots" id="shots"></div>
@@ -206,8 +235,8 @@ details .note{font-size:12px}
       <a class="pdf-link" href="drawings/elev-v8.pdf" target="_blank" rel="noopener">打开 PDF <span class="s">A3 · 可打印 · 743 KB</span></a>
       <div class="sheets">
         <a href="drawings/v8/p01.png" target="_blank" rel="noopener" aria-label="封 封面 · 平面索引，第 1 页大图"><b>封</b>封面 · 平面索引</a>
-        <a href="drawings/v8/p02.png" target="_blank" rel="noopener" aria-label="表 点位表 1–32，第 2 页大图"><b>表</b>点位表 1–32</a>
-        <a href="drawings/v8/p03.png" target="_blank" rel="noopener" aria-label="表 点位表 33（续），第 3 页大图"><b>表</b>点位表 33（续）</a>
+        <a href="drawings/v8/p02.png" target="_blank" rel="noopener" aria-label="表 点位表 1–30，第 2 页大图"><b>表</b>点位表 1–30</a>
+        <a href="drawings/v8/p03.png" target="_blank" rel="noopener" aria-label="表 点位表 31–36，第 3 页大图"><b>表</b>点位表 31–36</a>
         <a href="drawings/v8/p04.png" target="_blank" rel="noopener" aria-label="E1 客厅 · 电视墙，第 4 页大图"><b>E1</b>客厅 · 电视墙</a>
         <a href="drawings/v8/p05.png" target="_blank" rel="noopener" aria-label="E2 客厅 · 入户墙，第 5 页大图"><b>E2</b>客厅 · 入户墙</a>
         <a href="drawings/v8/p06.png" target="_blank" rel="noopener" aria-label="E3 书房 · 书桌墙，第 6 页大图"><b>E3</b>书房 · 书桌墙</a>
@@ -249,7 +278,7 @@ details .note{font-size:12px}
         </div>
       </details>
     </div>
-    <footer>V8 · 2026-12-09 · 方案验证，非施工图。</footer>
+    <footer>V8 · <span id="updated">2026-12-14 晚</span> 更新 · 方案验证，非施工图。</footer>
   </aside>
   <div id="stage">
     <div id="viewname"></div>
@@ -269,7 +298,7 @@ details .note{font-size:12px}
     <button id="lbPrev" type="button" aria-label="上一张">←</button>
     <span id="lbCount"></span>
     <button id="lbNext" type="button" aria-label="下一张">→</button>
-    <span class="lb-hint">← → 换图 · E 换引擎 · 1–9 跳机位 · Esc 关闭</span>
+    <span class="lb-hint">← → 换图 · 1–9 跳机位 · Esc 关闭</span>
   </div>
 </div>
 
@@ -279,5 +308,6 @@ details .note{font-size:12px}
 <script src="renders.js"></script>
 <script src="app.js"></script>
 <script src="gallery.js"></script>
+<script src="plan.js"></script>
 </body>
 </html>

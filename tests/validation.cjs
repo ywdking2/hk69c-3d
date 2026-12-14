@@ -134,6 +134,11 @@ vm.runInContext(read('gallery.js'), context, { filename: 'gallery.js' });
 const gallery = windowObject.HK69C_GALLERY;
 assert(gallery, 'gallery.js 初始化后没有暴露 HK69C_GALLERY');
 
+vm.runInContext(read('plan.js'), context, { filename: 'plan.js' });
+const plan = windowObject.HK69C_PLAN;
+const planView = windowObject.HK69C_PLAN_VIEW;
+assert(plan && planView, 'plan.js 没能加载（12-14 晚加方案要点）');
+
 /* ---------------- 初始化与几何 ---------------- */
 
 let meshes = 0;
@@ -167,6 +172,12 @@ assert(!elements.clearances.innerHTML.includes('沙发上方吊柜'), 'PC 净距
 assert(elements.clearances.innerHTML.includes('电视上方木龛'), 'PC 净距应包含电视上方木龛 + 顶柜（12-14 换掉玻璃展示柜）');
 assert(elements.clearances.innerHTML.includes('电视龛'), 'PC 净距应包含电视龛尺寸（12-14）');
 assert(elements.clearances.innerHTML.includes('冷气挂机'), 'PC 净距应包含冷气挂机（12-13 傍晚按示范单位位置画上）');
+// 12-14 晚：多值净距是字符串，原来一律显示成「—」（79 项里 43 项）
+assert(!elements.clearances.innerHTML.includes('—<i>'), '净距不应再有显示成「—」的项');
+assert(elements.clearances.innerHTML.includes('650 / 4,775'), '入户筒灯净距应显示 650 / 4,775');
+assert(elements.clearances.innerHTML.includes('48.5<i>°</i>'), '83 吋水平视角单位应是 °');
+assert(elements.clearances.innerHTML.includes('0.14<i>m³</i>'), '卡座抽屉容积应显示 0.14 m³');
+assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距应换行显示');
 {
   const fur = windowObject.HK69C.furniture;
   const pcTags = new Set(fur.variants.PC.tags);
@@ -527,6 +538,31 @@ if (renderFiles === 0) {
   app.go(0, true);
 }
 
+/* ---------------- 方案要点（12-14 晚：用户「网站上信息是不是有点太少」） ---------------- */
+
+assert.strictEqual(plan.rooms.length, 8, '方案要点应有 8 个房间页签');
+assert.strictEqual(elements.planTabs.children.length, 8, '页签按钮应有 8 个');
+assert(elements.planBody.innerHTML.includes('83 吋'), '默认显示客厅，应提到 83 吋电视');
+assert(elements.planBody.innerHTML.includes('drawings/v8/p04.png'), '客厅应链到立面 E1（第 4 页）');
+planView.select(1, true);
+assert(elements.planBody.innerHTML.includes('入户门内天花一盏筒灯'), '入户页应写入户筒灯（12-14 晚加）');
+assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第 8 个视角');
+assert(elements.planBody.innerHTML.includes('plan-shot pending'), '06 待出时按钮应标待出');
+planView.select(7, true);
+assert(elements.planBody.innerHTML.includes('6 盏明装筒灯'), '灯光页应写 6 盏筒灯');
+assert.strictEqual(app.currentView, 7, '「灯光与电」不动相机');
+plan.rooms.forEach((r) => {
+  r.shots.forEach((id) => assert(renders.shots.some((x) => x.id === id), r.name + ' 引用了不存在的机位 ' + id));
+  r.pages.forEach((pg) => assert(fs.existsSync(path.join(root, 'drawings/v8/p' + String(pg[1]).padStart(2, '0') + '.png')), r.name + ' 引用了不存在的立面页 ' + pg[1]));
+  assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
+});
+assert(elements.changes.innerHTML.includes('12-14 晚'), '最近改动应从 12-14 晚开始');
+assert(elements.changes.innerHTML.includes('更早 5 条'), '最近改动前 4 条直接显示，其余收起');
+assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
+assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
+assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
+planView.select(0, false);
+
 /* ---------------- 页面接线 ---------------- */
 
 const html = read('index.html');
@@ -534,6 +570,10 @@ const html = read('index.html');
   assert(html.includes('<script src="' + script + '"></script>'), 'index.html 没有引用 ' + script);
 });
 assert(html.indexOf('src="renders.js"') < html.indexOf('src="gallery.js"'), 'renders.js 要在 gallery.js 之前加载');
+assert(html.indexOf('src="gallery.js"') < html.indexOf('src="plan.js"'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
+assert(!html.includes('E 换引擎'), '只剩 V-Ray，灯箱提示不应再写「E 换引擎」');
+assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
+assert(html.includes('点位表 1–30') && html.includes('点位表 31–36'), '点位表页名应按实际分页（第 2 页 1–30、第 3 页 31–36）');
 ['id="shots"', 'id="renderEngines"', 'id="lightbox"', 'id="lbImg"', 'id="lbClose"'].forEach((id) => {
   assert(html.includes(id), 'index.html 缺效果图元素 ' + id);
 });

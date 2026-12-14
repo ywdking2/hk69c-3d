@@ -573,6 +573,14 @@
     return groupThousands((Math.round(value * 100) / 100).toFixed(2));
   }
 
+  // 净距的单位：默认 mm；名字里写了「（度」「可开角度」的是角度，「m³」是体积，「mm / 度」两种混着的不标
+  function clearanceUnit(key) {
+    if (key.indexOf('mm / 度') >= 0) return '';
+    if (key.indexOf('m³') >= 0) return 'm³';
+    if (key.indexOf('（度') >= 0 || key.indexOf('可开角度') >= 0) return '°';
+    return 'mm';
+  }
+
   function renderClearances() {
     var clearances = furn.clearances || {};
     var prefix = variant === 'PC' ? '新 ' : 'V7 ';
@@ -581,8 +589,14 @@
       clearancesEl.innerHTML = '<p class="empty">当前方案暂无净距数据。</p>';
     } else {
       clearancesEl.innerHTML = rows.map(function (key) {
-        return '<div class="row"><span class="k">' + esc(key.slice(prefix.length)) +
-          '</span><span class="v">' + formatMM(clearances[key]) + '<i>mm</i></span></div>';
+        var value = clearances[key];
+        // 12-14 晚修：多值净距（如「650 / 4775」）是字符串，原来一律显示成「—」（79 项里 43 项）
+        var unit = clearanceUnit(key);
+        var text = typeof value === 'string' ? esc(value).replace(/\d{4,}/g, groupThousands)
+          : (unit === 'm³' && typeof value === 'number' ? value.toFixed(2) : formatMM(value));
+        var stack = typeof value === 'string' && value.length > 12;
+        return '<div class="row' + (stack ? ' stack' : '') + '"><span class="k">' + esc(key.slice(prefix.length)) +
+          '</span><span class="v">' + text + (unit ? '<i>' + unit + '</i>' : '') + '</span></div>';
       }).join('');
     }
     if (clearanceCountEl) clearanceCountEl.textContent = rows.length ? rows.length + ' 项' : '';
