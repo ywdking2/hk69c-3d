@@ -610,8 +610,8 @@ plan.rooms.forEach((r) => {
   r.pages.forEach((pg) => assert(fs.existsSync(path.join(root, 'drawings/v8/p' + String(pg[1]).padStart(2, '0') + '.png')), r.name + ' 引用了不存在的立面页 ' + pg[1]));
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
-assert(elements.changes.innerHTML.includes('12-14 深夜'), '最近改动应从 12-14 深夜（预算重算）开始');
-assert(elements.changes.innerHTML.includes('更早 6 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('12-15 凌晨'), '最近改动应从 12-15 凌晨（傍晚效果图出齐）开始');
+assert(elements.changes.innerHTML.includes('更早 7 条'), '最近改动前 4 条直接显示，其余收起');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
 assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
 assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
