@@ -450,9 +450,12 @@ app.renderBudget();
 
 /* ---------------- 效果图（12-13 加：V-Ray / D5 Lite 两套；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位） ---------------- */
 
-assert.strictEqual(renders.shots.length, 9, '效果图应列 9 个机位（01–08 对应 SketchUp 的 8 个场景，09 书房看洞洞板与挂画）');
+assert.strictEqual(renders.shots.length, 15, '效果图应列 15 个机位（01–08 对应 SketchUp 的 8 个场景，09 书房看洞洞板与挂画，10–15 是 12-14 加的主人房、书房机位）');
+assert.strictEqual(renders.shots.map((s) => s.id).join(','), '01,02,03,04,05,06,07,08,09,10,11,12,13,14,15', '机位编号应是 01–15、按顺序');
+renders.shots.slice(9).forEach((s) => assert(!(s.d5 && s.d5.file), 'D5 已停用，' + s.id + ' 不应有 D5 图'));
 assert.strictEqual(renders.engines.map((e) => e.key).join(','), 'vray,d5', '效果图应有 V-Ray、D5 Lite 两套');
-assert.strictEqual(elements.shots.children.length, 9, '面板里应有 9 个效果图缩略图格子');
+assert.strictEqual(elements.shots.children.length, 15, '面板里应有 15 个效果图缩略图格子');
+renders.shots.forEach((s, i) => { if (!(s.vray && s.vray.file) && !(s.d5 && s.d5.file)) assert(elements.shots.children[i].disabled, s.id + ' 还没出图，格子应是「待出」'); });
 assert.strictEqual(elements.renderEngines.children.length, 2, '面板里应有 2 个引擎按钮');
 let renderFiles = 0;
 renders.shots.forEach((shot) => {
