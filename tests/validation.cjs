@@ -393,7 +393,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(dls.filter(o => o.name.includes('洗墙')).every(o => Math.round(bb(o)[0] + bb(o)[3]) / 2 === 6250), '两盏洗墙筒灯应离入户墙 650');
   assert(tvw.parts.every(q => q.mat === '艺术漆' || q.mat === '深灰'), '电视假墙应只有艺术漆面层和深灰龛底');
   const seam = tvu.parts.find(q => q.mat === '深灰' && Math.abs((q.box[2] + q.box[5]) / 2 - 2598) < 0.01 && q.box[4] - q.box[1] > 1000);
-  assert(seam, '顶柜门应在冷气机底 2598 横分一道缝（第 7 条）');
+  assert(!seam && tvu.name.includes('四扇通高') && !tvu.name.includes('八扇'), '顶柜门 12-15 傍晚改四扇通高门，不该再有 2598 那道横缝');
   assert(bq.parts.some(q => q.mat === '卡座面料') && zmax(bq) === 930 && zmax(bq) === zmax(sofa), '卡座靠背应 930、和沙发齐，面料用「卡座面料」（第 6 条）');
   const ldy = fur.objects.find(o => o.name.startsWith('洗衣机格门'));
   assert(ldy && ldy.parts.length === 2 && ldy.parts.every(q => q.mat === '柜体' && q.box[3] === 4275), '洗衣机格、干衣机格应各有一扇门、门面齐台面前沿 4275、跟发展商厨柜同材质（第 1 条）');
@@ -444,7 +444,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(rbl && Math.max(...rbl.parts.map(q => q.box[4])) <= -100 && Math.min(...rbl.parts.map(q => q.box[1])) >= -190 && zmax(rbl) === 2500, '主人房应有窗洞卷帘（贴玻璃、在窗楣底 2500 下）');
   assert(Math.min(...lamp.parts.map(q => q.box[1])) >= Math.max(...rbl.parts.map(q => q.box[4])), '台灯应在卷帘前面（室内那侧）');
   const pj = pcObjs.find(o => o.name.startsWith('投影机（过道侧床头搁板'));
-  assert(pj && zmin(pj) === 625 && bb(pj)[1] >= 1870 && bb(pj)[4] <= 2280 && bb(pj)[0] >= 18 && bb(pj)[3] <= 268, '投影机应放在过道侧床头搁板上（面高 625）');
+  assert(pj && zmin(pj) === 625 && bb(pj)[1] >= 1870 && bb(pj)[4] <= 2260 && bb(pj)[0] >= 18 && bb(pj)[3] <= 268, '投影机应放在过道侧床头搁板上（面高 625）');
   const bbd = pcObjs.find(o => o.name.startsWith('床头柜方案 A'));
   assert(bbd.parts.some(q => q.box[0] === 0 && q.box[5] === 2260 && Math.abs(zmax(upl) - 2260) <= 2), '床头木背板应做高到上照壁灯顶（西墙结构墙不开槽，线从背板后走）');
   // 12-15 下午用户「床头阅读灯，和走廊夜灯点位 都要」
@@ -459,6 +459,18 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   });
   const ry = rls.map(o => (bb(o)[1] + bb(o)[4]) / 2).sort((x, y) => x - y);
   assert(ry[0] < 10 + 915 && ry[1] > 915 && Math.abs((bb(mpic)[1] - ry[0]) - (ry[1] - bb(mpic)[4])) <= 1, '两盏阅读灯应一边一个枕头、对挂画左右对称');
+  // 12-15 傍晚「01-07开工」：阅读灯伸出 150、离投影光束近边 ≥50；线槽改端盖；搁板缩到 2260；卷帘加侧轨；衣柜抽屉两侧垫板
+  rls.forEach(o => assert(bb(o)[3] <= 150 + 22, o.name.slice(0, 12) + ' 往床里伸不应超过 150'));
+  const beamX = 150 + (415 - 150) * (1423 - 725) / (3000 - 725);
+  assert(beamX - Math.max(...rls.map(o => bb(o)[3])) >= 50, '阅读灯头离投影光束近边应 ≥50');
+  const cap = pcObjs.find(o => o.name.startsWith('壁灯端盖 325'));
+  assert(cap && !pcObjs.some(o => o.name.startsWith('壁灯走线细线槽')), '壁灯旁的明线槽应改成端盖');
+  assert.deepStrictEqual([bb(cap)[1], bb(cap)[4], bb(cap)[2], bb(cap)[5]], [bb(upl)[4], 1850, zmin(upl), 2260], '端盖应从灯尾接到木背板、和灯体同高');
+  assert(bb(cap)[3] < bb(upl)[3], '端盖应比灯体薄');
+  assert(Math.max(...bbd.parts.filter(q => q.box[5] === 625).map(q => q.box[4])) === 2260, '床头搁板端头应缩到 2260（离衣柜西门开 90° 的门边 38）');
+  assert(rbl.name.includes('侧轨') && rbl.parts.filter(q => q.box[5] - q.box[2] > 1500).length === 2, '主人房卷帘应有两条侧轨');
+  const dws = wr.parts.filter(q => q.mat === '深木' && Math.abs(q.box[4] - q.box[1] - 18) < 0.01 && q.box[5] - q.box[2] > 100 && q.box[5] - q.box[2] < 250);
+  assert(dws.length === 7 && dws.every(q => q.box[0] >= 48 + 30 - 0.01 || q.box[0] > 700) && dws.every(q => q.box[3] <= 1429 - 30 + 0.01 || (q.box[0] > 1440 && q.box[3] <= 1977 - 30 + 0.01)), '衣柜七个抽屉靠侧板那边都要让开 30 垫板');
   const nl = pcObjs.find(o => o.name.startsWith('走廊夜灯'));
   const nlb = nl && bb(nl);
   assert(nl && nlb[1] === 2125 && nlb[4] - nlb[1] <= 5 && nlb[0] >= 2460 && nlb[3] <= 3320, '走廊夜灯应嵌在主人房门和书房门之间那段墙的走廊面（y 2125、x 2460–3320）');
