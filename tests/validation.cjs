@@ -367,7 +367,14 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const bc = fur.objects.find(o => o.name.startsWith('书房窗帘盒'));
   assert(bc && bc.parts.some(q => q.box[1] === 60 && q.box[4] === 250 && q.box[2] === 2700 && q.box[5] === 3000), '书房应有窗帘盒（离窗墙 60–250、2700 到顶）');
   assert(bc.parts.some(q => q.mat === '帘' && q.box[0] >= 3525 && q.box[4] < 250), '书房窗帘应收拢在窗东边实墙前、不碰吊柜'); 
-  assert(dls.every(o => zmax(o) === 3000), '筒灯应贴天花（明装）');
+  // 12-15 下午灯光评审（用户「按评审意见改」）：离墙 650 那条线上四盏嵌进 800 宽走线假天花带（底 2900），基础两盏仍明装贴楼板
+  const fcb = fur.objects.find(o => o.name.startsWith('客厅走线假天花带 800 宽'));
+  assert(fcb && bb(fcb)[0] === 6100 && bb(fcb)[3] === 6900 && bb(fcb)[2] === 2900 && bb(fcb)[1] === 220 && bb(fcb)[4] === 5325, '客厅应有沿入户墙 800 宽、底 2900、窗帘盒到大门的走线假天花带');
+  assert(dls.filter(o => o.name.includes('嵌入假天花带')).length === 4 && dls.filter(o => o.name.includes('嵌入假天花带')).every(o => zmax(o) === 2900 && bb(o)[0] >= 6100), '洗墙、餐桌、入户四盏应嵌进假天花带（顶 2900）');
+  assert(dls.filter(o => o.name.includes('基础')).every(o => zmax(o) === 3000 && o.name.includes('明装')), '基础两盏应仍明装贴楼板');
+  assert(dls.filter(o => o.name.includes('洗墙')).every(o => o.name.includes('可调角 ≥30°')), '洗墙两盏应可调角 ≥30°');
+  assert(dls.every(o => o.name.includes('2700 K')) && !dls.some(o => o.name.includes('偏约 5°')), '客厅灯一律 2700 K，餐桌灯直下不调角');
+  assert(fur.objects.filter(o => o.name.startsWith('走线细线槽')).length === 2, '基础两盏各有一段细线槽接到假天花带');
   assert(dls.filter(o => o.name.includes('洗墙')).every(o => Math.round(bb(o)[0] + bb(o)[3]) / 2 === 6250), '两盏洗墙筒灯应离入户墙 650');
   assert(tvw.parts.every(q => q.mat === '艺术漆' || q.mat === '深灰'), '电视假墙应只有艺术漆面层和深灰龛底');
   const seam = tvu.parts.find(q => q.mat === '深灰' && Math.abs((q.box[2] + q.box[5]) / 2 - 2598) < 0.01 && q.box[4] - q.box[1] > 1000);
@@ -412,6 +419,19 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const lamp = pcObjs.find(o => o.name.startsWith('台灯'));
   assert(lamp, 'PC 方案主人房应有台灯');
   assert(Math.max(...lamp.parts.map(q => q.box[4])) <= 0 && zmin(lamp) === 380, '台灯应放在主人房窗台上（窗台面 380）');
+  // 12-15 下午灯光评审（用户「按评审意见改」）：主人房不装顶灯，上照壁灯在挂画正上方；窗洞双层卷帘；投影机在床头搁板；背板做高藏线
+  const upl = pcObjs.find(o => o.name.startsWith('上照壁灯 1200'));
+  const mpic = pcObjs.find(o => o.name.startsWith('挂画 120×60 床头上方'));
+  assert(upl && zmin(upl) === 2200 && zmin(upl) - zmax(mpic) === 150 && bb(upl)[1] === bb(mpic)[1] && bb(upl)[4] === bb(mpic)[4] && bb(upl)[0] === 0, '上照壁灯应在床头挂画正上方、同宽、灯底 2200（比画顶高 150）');
+  assert(upl.parts.some(q => q.mat === '灯带' && q.box[2] >= zmax(upl) - 2), '上照壁灯的发光面应朝上（灯顶）');
+  assert(!fur.objects.some(o => o.tag && o.tag.startsWith('新') && /主人房.*(吸顶|顶灯)|顶灯.*主人房/.test(o.name) && !o.name.includes('不装顶灯')), '主人房不应有顶灯');
+  const rbl = pcObjs.find(o => o.name.startsWith('主人房窗洞卷帘'));
+  assert(rbl && Math.max(...rbl.parts.map(q => q.box[4])) <= -100 && Math.min(...rbl.parts.map(q => q.box[1])) >= -190 && zmax(rbl) === 2500, '主人房应有窗洞卷帘（贴玻璃、在窗楣底 2500 下）');
+  assert(Math.min(...lamp.parts.map(q => q.box[1])) >= Math.max(...rbl.parts.map(q => q.box[4])), '台灯应在卷帘前面（室内那侧）');
+  const pj = pcObjs.find(o => o.name.startsWith('投影机（过道侧床头搁板'));
+  assert(pj && zmin(pj) === 625 && bb(pj)[1] >= 1870 && bb(pj)[4] <= 2280 && bb(pj)[0] >= 18 && bb(pj)[3] <= 268, '投影机应放在过道侧床头搁板上（面高 625）');
+  const bbd = pcObjs.find(o => o.name.startsWith('床头柜方案 A'));
+  assert(bbd.parts.some(q => q.box[0] === 0 && q.box[5] === 2260 && Math.abs(zmax(upl) - 2260) <= 2), '床头木背板应做高到上照壁灯顶（西墙结构墙不开槽，线从背板后走）');
 }
 assert(elements.clearances.innerHTML.includes('1,130'), 'PC 净距应包含 MBR 走道 1,130 mm（地台抽屉面到衣柜门面，12-14 下午衣柜门面挪到凹位口 3000）');
 assert(elements.conflicts.innerHTML.includes('无碰撞'), 'PC 方案应显示无碰撞');
@@ -675,7 +695,7 @@ assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第
   assert.strictEqual(!!btn[1], !ready, id + (ready ? ' 已出图，按钮不该标待出' : ' 待出时按钮应标待出'));
 });
 planView.select(7, true);
-assert(elements.planBody.innerHTML.includes('6 盏明装筒灯'), '灯光页应写 6 盏筒灯');
+assert(elements.planBody.innerHTML.includes('客厅 6 盏筒灯') && elements.planBody.innerHTML.includes('主人房不装顶灯'), '灯光页应写 6 盏筒灯、主人房不装顶灯（12-15 下午灯光评审）');
 assert.strictEqual(app.currentView, 7, '「灯光与电」不动相机');
 plan.rooms.forEach((r) => {
   r.shots.forEach((id) => assert(renders.shots.some((x) => x.id === id), r.name + ' 引用了不存在的机位 ' + id));
@@ -683,7 +703,7 @@ plan.rooms.forEach((r) => {
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
-assert(elements.changes.innerHTML.includes('更早 12 条'), '最近改动前 4 条直接显示，其余收起');
+assert(plan.changes.length > 4 && elements.changes.innerHTML.includes('更早 ' + (plan.changes.length - 4) + ' 条'), '最近改动前 4 条直接显示，其余收起');
 assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 12-15 下午衣柜定稿（B 方案简化版）');
 assert(!/69 *[楼樓]|2A座|C *室/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')), '网页不应写楼层、座号、单位号（12-15 下午用户：对外资料统一隐去）');
 assert(elements.changes.innerHTML.includes('先改两条 P0'), '最近改动应有 12-15 下午外部点评两条 P0（电视龛余量、书房腿位）');
@@ -725,7 +745,7 @@ assert(html.indexOf('src="gallery.js"') < html.indexOf('src="plan.js"'), 'plan.j
 assert(!html.includes('E 换引擎'), '灯箱提示不应再写「E 换引擎」（12-14 晚删了 D5）');
 assert.strictEqual(html.includes('E 换时段'), renders.engines.length > 1, '有多个时段时灯箱提示写「E 换时段」，只有一套时不写');
 assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
-assert(html.includes('点位表 1–30') && html.includes('点位表 31–36'), '点位表页名应按实际分页（第 2 页 1–30、第 3 页 31–36）');
+assert(html.includes('点位表 1–27') && html.includes('点位表 28–39') && !html.includes('点位表 31–36'), '点位表页名应按实际分页（12-15 下午灯光评审加到 39 项、几行写长后：第 2 页 1–27、第 3 页 28–39）');
 ['id="shots"', 'id="renderEngines"', 'id="lightbox"', 'id="lbImg"', 'id="lbClose"'].forEach((id) => {
   assert(html.includes(id), 'index.html 缺效果图元素 ' + id);
 });
