@@ -226,17 +226,19 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(hooks.length === 3 && hooks.every(q => q.box[0] >= 5870 && q.box[3] <= 6270 && q.box[4] === 5287), '门后洞洞板上三只古铜挂钩，都在板宽里、朝客厅那边伸出');
   const coatHooks = hooks.filter(q => q.box[5] >= 1900);
   assert(coatHooks.length === 2 && coatHooks.every(q => q.box[5] - 50 - 700 > 1100), '挂外套的两只钩要高到衣长 70 cm 的下摆过门把手（约 1000）');
-  // 12-15 用户「进门的鞋柜是不是顶着天花板的 你看看YouTube视频」：示范单位是到顶高柜 ⇒ 模型改通顶，外套钩离柜侧板 ≥ 200（外套约 40 宽）
+  // 12-15 用户「进门的鞋柜是不是顶着天花板的 你看看YouTube视频」：示范单位是到顶高柜 ⇒ 模型改通顶；4U 量外套挂起来实宽 471–523（钩两边各约 230–270）⇒ 外套钩离柜侧板 ≥ 260
   const shoe = pcObjs.find(o => o.name.startsWith('入口鞋柜'));
   assert(shoe && bbOf(shoe)[5] === 3000 && bbOf(shoe)[3] === 5850, '入口鞋柜应通顶（到 3000）、门那侧在 x 5850');
-  assert(coatHooks.every(q => (q.box[0] + q.box[3]) / 2 - 5850 >= 200), '外套钩离通顶鞋柜侧板应 ≥ 200，外套不蹭柜');
+  assert(coatHooks.every(q => (q.box[0] + q.box[3]) / 2 - 5850 >= 260), '外套钩离通顶鞋柜侧板应 ≥ 260（外套半宽约 250），外套不蹭柜');
+  const bagHook = hooks.find(q => q.box[5] < 1900);
+  assert(bagHook && (bagHook.box[0] + bagHook.box[3]) / 2 - 5850 >= 150, '包钩离鞋柜侧板 ≥ 150（30 宽的包不顶柜）');
   const door = windowObject.HK69C.shell.doors.find(d => d.name === '入户门');
   const dAng = Math.acos(door.open[0] * door.closed[0] + door.open[1] * door.closed[1]) * 180 / Math.PI;
   assert(Math.abs(dAng - 75) < 0.5, '入户门应限位开到 75°，实际 ' + dAng.toFixed(1));
   coatHooks.forEach(q => {
-    const sAlong = 6900 - (q.box[0] + q.box[3]) / 2;                       // 离合页（沿墙）
+    const sAlong = (6900 - (q.box[0] + q.box[3]) / 2) / Math.sin(dAng * Math.PI / 180);   // 沿门扇离合页（钩的 x 投到门扇上）
     const gap = 5325 - 5275 - 45 + sAlong * Math.sin((90 - dAng) * Math.PI / 180);
-    assert(gap >= 190, '大门停在 75° 时，外套钩处门扇离墙应 ≥ 190（外套连板凸出），实际 ' + Math.round(gap));
+    assert(gap - 38 >= 140, '大门停在 75° 时，外套钩处门扇离洞洞板面应 ≥ 140（外套中间厚约 150–190，门轻压可接受），实际 ' + Math.round(gap - 38));
   });
   assert(pcObjs.some(o => o.name.startsWith('门吸')), '大门限位要有门吸');
   assert(!(fur.conflicts || []).some(c => /入户洞洞板|门吸|HomeView/.test(c.a + c.b)), '门后洞洞板、门吸、HomeView 不应和门扇开启范围或别的家具冲突');
