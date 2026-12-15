@@ -23,7 +23,7 @@ module HK69CRender
                 桌上方吊柜 门顶柜 灯带：书房吊柜底 户外桌椅 灯带：电视墙格栅顶 电视上方吊柜 灯带：电视上方吊柜 悬空电视矮柜 灯带：电视矮柜
                 电视墙 电视上方木龛 灯带：电视龛 灯带：电视上方木龛
                 电竞洞洞板墙 灯带：电竞墙板背 桌上书架 浴室\ 坐厕（ 浴室\ 镜柜（ 浴室\ 花洒套装（
-                回家角\ 拖鞋搁板 回家角\ 随手台 回家角\ 洞洞板 HomePod\ 第二代].freeze   # 回家角三件（12-15 凌晨改版）家具 json 里是网页近似，渲染用 det-entry
+                回家角\ 拖鞋搁板 回家角\ 随手台 回家角\ 洞洞板 入户洞洞板 HomePod\ 第二代].freeze   # 回家角三件（12-15 凌晨改版）、门后洞洞板（12-15 上午挪过去）家具 json 里是网页近似，渲染用 det-entry
   # 只去掉组里的某种材质的部件（洗衣机、干衣机的白方块换成 D5 素材，格子本身留着）
   # 2026-12-10：电视墙的底板 + 格栅在家具 json 里是实心方块，会盖住 det-tvwall 的竖条缝，只留后面那层 40 饰面板；12-13 傍晚沙发上方吊柜撤了，det-sofaupper 不再导入；12-13 晚电视上方吊柜放回，由 det-tvupper 导入
   # 12-14 电视墙整件进了 DROP_OBJ（假墙由 det-tvwall 做），这里不再只去橡木件
@@ -96,9 +96,9 @@ module HK69CRender
              ['客厅趟门', 5440, 6620, 0, 2400, [6030], []]].freeze
   def self.extras(model)
     ents = model.entities
-    # 壳体里门扇都画在开启 90° 位置；入户门开着时门洞直通室外（窗边看入户看得到海），渲染里关上：绕合页逆时针转 90°
+    # 壳体里门扇画在开启位置（入户门 12-15 上午起限位 75°，原来 90°）；入户门开着时门洞直通室外（窗边看入户看得到海），渲染里关上：绕合页逆时针转回 75°
     ents.grep(Sketchup::Group).select { |g| g.name == '入户门' }.each do |g|
-      g.transform!(Geom::Transformation.rotation(pt(6900, 5275, 0), Geom::Vector3d.new(0, 0, 1), 90.degrees))
+      g.transform!(Geom::Transformation.rotation(pt(6900, 5275, 0), Geom::Vector3d.new(0, 0, 1), 75.degrees))
       log('entry door closed')
     end
     al = model.materials['铝框'] || model.materials.add('铝框')
