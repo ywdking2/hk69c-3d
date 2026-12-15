@@ -221,9 +221,11 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     assert(pts && pts.length > 8 && !pts.some(([x, y]) => x === bbOf(o)[0] && (y === 3640 || y === 4040)), o.name.slice(0, 10) + ' 朝外两角应是圆角，不是直角');
   });
   const board = peg.parts.find(q => q.mat === '浅橡木');
-  assert.deepStrictEqual(board && Array.from(board.box), [5870, 5287, 1200, 6270, 5305, 2100], '门后洞洞板应是 400×900：x 5870–6270（离鞋柜 20）、1200–2100、板面 y 5287');
+  // 12-15 下午用户「大门后的洞洞板 是不是可以大一点 居中」：600×1200 对那段墙（鞋柜 5850–入户墙 6900）居中
+  assert.deepStrictEqual(board && Array.from(board.box), [6075, 5287, 900, 6675, 5305, 2100], '门后洞洞板应是 600×1200：x 6075–6675（对 5850–6900 居中）、900–2100、板面 y 5287');
+  assert.strictEqual(board.box[0] + board.box[3], 5850 + 6900, '门后洞洞板应对那段墙居中');
   const hooks = peg.parts.filter(q => q.mat === '古铜');
-  assert(hooks.length === 3 && hooks.every(q => q.box[0] >= 5870 && q.box[3] <= 6270 && q.box[4] === 5287), '门后洞洞板上三只古铜挂钩，都在板宽里、朝客厅那边伸出');
+  assert(hooks.length === 3 && hooks.every(q => q.box[0] >= 6075 && q.box[3] <= 6675 && q.box[4] === 5287), '门后洞洞板上三只古铜挂钩，都在板宽里、朝客厅那边伸出');
   const coatHooks = hooks.filter(q => q.box[5] >= 1900);
   assert(coatHooks.length === 2 && coatHooks.every(q => q.box[5] - 50 - 700 > 1100), '挂外套的两只钩要高到衣长 70 cm 的下摆过门把手（约 1000）');
   // 12-15 用户「进门的鞋柜是不是顶着天花板的 你看看YouTube视频」：示范单位是到顶高柜 ⇒ 模型改通顶；4U 量外套挂起来实宽 471–523（钩两边各约 230–270）⇒ 外套钩离柜侧板 ≥ 260
@@ -240,6 +242,12 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     const gap = 5325 - 5275 - 45 + sAlong * Math.sin((90 - dAng) * Math.PI / 180);
     assert(gap - 38 >= 140, '大门停在 75° 时，外套钩处门扇离洞洞板面应 ≥ 140（外套中间厚约 150–190，门轻压可接受），实际 ' + Math.round(gap - 38));
   });
+  {
+    const sA = (6900 - board.box[3]) / Math.sin(dAng * Math.PI / 180);
+    const gapEnd = 5325 - 5275 - 45 + sA * Math.sin((90 - dAng) * Math.PI / 180) - 38;
+    assert(gapEnd >= 20, '大门停在 75° 时，洞洞板合页那头离门扇应 ≥ 20（再宽就顶门），实际 ' + Math.round(gapEnd));
+    assert(board.box[0] >= 6900 - 900 * Math.sin(dAng * Math.PI / 180), '门停 75° 时整块洞洞板应在门扇后面（门边 x ≈ 6031）');
+  }
   assert(pcObjs.some(o => o.name.startsWith('门吸')), '大门限位要有门吸');
   assert(!(fur.conflicts || []).some(c => /入户洞洞板|门吸|HomeView/.test(c.a + c.b)), '门后洞洞板、门吸、HomeView 不应和门扇开启范围或别的家具冲突');
   const eaAll = pcObjs.filter(o => o.name.startsWith('回家角'));
@@ -252,6 +260,12 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   assert(!detE.some(m => m[0] === 'mesh' || /钥匙龛|换鞋搁板/.test(m[1])), 'det-entry 不应再有钥匙龛 / 换鞋搁板');
   assert(!detE.some(m => /^回家角 洞洞板/.test(m[1])), 'det-entry 回家角不应再有洞洞板');
   assert(detE.filter(m => /^入户洞洞板 孔/.test(m[1])).length > 100, 'det-entry 门后洞洞板应有孔');
+  {
+    const dHooks = detE.filter(m => /^入户挂钩 \d+$/.test(m[1]));
+    const fHooks = Array.from(peg.parts.filter(q => q.mat === '古铜'), q => (q.box[0] + q.box[3]) / 2).sort();
+    assert(dHooks.length === 3 && dHooks.every(m => m[3][0] >= 6075 && m[3][3] <= 6675), 'det-entry 三只挂钩都应在洞洞板宽里（12-15 下午板居中后包钩曾漏改、飘在墙上）');
+    assert.deepStrictEqual(dHooks.map(m => (m[3][0] + m[3][3]) / 2).sort(), fHooks, 'det-entry 挂钩位置应和 gen_furniture 的 EPPEG 一致：' + JSON.stringify([dHooks.map(m => m[3]), fHooks]));
+  }
   assert(detE.some(m => /^回家角 13A/.test(m[1])), 'det-entry 随手台上方墙上应有 13A＋USB-C 面板');
   const elevSrc = fs.readFileSync(path.join(root, 'sketchup/build_elev.rb'), 'utf8');
   // 12-15 凌晨改 build_elev.rb 漏了行末逗号：SketchUp 的 -RubyStartup 遇到语法错误不报错、日志一行不写，只表现为 150 秒超时 ⇒ 这里先用系统 ruby 查语法
@@ -264,7 +278,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     });
   }
   assert(/7 => '回家角宽 400[^\n]*洞洞板挪到门后/.test(elevSrc) && /'7', 'E2-⑧', '回家角墙上/.test(elevSrc), '立面 E2 图注、点位表第 7 项应写洞洞板挪到门后、HomeView 壁挂');
-  assert(/5 => '门后洞洞板 400×900/.test(elevSrc) && /6 => '门吸/.test(elevSrc) && /大门限位开到 75°/.test(elevSrc), '立面 E8 应画门后洞洞板、门吸和 75° 限位');
+  assert(/5 => '门后洞洞板 600×1200/.test(elevSrc) && /6 => '门吸/.test(elevSrc) && /大门限位开到 75°/.test(elevSrc), '立面 E8 应画门后洞洞板、门吸和 75° 限位');
   assert(!/钥匙龛里/.test(elevSrc), '立面里不应再写「钥匙龛里」');
   const rnd = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
   assert(/回家角\\ 拖鞋搁板 回家角\\ 随手台 回家角\\ 洞洞板 入户洞洞板/.test(rnd), '渲染应去掉回家角两件和门后洞洞板的网页近似、用 det-entry');
