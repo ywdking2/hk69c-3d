@@ -1,4 +1,4 @@
-# 海瑅灣 I 2A-69C —— 衣柜、电脑房细节模型（给 D5 单独导入）
+# 海瑅灣 I 两房 —— 衣柜、电脑房细节模型（给 D5 单独导入）
 # 部件清单由 gen_detail.py 生成（hk69c_detail.json）；本脚本照清单建模，每个模型存一个 render/<名>.skp。
 # 用法：先跑 python3 gen_detail.py，再以 -RubyStartup <本文件> 打开 render/work.skp。
 # 和 build_opts.rb 一样，每个文件在房屋渲染模型包围盒两个对角各放一个 1 mm 锚点 ⇒ D5 里位置填 X 1965、Y 3344、Z -200 就和房屋对齐。

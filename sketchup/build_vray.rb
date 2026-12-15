@@ -1,4 +1,4 @@
-# 海瑅灣 I 2A-69C —— 给 V-Ray 用的「全家具」渲染模型（2026-12-13 起，Windows 电脑上 V-Ray CPU 渲染）
+# 海瑅灣 I 两房 —— 给 V-Ray 用的「全家具」渲染模型（2026-12-13 起，Windows 电脑上 V-Ray CPU 渲染）
 # 用法：./su_run.sh build_vray.rb vray_done render/hk69c-render.skp（要在 build_render.rb、build_detail.rb 之后跑）
 # 渲染模型 render/hk69c-render.skp（带天花、8 个机位）是给 D5 准备的：沙发、餐椅、吊灯、床垫等在 D5 里换素材库家具，
 # 衣柜、书桌、书房柜、电视墙等由细节模型 det-*.skp 另外导入。V-Ray 没有这些素材，所以在这里拼成一个完整模型：

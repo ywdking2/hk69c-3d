@@ -384,11 +384,14 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const wr = pcObjs.find(o => o.name.startsWith('门后衣柜'));
   assert(wr, 'PC 方案主人房应有门后衣柜');
   const wrb = bb(wr);
-  assert(wrb[0] === 0 && wrb[3] <= 2000 && wrb[1] === 2985 && wrb[4] === 3600 && wrb[5] === 3000, '衣柜应占满门后凹位 x 0–2000、y 3000–3600、到顶 3000（门面 3000，竖拉手凸出 15 到 2985）');
-  assert(wr.parts.filter(q => q.mat === '茶玻').length === 3, '衣柜下面应有三扇茶玻门');
-  assert(wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[5] === 2376).length === 9 && !wr.parts.some(q => q.mat === '古铜' && q.box[5] === 2376), '衣柜玻璃门框应改浅灰（12-14 傍晚），不再是古铜');
-  assert(wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[2] === 2382).length === 3, '衣柜上面应有三扇吊柜浅灰平板门（2382 起，和玻璃门对齐）');
-  wr.parts.filter(q => q.mat === '茶玻').forEach(g => assert(wr.parts.some(u => u.mat === '吊柜浅灰' && u.box[2] === 2382 && Math.abs(u.box[0] - (g.box[0] - 20)) < 1 && Math.abs(u.box[3] - (g.box[3] + 20)) < 1), '上下门应对齐'));
+  assert(wrb[0] === 0 && wrb[3] <= 2000 && wrb[1] === 2999.5 && wrb[4] === 3600 && wrb[5] === 3000, '衣柜应占满门后凹位 x 0–2000、y 3000–3600、到顶 3000（门面 3000，拉手开槽不凸出）');
+  // 12-15 下午用户定稿「采用 B 方案简化版，保留西裤架」：下面三扇茶玻门改浅灰实心门、开槽嵌入式拉手，不做门篮
+  assert(!wr.parts.some(q => q.mat === '茶玻' || q.mat === '古铜' && q.box[2] === 850), '衣柜下门应已不是茶玻、不再有凸出的古铜竖拉手');
+  const lo = wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[2] === 32 && q.box[5] === 2376), up = wr.parts.filter(q => q.mat === '吊柜浅灰' && q.box[2] === 2382);
+  assert(lo.length === 3 && up.length === 3, '衣柜应有上下各三扇吊柜浅灰实心门');
+  lo.forEach(g => assert(up.some(u => u.box[0] === g.box[0] && u.box[3] === g.box[3]), '上下门应对齐'));
+  assert(wr.parts.filter(q => q.mat === '深灰' && q.box[2] === 850 && q.box[1] < 3000).length === 3, '三扇下门应各有一条开槽拉手');
+  assert(wr.parts.some(q => q.mat === '古铜' && q.box[2] === 1085), '西裤架应保留');
   assert(wr.parts.some(q => q.mat === '深木') && !wr.parts.some(q => q.mat === '石纹' || q.mat === '浅橡木' || q.mat === '玻璃'), '衣柜柜内应是深胡桃（深木），没有石纹、浅橡木、发光玻璃层板');
   const md = windowObject.HK69C.shell.doors.find(d => d.name === '主人房门');
   assert(md && Math.abs(Math.atan2(md.open[1], md.open[0]) * 180 / Math.PI + 170) < 0.5, '主人房门应限位开到 80°');
@@ -670,7 +673,9 @@ plan.rooms.forEach((r) => {
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
-assert(elements.changes.innerHTML.includes('更早 11 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('更早 12 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 12-15 下午衣柜定稿（B 方案简化版）');
+assert(!/69 *[楼樓]|2A座|C *室/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')), '网页不应写楼层、座号、单位号（12-15 下午用户：对外资料统一隐去）');
 assert(elements.changes.innerHTML.includes('先改两条 P0'), '最近改动应有 12-15 下午外部点评两条 P0（电视龛余量、书房腿位）');
 assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部出齐'), '最近改动应有上午效果图出齐');
 assert(elements.changes.innerHTML.includes('洞洞板从回家角挪到门后'), '最近改动第一条应是洞洞板挪到门后（12-15 上午）');

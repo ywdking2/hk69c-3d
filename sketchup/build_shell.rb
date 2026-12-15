@@ -1,4 +1,4 @@
-# 海瑅灣 I 2A-69C 毛坯户型 —— SketchUp 建模脚本
+# 海瑅灣 I 两房 毛坯户型 —— SketchUp 建模脚本
 # 用法：SketchUp 启动参数 -RubyStartup <本文件>，或在 Ruby 控制台 load '<本文件>' 后执行 HK69C.run
 # 几何真源：同目录 hk69c_shell.json（由 gen_geometry.py 生成，单位 mm）
 require 'json'
@@ -108,7 +108,7 @@ module HK69C
     uo['LengthFormat'] = Length::Decimal
     uo['LengthUnit'] = Length::Millimeter
     uo['LengthPrecision'] = 0
-    model.start_operation('海瑅灣 2A-69C 毛坯', true)
+    model.start_operation('海瑅灣 两房毛坯', true)
     # 重建：删掉上次由本脚本生成的东西（带 hk69c/gen 标记），以及模板自带的比例人；手工加的内容不动
     model.entities.to_a.each { |e| e.erase! if e.valid? && e.get_attribute('hk69c', 'gen') }
     model.entities.clear! if model.entities.size <= 3

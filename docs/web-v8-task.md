@@ -4,7 +4,7 @@
 
 ## 背景
 
-`index.html` 是海瑅灣 69C 的网页版 3D 户型模型（Three.js，无外部依赖，GitHub Pages 从 main 发布）。
+`index.html` 是海瑅灣 的网页版 3D 户型模型（Three.js，无外部依赖，GitHub Pages 从 main 发布）。
 它原来的场景是手写的 V7 布局：工作位在客厅、投影加幕布。方案已经改成 V8：
 
 - 整套工作位（升降桌、六屏、主机、T630、UPS、机架层）进睡房 BR，贴主人房共墙；
