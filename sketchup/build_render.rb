@@ -191,6 +191,13 @@ module HK69CRender
           next unless c.material && c.material.name == '家具-柜体'
           c.material = pick.call(c.bounds); n[c.material.name] += 1
         end
+      elsif nm.start_with?('入口鞋柜')
+        # 12-15 示范单位视频：大门旁通顶高柜和大门同色 ⇒ 柜身跟门扇一样用「门扇-浅灰米」（拉手槽保留深色）
+        dmc = mk.call('门扇-浅灰米', [199, 192, 181])
+        g.entities.grep(Sketchup::Group).each do |c|
+          next unless c.material && c.material.name == '家具-柜体'
+          c.material = dmc; n['入口鞋柜'] += 1
+        end
       elsif nm.start_with?('浴室 洗手盆柜')
         body = mk.call('浴室柜-木纹胶板', [150, 133, 116])
         top = mk.call('浴室台面-复合石', [216, 206, 190])

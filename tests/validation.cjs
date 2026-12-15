@@ -269,6 +269,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const rnd = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
   assert(/回家角\\ 拖鞋搁板 回家角\\ 随手台 回家角\\ 洞洞板 入户洞洞板/.test(rnd), '渲染应去掉回家角两件和门后洞洞板的网页近似、用 det-entry');
   assert(/rotation\(pt\(6900, 5275, 0\), Geom::Vector3d.new\(0, 0, 1\), 75.degrees\)/.test(rnd), '渲染里关大门要转回 75°（限位后壳体门扇画在 75°）');
+  assert(/start_with\?\('入口鞋柜'\)[\s\S]{0,300}门扇-浅灰米/.test(rnd), '渲染导出时入口鞋柜柜身要换成和门扇同色（示范单位通顶柜和大门同色）');
   const brl = pcObjs.find(o => o.name.startsWith('书房吸顶灯'));
   assert(brl, 'PC 方案应有书房吸顶灯');
   assert.strictEqual(JSON.stringify(Array.from(brl.parts[0].box, Math.round)), '[3100,800,2940,3550,1250,3000]', '书房吸顶灯应在 (3325, 1025)、Ø450、贴天花');
