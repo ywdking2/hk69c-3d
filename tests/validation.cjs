@@ -341,6 +341,13 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   const tb = tv && tv.parts[0].box;
   assert(tb && tb[4] - tb[1] === 1846 && tb[3] === 4400 && tb[2] === 630, '83 吋电视应宽 1846、屏面和假墙面齐平（x 4400）、底边 630');
   assert(tb[1] - 35 >= 200 && tb[4] + 35 <= 2125, '电视龛（电视四周各大 35）应在窗帘位 200 和墙端 2125 之间');
+  // 12-15 下午（外部点评 P0，用户「两个 P0 都试一下」）：龛四周余量 35 → 20，两边留墙从 5 / 4 加到约 20（走廊端外转角要能收边）
+  const nb = tvw.parts.find(q => q.mat === '深灰').box;
+  assert(nb[1] - 200 >= 15 && 2125 - nb[4] >= 15 && nb[1] === tb[1] - 20 && nb[4] === tb[4] + 20, '电视龛应比电视两边各大 20、两边留墙都 ≥ 15，实际龛 ' + nb[1] + '–' + nb[4]);
+  // 同一份点评的书房 P0：桌下全进深腿位原来 410（UPS 730 到 T630 1140），主机、UPS 往窗端靠、T630 和机架往门端挪 70 ⇒ ≥ 500
+  const ups = pcObjs.find(o => o.name.startsWith('UPS')), t630 = pcObjs.find(o => o.name.startsWith('T630')), rack = pcObjs.find(o => o.name.startsWith('机架层'));
+  assert(ups && t630 && rack && bb(t630)[1] - bb(ups)[4] >= 500, '书房桌下全进深腿位（UPS 到 T630）应 ≥ 500，实际 ' + (t630 && ups ? bb(t630)[1] - bb(ups)[4] : '?'));
+  assert(2020 - bb(t630)[4] >= 100 && bb(rack)[1] === bb(t630)[1], 'T630 背后到门端侧板应留 ≥ 100 排风，机架跟着 T630 走');
   const cab = pcObjs.find(o => o.name.startsWith('悬空电视矮柜'));
   assert(cab && cab.parts.some(q => q.mat === '洞石') && cab.parts.filter(q => q.mat === '橡木').length > 50, '悬空矮柜应是洞石台面 + 细竖格栅');
   assert(bb(cab)[2] === 200, '悬空矮柜应离地 200');
@@ -663,7 +670,8 @@ plan.rooms.forEach((r) => {
   assert(r.view === null || (r.view >= 0 && r.view < app.views.length), r.name + ' 视角序号不对');
 });
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
-assert(elements.changes.innerHTML.includes('更早 10 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('更早 11 条'), '最近改动前 4 条直接显示，其余收起');
+assert(elements.changes.innerHTML.includes('先改两条 P0'), '最近改动应有 12-15 下午外部点评两条 P0（电视龛余量、书房腿位）');
 assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部出齐'), '最近改动应有上午效果图出齐');
 assert(elements.changes.innerHTML.includes('洞洞板从回家角挪到门后'), '最近改动第一条应是洞洞板挪到门后（12-15 上午）');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
