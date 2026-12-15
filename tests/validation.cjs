@@ -656,6 +656,16 @@ assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第
   const camSrc = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
   assert(/\['12 客厅·电视前看沙发墙'/.test(camSrc) && /\['13 客厅·走廊口斜看窗角'/.test(camSrc), 'CAMS 里 12、13 应改成客厅机位');
 }
+// 12-15 下午衣柜定稿后加 16 号机位「主人房·衣柜全开」：渲染模型里开门、关门两个衣柜各在一个标记上，16 号页只显示开门的
+{
+  const camSrc = fs.readFileSync(path.join(root, 'sketchup/build_render.rb'), 'utf8');
+  assert(/\['16 主人房·衣柜全开', \[1430, 500, 1500\]/.test(camSrc), 'CAMS 里应有 16 主人房·衣柜全开（相机正对门 2 的门边 x 1430）');
+  const vr = fs.readFileSync(path.join(root, 'sketchup/build_vray.rb'), 'utf8');
+  assert(/DETS = %w\[det-wardrobe det-wardrobe-open /.test(vr) && /WR_OPEN_PAGE = '16 主人房·衣柜全开'/.test(vr), 'build_vray 应导入 det-wardrobe-open 并按 16 号页切换');
+  assert(fs.existsSync(path.join(root, 'sketchup/render/det-wardrobe-open.skp')), '缺 render/det-wardrobe-open.skp');
+  const el = fs.readFileSync(path.join(root, 'sketchup/build_elev.rb'), 'utf8');
+  assert(/HIDE_NAMES = %w\[det-wardrobe-open /.test(el), '立面里不应画开门的衣柜');
+}
 // 入户页链 06/07/08 三张效果图：有图的按钮可点，还没出的标「待出」（12-15 凌晨傍晚整套重出齐了，就不该再有待出）
 ['06', '07', '08'].forEach((id) => {
   const i = renders.shots.findIndex((s) => s.id === id);

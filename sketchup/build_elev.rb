@@ -416,7 +416,8 @@ module HK69CElev
     m.options['PageOptions']['ShowTransition'] = false
   end
 
-  HIDE_NAMES = %w[开启弧 餐椅 方桌 办公椅 户外桌椅 冷气室外机 露台栏河 露台左侧挡板 露台扶手 露台左挡板扶手 露台+工作平台 冷气机平台（户外） 上层露台 上层冷气机平台].freeze
+  # det-wardrobe-open（衣柜六扇门开 90°，12-15 下午加，只给效果图 16 用）立面上不画
+  HIDE_NAMES = %w[det-wardrobe-open 开启弧 餐椅 方桌 办公椅 户外桌椅 冷气室外机 露台栏河 露台左侧挡板 露台扶手 露台左挡板扶手 露台+工作平台 冷气机平台（户外） 上层露台 上层冷气机平台].freeze
   HIDE_LAYERS = %w[露台 冷气机平台 户外设备（示意）].freeze
 
   def self.hide_global(m)

@@ -14,7 +14,10 @@ module HK69CVray
   DIR = File.dirname(File.expand_path(__FILE__))
   OUT = File.join(DIR, 'render')
   LOG = File.join(OUT, 'vray.log')
-  DETS = %w[det-wardrobe det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall det-entry det-homepod].freeze   # det-entry 12-14 晚加：钥匙龛圆角外壳；det-homepod 12-14 深夜加：四个 HomePod 回转体
+  # 12-15 下午加 det-wardrobe-open（衣柜六扇门开 90°）：放在标记「衣柜全开」上，只在 16 号页显示；
+  #   关门的 det-wardrobe 放在标记「衣柜关门」上，16 号页隐藏、其余页显示（场景页记住各标记的显隐）。
+  WR_OPEN_PAGE = '16 主人房·衣柜全开'
+  DETS = %w[det-wardrobe det-wardrobe-open det-mbrdoor-shut det-desk det-brcab det-cabdoor det-tvwall det-tvcab det-tvupper det-gamewall det-entry det-homepod].freeze   # det-entry 12-14 晚加：钥匙龛圆角外壳；det-homepod 12-14 深夜加：四个 HomePod 回转体
   # 渲染模型里去掉、又没有细节模型代替的（D5 素材件）：整件补回
   ADD = ['电动沙发', '餐椅', '办公椅', '床垫', '床头柜', '床头软包', '灯带：床头柜底',
          '浴室 镜柜（', '浴室 坐厕（', '浴室 花洒套装（', '户外桌椅'].freeze
@@ -61,6 +64,10 @@ module HK69CVray
       d = model.definitions.load(File.join(OUT, "#{n}.skp"))
       i = ents.add_instance(d, Geom::Transformation.new)
       i.name = n
+      if n == 'det-wardrobe' || n == 'det-wardrobe-open'
+        tn = n == 'det-wardrobe' ? '衣柜关门' : '衣柜全开'
+        i.layer = model.layers[tn] || model.layers.add(tn)
+      end
       b = i.bounds
       log("#{n}: min #{[b.min.x, b.min.y, b.min.z].map { |v| v.to_mm.round }} max #{[b.max.x, b.max.y, b.max.z].map { |v| v.to_mm.round }}")
     end
@@ -85,6 +92,18 @@ module HK69CVray
       added << o['name'][0, 24]
     end
     log("补回 #{added.size} 件：#{added.join(' / ')}")
+    # 每个场景页记住两个衣柜标记的显隐（只更新「可见标记」这一项，机位不动）
+    lc, lo = model.layers['衣柜关门'], model.layers['衣柜全开']
+    model.pages.each do |pg|
+      op = pg.name == WR_OPEN_PAGE
+      lc.visible = !op
+      lo.visible = op
+      pg.use_hidden_layers = true
+      pg.update(32)
+    end
+    lc.visible = true
+    lo.visible = false
+    log("衣柜标记：#{model.pages.map { |pg| pg.name[0, 2] + (pg.name == WR_OPEN_PAGE ? '开' : '关') }.join(' ')}")
     model.commit_operation
     ok = model.save_copy(File.join(OUT, 'hk69c-vray.skp'))
     log("saved vray=#{ok}")
