@@ -3,7 +3,7 @@
  * view：点房间时 3D 跳到第几个视角（app.js VIEWS 的序号，从 0 数）；shots：效果图机位号；pages：立面交底图页（drawings/v8/pNN.png）。
  */
 window.HK69C_PLAN = {
-  updated: '2026-12-15 凌晨',
+  updated: '2026-12-15 上午',
   rooms: [
     {
       key: 'living', name: '客厅', view: 2, shots: ['01', '02', '03', '06', '12', '13'], pages: [['E1 电视墙', 4], ['E2 入户墙', 5]],
