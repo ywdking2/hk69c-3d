@@ -607,11 +607,16 @@ assert(elements.budget.innerHTML.includes('1.168'), '预算说明应写汇率');
 
 assert.strictEqual(renders.shots.length, 16, '效果图应列 16 个机位（16 是 12-15 下午加的主人房·衣柜全开；01–08 对应 SketchUp 的 8 个场景，09 书房看洞洞板与挂画，10–15 是 12-14 加的主人房、书房机位）');
 assert.strictEqual(renders.shots.map((s) => s.id).join(','), '01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16', '机位编号应是 01–16、按顺序');
-renders.shots.forEach((s) => assert(!s.d5, 'D5 Lite 12-14 晚已从网页删掉，' + s.id + ' 不应再有 d5'));
-assert(!fs.existsSync(path.join(root, 'renders/d5')), 'renders/d5 应已删掉');
-const multi = renders.engines.length > 1;   // 12-15 起按时段分套：傍晚（vray）、上午（vray_am）、下午（vray_pm）
-assert.strictEqual(renders.engines.map((e) => e.key).join(','), ['vray', 'vray_am', 'vray_pm'].slice(0, renders.engines.length).join(','), '效果图各套应按 傍晚、上午、下午 排');
-if (multi) assert.strictEqual(renders.engines.map((e) => e.name).join(','), ['傍晚', '上午', '下午'].slice(0, renders.engines.length).join(','), '多套时按钮应写时段名');
+// 12-14 晚删了旧的 D5 Lite；12-15 晚用户「D5现在就出」，D5 按新模型重出、作为 d5（傍晚）/ d5_am（上午）两套加回来，排在 V-Ray 三套后面
+const ENGINE_ORDER = ['vray', 'vray_am', 'vray_pm', 'd5', 'd5_am'];
+const ENGINE_NAME = { vray: '傍晚', vray_am: '上午', vray_pm: '下午', d5: 'D5 傍晚', d5_am: 'D5 上午' };
+const engineKeys = renders.engines.map((e) => e.key);
+const multi = renders.engines.length > 1;   // 12-15 起按时段分套：傍晚（vray）、上午（vray_am）、下午（vray_pm），再加 D5 两套
+assert(engineKeys.every((k) => ENGINE_ORDER.includes(k)), '效果图只认这几套：' + ENGINE_ORDER.join('、') + '，实际 ' + engineKeys.join('、'));
+assert.strictEqual(engineKeys.join(','), ENGINE_ORDER.filter((k) => engineKeys.includes(k)).join(','), '效果图各套应按 V-Ray 傍晚、上午、下午，再 D5 傍晚、上午 排');
+assert.strictEqual(engineKeys[0], 'vray', '第一套应是 V-Ray 傍晚（最全的一套）');
+if (multi) assert.strictEqual(renders.engines.map((e) => e.name).join(','), engineKeys.map((k) => ENGINE_NAME[k]).join(','), '多套时按钮应写时段名（D5 的带「D5」）');
+renders.shots.forEach((s) => ['d5', 'd5_am'].forEach((k) => { if (s[k]) assert(engineKeys.includes(k), s.id + ' 有 ' + k + ' 图，engines 里应有这一套'); }));
 assert.strictEqual(elements.shots.children.length, renders.shots.length, '面板里每个机位应有一个效果图缩略图格子');
 renders.shots.forEach((s, i) => { if (!(s.vray && s.vray.file)) assert(elements.shots.children[i].disabled, s.id + ' 还没出图，格子应是「待出」'); });
 if (!multi) {
@@ -788,7 +793,7 @@ const html = read('index.html');
 assert(html.indexOf('src="renders.js"') < html.indexOf('src="gallery.js"'), 'renders.js 要在 gallery.js 之前加载');
 assert(html.indexOf('src="gallery.js"') < html.indexOf('src="plan.js"'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
 assert(!html.includes('E 换引擎'), '灯箱提示不应再写「E 换引擎」（12-14 晚删了 D5）');
-assert.strictEqual(html.includes('E 换时段'), renders.engines.length > 1, '有多个时段时灯箱提示写「E 换时段」，只有一套时不写');
+assert.strictEqual(html.includes('E 换一套'), renders.engines.length > 1, '有多套时灯箱提示写「E 换一套」（12-15 晚加 D5 后从「换时段」改名），只有一套时不写');
 assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
 assert(html.includes('点位表 1–27') && html.includes('点位表 28–41') && !html.includes('点位表 31–36'), '点位表页名应按实际分页（12-15 下午加到 41 项：第 2 页 1–27、第 3 页 28–41）');
 ['id="shots"', 'id="renderEngines"', 'id="lightbox"', 'id="lbImg"', 'id="lbClose"'].forEach((id) => {

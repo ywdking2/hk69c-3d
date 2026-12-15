@@ -1,10 +1,11 @@
 /* 海瑅灣 · 效果图清单（gallery.js 读这里）
- * V-Ray 渲 SketchUp 模型（sketchup/render/hk69c-vray.skp，全家具）。原来还有一套 D5 Lite，12-14 晚用户「网站上的d5lite删了」，图在 git 历史里。01–08 是模型的 8 个场景页；
+ * V-Ray 渲 SketchUp 模型（sketchup/render/hk69c-vray.skp，全家具）。原来还有一套 D5 Lite，12-14 晚用户「网站上的d5lite删了」，图在 git 历史里；
+ * 12-15 晚用户「D5现在就出」，D5 在 Windows 渲染机上按同一份新模型重出，作为 d5（傍晚）、d5_am（上午）两套加回来，灯光同 V-Ray 同时段，相机按 V-Ray 机位换算。01–08 是模型的 8 个场景页；
  * 09 是 12-13 加的书房机位（看洞洞板与挂画）；10–15 是 12-14 加的主人房、书房机位（用户「卧室和书房各加两个」），
  * 12-15 凌晨 12、13 改拍客厅（用户「图12 13 能否从多角度展现客厅」）：12 电视前看沙发墙、13 走廊口斜看窗角。
  * 01–08、10–15 的相机在 sketchup/build_render.rb 的 CAMS，09 只在渲染机的场景里。
  * 挂画画芯是出图时在本机贴的（12-13 用户定：带挂画的效果图直接上网页），贴图文件本身不入库。
- * engines 按时段分三项：傍晚 vray、上午 vray_am（12-15 凌晨起）、下午 vray_pm；两项以上时网页显示时段切换按钮，某时段还没出的那张显示「待出」。
+ * engines 按时段分：V-Ray 傍晚 vray、上午 vray_am（12-15 凌晨起）、下午 vray_pm，D5 傍晚 d5、上午 d5_am（12-15 晚起）；两项以上时网页显示切换按钮，某套还没出的那张显示「待出」。
  * 图片放 renders/<引擎>/NN.jpg（原图长边缩到 2400），缩略图放 renders/<引擎>/thumb/NN.jpg（长边 480）；某张还没出就不写，网页上显示「待出」。
  * 效果图只看空间感、光线和材质方向；尺寸、净距以 3D 模型和 sketchup/ 为准。
  */
@@ -13,7 +14,8 @@ window.HK69C_RENDERS = {
   engines: [
     { key: 'vray', name: '傍晚', note: "V-Ray 7 · Windows 电脑 CPU 渲染 · 酒店灰调轻奢材质、傍晚 3000K · 12-14 傍晚起按最新模型重出整套，已换上：01、02、03、04、05、06、07、08、09、10、11、12、13、14、15、16（傍晚）。12-15 凌晨两处改动还没进图：12、13 改拍客厅（用户「图12 13 能否从多角度展现客厅」，原来书房的「窗边看书桌」「椅后看六屏」停用，书房还有 09、14、15），待出；回家角改成洞洞板 + 随手台 + 拖鞋搁板，01、02、06、07、08 里还是旧的钥匙龛 + 挂衣杆，等重出" },
     { key: 'vray_am', name: '上午', note: "V-Ray 7 · 上午 10 点日光：太阳在东南（方位约 141°、高度约 34°），物理天空、中性白平衡；入户筒灯关，其余筒灯、洗墙、餐桌灯和灯带照开 · 已换上：01、02、03、04、05、06、07、08、09、10、11、12、13、14、15（上午）" },
-    { key: 'vray_pm', name: '下午', note: "V-Ray 7 · 下午 2 点日光：太阳在南偏西（方位约 210°、高度约 38°），物理天空、中性白平衡；灯光同上午 · 已换上：02、03、04、05、06、07、08、09、10、11、12、13、14、15（下午）" }
+    { key: 'vray_pm', name: '下午', note: "V-Ray 7 · 下午 2 点日光：太阳在南偏西（方位约 210°、高度约 38°），物理天空、中性白平衡；灯光同上午 · 已换上：02、03、04、05、06、07、08、09、10、11、12、13、14、15（下午）" },
+    { key: 'd5', name: 'D5 傍晚', note: "D5 Render · Windows 电脑 4090 实时光追 · 傍晚，灯光同 V-Ray 傍晚那套 · 已换上：16（D5 傍晚）" }
   ],
   shots: [
     { id: "01", name: "客厅 · 入户看窗", vray: { file: "renders/vray/01.jpg", thumb: "renders/vray/thumb/01.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 32 秒" }, vray_am: { file: "renders/vray-am/01.jpg", thumb: "renders/vray-am/thumb/01.jpg", size: "原图 3200×2266", time: "上午 · 12-15 渲染 12 分 28 秒" }, note: "从入户往窗看整个客厅：电视墙、沙发和上方两张画、窗帘。傍晚那张已是 12-15 新入户（回家角吊柜取消，左墙挂 HomeView，下方随手台）；上午那张还是旧的，在重出，下午的排在最后出。" },
@@ -31,6 +33,6 @@ window.HK69C_RENDERS = {
     { id: "13", name: "客厅 · 走廊口斜看窗角", vray: { file: "renders/vray/13.jpg", thumb: "renders/vray/thumb/13.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 34 秒" }, vray_am: { file: "renders/vray-am/13.jpg", thumb: "renders/vray-am/thumb/13.jpg", size: "原图 3200×2266", time: "上午 · 12-15 渲染 12 分 28 秒" }, vray_pm: { file: "renders/vray-pm/13.jpg", thumb: "renders/vray-pm/thumb/13.jpg", size: "原图 3200×2266", time: "下午 · 12-15 渲染 12 分 28 秒" }, note: "从走廊口斜看窗角：左边沙发和画，中间窗和露台，右下角电视矮柜窗端（12-15 凌晨改拍客厅，原来是书房椅后看六屏）。" },
     { id: "14", name: "书房电脑室 · 窗角看桌上吊柜", vray: { file: "renders/vray/14.jpg", thumb: "renders/vray/thumb/14.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 24 秒" }, vray_am: { file: "renders/vray-am/14.jpg", thumb: "renders/vray-am/thumb/14.jpg", size: "原图 3200×2266", time: "上午 · 12-15 渲染 12 分 25 秒" }, vray_pm: { file: "renders/vray-pm/14.jpg", thumb: "renders/vray-pm/thumb/14.jpg", size: "原图 3200×2266", time: "下午 · 12-15 渲染 12 分 27 秒" }, note: "抬头看桌上方吊柜：浅灰门、转角小门、旁边的冷气挂机。" },
     { id: "15", name: "书房电脑室 · 正对书桌墙", vray: { file: "renders/vray/15.jpg", thumb: "renders/vray/thumb/15.jpg", size: "原图 3200×2266", time: "傍晚 · 12-14 渲染 12 分 24 秒" }, vray_am: { file: "renders/vray-am/15.jpg", thumb: "renders/vray-am/thumb/15.jpg", size: "原图 3200×2266", time: "上午 · 12-15 渲染 12 分 30 秒" }, vray_pm: { file: "renders/vray-pm/15.jpg", thumb: "renders/vray-pm/thumb/15.jpg", size: "原图 3200×2266", time: "下午 · 12-15 渲染 12 分 27 秒" }, note: "正对书桌那面墙：吊柜、六屏、书架、桌下设备一起看。上午那张：10 点太阳正好斜照到右边两块屏幕（真实光线、没修图），平时拉上书房的纱帘就看得清。" },
-    { id: "16", name: "主人房 · 衣柜全开", vray: { file: "renders/vray/16.jpg", thumb: "renders/vray/thumb/16.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 27 秒" }, note: "衣柜六扇门全开（12-15 下午定稿的 B 方案简化版）：看深烟熏胡桃内胆、两层短衣区和长衣区、西裤架、七个抽屉，开门感应灯带当主光；阅读灯关着。只出傍晚一张。" }
+    { id: "16", name: "主人房 · 衣柜全开", vray: { file: "renders/vray/16.jpg", thumb: "renders/vray/thumb/16.jpg", size: "原图 3200×2266", time: "傍晚 · 12-15 渲染 12 分 27 秒" }, d5: { file: "renders/d5/16.jpg", thumb: "renders/d5/thumb/16.jpg", size: "原图 3200×2266", time: "D5 傍晚 · 12-15 渲染" }, note: "衣柜六扇门全开（12-15 下午定稿的 B 方案简化版）：看深烟熏胡桃内胆、两层短衣区和长衣区、西裤架、七个抽屉，开门感应灯带当主光；阅读灯关着。只出傍晚一张。" }
   ]
 };

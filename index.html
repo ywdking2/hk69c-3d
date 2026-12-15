@@ -67,6 +67,7 @@ body{
 .views button:focus-visible,.seg button:focus-visible,.tog button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#renderEngines{grid-template-columns:repeat(3,1fr)}
 .seg button{justify-content:center;text-align:center;font-weight:600;letter-spacing:.01em}
 .seg button .n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10.5px;font-weight:500;opacity:.78}
 
@@ -107,7 +108,7 @@ body{
 #lightbox button.on{background:#e0a45c;border-color:#e0a45c;color:#1a120a;font-weight:600}
 #lightbox button:disabled{opacity:.4;cursor:default}
 #lightbox button:focus-visible{outline:2px solid #86b6d0;outline-offset:2px}
-.lb-eng{display:flex;gap:6px}
+.lb-eng{display:flex;flex-wrap:wrap;gap:6px}
 #lbStage{min-height:0;padding:0 14px}
 #lbImg{display:block;width:100%;height:100%;object-fit:contain}
 #lightbox .nav{justify-content:center}
@@ -228,7 +229,7 @@ details .note{font-size:12px}
       <div class="lbl">效果图 <span class="count" id="renderMeta"></span></div>
       <div class="seg" id="renderEngines"></div>
       <div class="shots" id="shots"></div>
-      <p class="shots-note">同一模型、16 个机位，V-Ray 渲染，傍晚 / 上午 / 下午三个时段（上面按钮切换）。点图看大图，← → 换图、E 换时段；只看光线和材质方向，尺寸以 3D 为准。</p>
+      <p class="shots-note">同一模型、16 个机位：V-Ray 出傍晚 / 上午 / 下午三个时段，D5 出傍晚 / 上午两套（上面按钮切换）。点图看大图，← → 换图、E 换一套；只看光线和材质方向，尺寸以 3D 为准。</p>
 
       <!-- drawings:start（sketchup/elev_to_web.py 生成，别手改） -->
       <div class="lbl">立面交底图 <span class="count">12-15 版 · 11 页</span></div>
@@ -298,7 +299,7 @@ details .note{font-size:12px}
     <button id="lbPrev" type="button" aria-label="上一张">←</button>
     <span id="lbCount"></span>
     <button id="lbNext" type="button" aria-label="下一张">→</button>
-    <span class="lb-hint">← → 换图 · E 换时段 · 1–9 跳机位 · Esc 关闭</span>
+    <span class="lb-hint">← → 换图 · E 换一套 · 1–9 跳机位 · Esc 关闭</span>
   </div>
 </div>
 
