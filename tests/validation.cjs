@@ -249,6 +249,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     assert(board.box[0] >= 6900 - 900 * Math.sin(dAng * Math.PI / 180), '门停 75° 时整块洞洞板应在门扇后面（门边 x ≈ 6031）');
   }
   assert(pcObjs.some(o => o.name.startsWith('门吸')), '大门限位要有门吸');
+  assert(!JSON.stringify(windowObject.HK69C.furniture).includes('洞洞板 40×90'), '3D 标注不应还写「门后洞洞板 40×90」（12-15 下午改 60×120）');
   assert(!(fur.conflicts || []).some(c => /入户洞洞板|门吸|HomeView/.test(c.a + c.b)), '门后洞洞板、门吸、HomeView 不应和门扇开启范围或别的家具冲突');
   const eaAll = pcObjs.filter(o => o.name.startsWith('回家角'));
   assert(Math.max(...eaAll.map(o => bbOf(o)[5])) <= 2100, '回家角最高到 2100（和门顶齐），上面刷墙');
