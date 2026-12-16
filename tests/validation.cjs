@@ -755,7 +755,16 @@ plan.rooms.forEach((r) => {
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
 assert(plan.changes.length > 4 && elements.changes.innerHTML.includes('更早 ' + (plan.changes.length - 4) + ' 条'), '最近改动前 4 条直接显示，其余收起');
 assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 12-15 下午衣柜定稿（B 方案简化版）');
-assert(!/69 *[楼樓]|2A座|C *室/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')), '网页不应写楼层、座号、单位号（12-15 下午用户：对外资料统一隐去）');
+{
+  // 对外资料统一隐去楼层、座号、单位号（12-15 下午用户）。正则只写通用形态，不把具体号码写进仓库；扫全部入库文本文件，不只 index.html
+  const unitRe = /[0-9]+ *[A-Z]? *座|[0-9]+ *[楼樓] *[A-Z]? *室|[A-Z] *室|[0-9][A-Z]-[0-9]+[A-Z]/;
+  let files;
+  try { files = require('child_process').execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n'); }
+  catch (e) { files = ['index.html', 'app.js', 'data.js', 'plan.js', 'renders.js', 'gallery.js', 'README.md', 'budget.json']; }
+  files = files.filter((f) => /\.(html|js|cjs|json|md|py|rb|txt|svg|csv)$/.test(f) && !/^(vendor|tests)\//.test(f));
+  const hits = files.filter((f) => unitRe.test(read(f)));
+  assert.deepStrictEqual(hits, [], '对外文件不应写楼层、座号、单位号，命中：' + hits.join(', '));
+}
 assert(elements.changes.innerHTML.includes('先改两条 P0'), '最近改动应有 12-15 下午外部点评两条 P0（电视龛余量、书房腿位）');
 assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部出齐'), '最近改动应有上午效果图出齐');
 assert(elements.changes.innerHTML.includes('洞洞板从回家角挪到门后'), '最近改动第一条应是洞洞板挪到门后（12-15 上午）');
