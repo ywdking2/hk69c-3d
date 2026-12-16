@@ -690,6 +690,23 @@ if (renderFiles === 0) {
     fire('e');
     gallery.open(both, 'vray');
   }
+  // 两位机位：连按 1、2 跳到 12 号（12-16 审计：原来只认 1–9，10–16 号跳不过去）
+  if (renders.shots[11] && renders.shots[11].vray && renders.shots[11].vray.file) {
+    gallery.open(0, 'vray');
+    fire('1'); fire('2');
+    assert.strictEqual(gallery.index, 11, '大图里连按 1、2 应跳到 12 号机位');
+  }
+  // 只出傍晚的机位（16 号衣柜全开）在上午那套里标「只出傍晚」，不标「待出」
+  {
+    const k16 = renders.shots.findIndex((s) => s.only);
+    if (k16 >= 0 && renders.engines.some((e) => e.key === 'vray_am')) {
+      const eng0 = gallery.engine;
+      gallery.setEngine('vray_am');
+      const cell = elements.shots.children[k16];
+      assert(cell.disabled && cell.innerHTML.includes(renders.shots[k16].onlyLabel) && !cell.innerHTML.includes('待出'), '16 号在上午那套里应标「只出傍晚」，不标「待出」');
+      gallery.setEngine(eng0);
+    }
+  }
   // 09：按 9 应能跳过去
   if (renders.shots[8] && renders.shots[8].vray && renders.shots[8].vray.file) {
     gallery.open(0, 'vray');

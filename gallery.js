@@ -1,6 +1,6 @@
 /* 海瑅灣 · 效果图浏览（16 个机位；12-14 晚删了 D5 Lite，现在只有 V-Ray 一套，切换按钮只在有两套以上时显示）
  * 清单在 renders.js（window.HK69C_RENDERS）。本文件只管面板里的缩略图和大图，不碰 3D 场景。
- * 大图里：← → 换图，E 换引擎（对比同一机位），1–9 跳到 01–09 机位，Esc 关闭；手机上左右滑动换图。
+ * 大图里：← → 换图，E 换引擎（对比同一机位），数字键跳机位（1–9 直接跳；10 以上 1 秒内连按两位，如 1 再 2 是 12 号），Esc 关闭；手机上左右滑动换图。
  * 网址带 #render=08（多套时再加 &engine=vray）可直接打开某一张。
  */
 (function () {
@@ -84,13 +84,14 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.title = shot.id + ' ' + shot.name;
-      b.setAttribute('aria-label', shot.id + ' ' + shot.name + (r ? '' : '（待出）'));
+      var only = !r && shot.only && shot.only.indexOf(engine) < 0;   // 这张按设计只出某几套（如 16 号衣柜全开只出傍晚）
+      b.setAttribute('aria-label', shot.id + ' ' + shot.name + (r ? '' : only ? '（' + shot.onlyLabel + '）' : '（待出）'));
       if (r) {
         b.innerHTML = '<img src="' + esc(r.thumb || r.file) + '" alt="" loading="lazy" decoding="async"><b>' + esc(shot.id) + '</b>';
         b.onclick = function () { opener = b; open(i); };
       } else {
         b.disabled = true;
-        b.innerHTML = '<b>' + esc(shot.id) + '</b><span class="todo">待出</span>';
+        b.innerHTML = '<b>' + esc(shot.id) + '</b><span class="todo">' + (only ? esc(shot.onlyLabel) : '待出') + '</span>';
       }
       listEl.appendChild(b);
     });
@@ -117,7 +118,7 @@
       if (engines.length > 1) engines.forEach(function (x) {
         var ok = !!shotOf(index, x.key);
         lbEngEl.appendChild(engineButton(x, x.key === engine, !ok,
-          esc(x.name) + (ok ? '' : ' · 待出'),
+          esc(x.name) + (ok ? '' : ' · ' + (shot.only && shot.only.indexOf(x.key) < 0 ? esc(shot.onlyLabel) : '待出')),
           function () { setEngine(x.key); }));
       });
     }
@@ -192,6 +193,19 @@
     });
   }
 
+  // 数字键跳机位：按 1 先跳 01，1 秒内再按 2 就跳到 12（两位机位 10–16）；0 只当十位
+  var tens = '', tensAt = 0;
+  function digit(key) {
+    var now = Date.now(), i;
+    if (tens && now - tensAt < 1000) { i = Number(tens + key) - 1; tens = ''; }
+    else {
+      i = Number(key) - 1;
+      tens = (key === '0' || Number(key) * 10 <= shots.length) ? key : '';
+      tensAt = now;
+    }
+    if (i >= 0 && i < shots.length && shotOf(i, engine)) { index = i; renderBox(); }
+  }
+
   window.addEventListener('keydown', function (event) {
     if (index < 0) return;
     var key = event.key;
@@ -199,10 +213,8 @@
     else if (key === 'ArrowRight') step(1);
     else if (key === 'ArrowLeft') step(-1);
     else if (key === 'e' || key === 'E') nextEngine();
-    else if (/^[1-9]$/.test(key)) {
-      var i = Number(key) - 1;
-      if (shotOf(i, engine)) { index = i; renderBox(); }
-    } else return;
+    else if (/^[0-9]$/.test(key)) digit(key);
+    else return;
     if (event.preventDefault) event.preventDefault();
   });
 
