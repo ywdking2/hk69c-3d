@@ -787,7 +787,7 @@ assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部�
 assert(elements.changes.innerHTML.includes('洞洞板从回家角挪到门后'), '最近改动第一条应是洞洞板挪到门后（12-15 上午）');
 assert.strictEqual(elements.updated.textContent, plan.updated, '页脚更新日期应取 plan.updated');
 assert(renders.shots.every((x) => x.note), '每个机位都应有一句「看什么」');
-assert(!/D5/.test(JSON.stringify(plan)), '方案要点里不应再提 D5');
+assert(!renders.engines.some((e) => /^d5/.test(e.key)) || /D5/.test(JSON.stringify(plan)), '网页有 D5 那两套时，最近改动应交代 D5 加回来（12-15 晚用户「D5现在就出」）');
 planView.select(0, false);
 
 /* ---------------- 渲染细节模型：HomePod 回转体（12-14 深夜） ---------------- */

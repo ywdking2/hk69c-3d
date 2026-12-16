@@ -375,7 +375,7 @@ def _front_round(x0, y0, y1, r, n=6):
     return [(6900, y0)] + arc(x0 + r, y0 + r, r, 270, 180, n) + arc(x0 + r, y1 - r, r, 180, 90, n) + [(6900, y1)]
 obj('回家角 拖鞋搁板 400×300（橡木格栅，离地 160–200，外角 R30；板下净空 160 放常穿的拖鞋、板上放客用拖鞋；渲染用 det-entry）', T_PCV,
     prism('橡木', _front_round(6900 - EASD, EAY0, EAY1, EASR), EAZS0, EAZS1))
-obj('回家角 随手台 400×200（810–930，台面和卡座靠背顶齐；一个按弹薄抽屉，外角 R25；台面放 HomeView 和钥匙盘；渲染用 det-entry）', T_PCV,
+obj('回家角 随手台 400×200（810–930，台面和卡座靠背顶齐；一个按弹薄抽屉，外角 R25；台面放钥匙盘，HomeView 挂在上方墙上；渲染用 det-entry）', T_PCV,
     prism('橡木', _front_round(6900 - EACD, EAY0, EAY1, EACR), EACZ0, EACZ1))
 obj('入户洞洞板 600×1200（门后那段墙居中，900–2100；橡木、背后深色背衬；古铜挂钩：两只 2000 挂外套、一只 1650 挂包；大门限位 75°，门开着时挡住它；渲染用 det-entry）', T_PCV,
     ('浅橡木', EPX0, EPY, EPZ0, EPX1, EPY + 18, EPZ1),
