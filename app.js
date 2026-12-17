@@ -590,15 +590,27 @@
     if (!rows.length) {
       clearancesEl.innerHTML = '<p class="empty">当前方案暂无净距数据。</p>';
     } else {
-      clearancesEl.innerHTML = rows.map(function (key) {
+      // 12-17 用户「字太多」：87 项原来平铺、占侧栏六成高度 ⇒ 按房间分组，默认收起，点开看
+      var ROOM = { 'MBR': '主人房', 'BR': '书房', '客厅': '客厅', '入户': '入户', '厨房': '厨房', '露台': '露台' };
+      var ORDER = ['客厅', '入户', '书房', '主人房', '厨房', '露台', '其他'];
+      var groups = {};
+      rows.forEach(function (key) {
+        var rest = key.slice(prefix.length);
+        var tok = rest.split(' ')[0];
+        var room = ROOM[tok] || '其他';
+        var label = ROOM[tok] ? rest.slice(tok.length + 1) : rest;
         var value = clearances[key];
         // 12-14 晚修：多值净距（如「650 / 4775」）是字符串，原来一律显示成「—」（79 项里 43 项）
         var unit = clearanceUnit(key);
         var text = typeof value === 'string' ? esc(value).replace(/\d{4,}/g, groupThousands)
           : (unit === 'm³' && typeof value === 'number' ? value.toFixed(2) : formatMM(value));
         var stack = typeof value === 'string' && value.length > 12;
-        return '<div class="row' + (stack ? ' stack' : '') + '"><span class="k">' + esc(key.slice(prefix.length)) +
-          '</span><span class="v">' + text + (unit ? '<i>' + unit + '</i>' : '') + '</span></div>';
+        (groups[room] = groups[room] || []).push('<div class="row' + (stack ? ' stack' : '') + '"><span class="k">' + esc(label) +
+          '</span><span class="v">' + text + (unit ? '<i>' + unit + '</i>' : '') + '</span></div>');
+      });
+      clearancesEl.innerHTML = ORDER.filter(function (r) { return groups[r]; }).map(function (r) {
+        return '<details class="cl"><summary>' + r + '<span class="n">' + groups[r].length + ' 项</span></summary>' +
+          groups[r].join('') + '</details>';
       }).join('');
     }
     if (clearanceCountEl) clearanceCountEl.textContent = rows.length ? rows.length + ' 项' : '';
@@ -632,6 +644,11 @@
 
     var html = '';
     if (groupsArr.length) {
+      // 12-17：总计放最上面，分项其次，600 多字的计价说明收进「怎么算的」
+      if (budget.total) {
+        html += '<div class="budget-total top"><span class="k">总计</span><span class="v">' +
+          formatWan(budget.total.low) + '–' + formatWan(budget.total.high) + '<i>万</i></span></div>';
+      }
       html += '<div class="budget-groups">';
       html += groupsArr.map(function (group) {
         return '<div class="row"><span class="k">' + esc(group.name || '') +
@@ -639,11 +656,6 @@
           '<i>万</i></span></div>';
       }).join('');
       html += '</div>';
-      if (budget.total) {
-        html += '<div class="budget-total"><span class="k">总计</span><span class="v">' +
-          formatWan(budget.total.low) + '–' + formatWan(budget.total.high) + '<i>万</i></span></div>';
-      }
-      if (budget.note) html += '<p class="budget-note">' + esc(budget.note) + '</p>';
       if (optionsArr.length) {
         html += '<div class="lbl">可选未计入</div><ul class="budget-options">';
         html += optionsArr.map(function (option) {
@@ -651,6 +663,7 @@
         }).join('');
         html += '</ul>';
       }
+      if (budget.note) html += '<details class="cl"><summary>怎么算的</summary><p class="budget-note">' + esc(budget.note) + '</p></details>';
     } else {
       html = '<div class="budget-empty"><p class="bt">' + esc(budget.status || '预算待更新') + '</p>' +
         '<p class="bs">' + esc([budget.currency, budget.note].filter(Boolean).join(' · ')) + '</p></div>';

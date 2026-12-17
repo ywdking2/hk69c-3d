@@ -778,7 +778,7 @@ assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第
 planView.select(7, true);
 assert(elements.planBody.innerHTML.includes('客厅 6 盏筒灯') && elements.planBody.innerHTML.includes('主人房不装顶灯'), '灯光页应写 6 盏筒灯、主人房不装顶灯（12-15 下午灯光评审）');
 assert(elements.planBody.innerHTML.includes('走廊夜灯') && elements.planBody.innerHTML.includes('共 41 项'), '灯光页应写走廊夜灯、点位共 41 项（12-15 下午）');
-assert(plan.rooms.find(r => r.key === 'mbr').points.some(t => t.includes('床头阅读灯两盏')), '主人房要点应写床头阅读灯两盏');
+assert(plan.rooms.find(r => r.key === 'mbr').points.some(t => [].concat(t).join(' ').includes('床头阅读灯两盏')), '主人房要点应写床头阅读灯两盏');
 assert.strictEqual(app.currentView, 7, '「灯光与电」不动相机');
 plan.rooms.forEach((r) => {
   r.shots.forEach((id) => assert(renders.shots.some((x) => x.id === id), r.name + ' 引用了不存在的机位 ' + id));
@@ -788,6 +788,34 @@ plan.rooms.forEach((r) => {
 assert(elements.changes.innerHTML.includes('回家角改成洞洞板'), '最近改动应从 12-15 凌晨（回家角改洞洞板、12/13 改拍客厅）开始');
 assert(plan.changes.length > 4 && elements.changes.innerHTML.includes('更早 ' + (plan.changes.length - 4) + ' 条'), '最近改动前 4 条直接显示，其余收起');
 assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 12-15 下午衣柜定稿（B 方案简化版）');
+// 12-17 用户「字太多了，总结下重点，需要看详情的可以再展开」
+{
+  plan.rooms.forEach((r) => r.points.forEach((p) => {
+    if (Array.isArray(p)) {
+      assert(p.length === 2 && p[0].length <= 42 && p[1].length > p[0].length, r.name + ' 的一句话重点应 ≤42 字、详情比它长：' + p[0]);
+    } else {
+      assert(p.length <= 60, r.name + ' 超过 60 字的要点要写成 [一句话重点, 原文]：' + p.slice(0, 20));
+    }
+  }));
+  plan.changes.forEach((c) => assert(c.t.length <= 45 || (c.h && c.h.length <= 30), c.d + ' 超过 45 字的改动要有 ≤30 字的 h'));
+  planView.select(0, false);
+  const pb = elements.planBody.innerHTML;
+  assert(pb.includes('class="pt-all"') && (pb.match(/<li class="pt"><details><summary>/g) || []).length === plan.rooms[0].points.filter(Array.isArray).length, '客厅要点应是一句话重点 + 点开看详情，带「全部展开」');
+  assert(!/<details open/.test(pb), '要点详情默认收起');
+  const sm = elements.summary.innerHTML;
+  assert(plan.summary.length >= 6 && plan.summary.length <= 9 && plan.summary.every(r => r.length === 2 && r[1].length <= 55), '一页看懂应 6–9 行，每行 ≤55 字');
+  const bt = windowObject.HK69C.budget.total;
+  assert(sm.includes('<dt>预算</dt>') && sm.includes(bt.low.toFixed(2) + '–' + bt.high.toFixed(2)), '一页看懂的预算应从 budget.json 读');
+  const cl = elements.clearances.innerHTML;
+  const nGroups = (cl.match(/<details class="cl">/g) || []).length;
+  const nRows = (cl.match(/<div class="row/g) || []).length;
+  const nKeys = Object.keys(windowObject.HK69C.furniture.clearances).filter(k => k.startsWith('新 ')).length;
+  assert(nGroups >= 5 && nRows === nKeys && !/<details class="cl" open/.test(cl), '净距应按房间分组、默认收起，项数不少（' + nRows + ' / ' + nKeys + '）');
+  const bd = elements.budget.innerHTML;
+  assert(bd.indexOf('budget-total top') >= 0 && bd.indexOf('budget-total top') < bd.indexOf('budget-groups') && bd.indexOf('怎么算的') > bd.indexOf('budget-groups'), '预算应总计在最上、说明收起');
+  const htmlSrc = read('index.html');
+  assert(htmlSrc.indexOf('id="summary"') < htmlSrc.indexOf('id="views"') && htmlSrc.indexOf('id="budget"') < htmlSrc.indexOf('id="clearances"'), '一页看懂在最上；预算排在净距前面');
+}
 {
   // 对外资料统一隐去楼层、座号、单位号（12-15 下午用户）。正则只写通用形态，不把具体号码写进仓库；扫全部入库文本文件，不只 index.html
   const unitRe = /[0-9]+ *[A-Z]? *座|[0-9]+ *[楼樓] *[A-Z]? *室|[A-Z] *室|[0-9][A-Z]-[0-9]+[A-Z]/;

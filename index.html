@@ -170,6 +170,37 @@ body{
 .budget-options li{margin:3px 0}
 
 details{margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
+/* 12-17 用户「字太多了，总结下重点，需要看详情的可以再展开」：一页看懂 + 一句话重点（点开看原文）+ 净距按房间收起 */
+.sum{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:6px;line-height:1.5}
+.sum dt{font-weight:600;color:var(--ink);white-space:nowrap}
+.sum dd{margin:0}
+.plan-points{list-style:none;padding-left:0}
+.plan-points li,.changes li{position:relative;padding-left:13px}
+.plan-points li:not(.pt)::before,.changes li:not(.pt)::before{content:"";position:absolute;left:2px;top:.66em;width:4px;height:4px;border-radius:50%;background:var(--mute)}
+.changes li:not(.pt)::before{top:calc(7px + .66em)}
+.changes li:first-child:not(.pt)::before{top:.66em}
+.changes li b{display:inline;margin:0 6px 0 0}
+li.pt details,details.cl{margin:0;border-top:0;padding-top:0}
+li.pt summary,details.cl summary{position:relative;list-style:none;font-weight:400;letter-spacing:0;font-size:inherit;color:var(--ink);margin:0}
+li.pt summary::-webkit-details-marker,details.cl summary::-webkit-details-marker{display:none}
+li.pt summary::before,details.cl summary::before{content:"";position:absolute;left:-12px;top:.5em;border-left:5px solid var(--mute);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+li.pt details[open] summary::before,details.cl[open] summary::before{transform:rotate(90deg)}
+li.pt summary:hover,details.cl summary:hover{color:var(--accent)}
+li.pt details p{margin:4px 0 2px;font-size:12px;color:var(--ink-2);line-height:1.55}
+.changes li.pt summary{color:var(--ink-2)}
+.pt-all{float:right;appearance:none;border:0;background:none;color:var(--sky);font:inherit;font-size:11.5px;cursor:pointer;padding:0 0 4px 8px;margin-top:-2px}
+.pt-all:hover{text-decoration:underline}
+.pt-all:focus-visible,li.pt summary:focus-visible,details.cl summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+details.cl{position:relative;border-top:1px solid var(--line);padding:8px 0 8px 13px}
+details.cl:first-child{border-top:0}
+details.cl summary{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:12.5px}
+details.cl summary .n{font-weight:400;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
+details.cl[open] summary{margin-bottom:4px}
+details.cl .row{padding:6px 0}
+#budget details.cl{margin-top:10px;border-top:1px solid var(--line);padding:8px 0 0 13px}
+#budget details.cl summary{font-size:12px;color:var(--ink-2)}
+.budget-total.top{margin:0 0 6px;padding:0 0 8px;border-top:0;border-bottom:1px solid var(--line)}
+.budget-total.top .v{font-size:17px}
 summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.02em}
 details[open] summary{margin-bottom:8px}
 details .note{font-size:12px}
@@ -216,6 +247,9 @@ details .note{font-size:12px}
       <p class="sub">楼书结构尺寸为底图，家具为方案假设。先看通行与开启空间，再确认订造尺寸。</p>
     </header>
     <div class="scroll">
+      <div class="lbl">一页看懂 <span class="count">细节在下面各块，点开看</span></div>
+      <div class="note" id="summary"></div>
+
       <div class="lbl">视角</div>
       <div class="views" id="views"></div>
 
@@ -250,6 +284,9 @@ details .note{font-size:12px}
       <p class="shots-note">从 SketchUp 模型剖切出的立面，尺寸是模型值；标「待定」的点位收楼或选型后再定。点页名看单页大图。</p>
       <!-- drawings:end -->
 
+      <div class="lbl">预算 <span class="count" id="budgetMeta"></span></div>
+      <div class="note" id="budget"></div>
+
       <div class="lbl">方案</div>
       <div class="seg" id="variants"></div>
 
@@ -266,8 +303,6 @@ details .note{font-size:12px}
       <div class="lbl">碰撞</div>
       <div class="note" id="conflicts" role="status" aria-live="polite"></div>
 
-      <div class="lbl">预算 <span class="count" id="budgetMeta"></span></div>
-      <div class="note" id="budget"></div>
 
       <details>
         <summary>尺寸依据 / 待确认项</summary>
