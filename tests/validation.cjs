@@ -857,11 +857,13 @@ planView.select(0, false);
 /* ---------------- 页面接线 ---------------- */
 
 const html = read('index.html');
-['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'renders.js', 'app.js', 'gallery.js'].forEach((script) => {
-  assert(html.includes('<script src="' + script + '"></script>'), 'index.html 没有引用 ' + script);
+// 12-17：脚本引用带内容版本号（?v=sha256 前 10 位），防 GitHub Pages 10 分钟缓存造成「新 HTML + 旧 JS」混搭
+['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'renders.js', 'app.js', 'gallery.js', 'plan.js'].forEach((script) => {
+  const v = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, script))).digest('hex').slice(0, 10);
+  assert(html.includes('<script src="' + script + '?v=' + v + '"></script>'), 'index.html 引用 ' + script + ' 的版本号和文件内容对不上：先跑 python3 -I sketchup/stamp_assets.py');
 });
-assert(html.indexOf('src="renders.js"') < html.indexOf('src="gallery.js"'), 'renders.js 要在 gallery.js 之前加载');
-assert(html.indexOf('src="gallery.js"') < html.indexOf('src="plan.js"'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
+assert(html.indexOf('src="renders.js?') < html.indexOf('src="gallery.js?'), 'renders.js 要在 gallery.js 之前加载');
+assert(html.indexOf('src="gallery.js?') < html.indexOf('src="plan.js?'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
 assert(!html.includes('E 换引擎'), '灯箱提示不应再写「E 换引擎」（12-14 晚删了 D5）');
 assert.strictEqual(html.includes('E 换一套'), renders.engines.length > 1, '有多套时灯箱提示写「E 换一套」（12-15 晚加 D5 后从「换时段」改名），只有一套时不写');
 assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
