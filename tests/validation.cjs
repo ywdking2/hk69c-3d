@@ -758,7 +758,7 @@ assert.strictEqual(app.currentView, 7, '点「入户 · 餐位」3D 应跳到第
 });
 planView.select(7, true);
 assert(elements.planBody.innerHTML.includes('客厅 6 盏筒灯') && elements.planBody.innerHTML.includes('主人房不装顶灯'), '灯光页应写 6 盏筒灯、主人房不装顶灯（12-15 下午灯光评审）');
-assert(elements.planBody.innerHTML.includes('走廊夜灯') && elements.planBody.innerHTML.includes('共 41 项'), '灯光页应写走廊夜灯、点位共 41 项（12-15 下午）');
+assert(elements.planBody.innerHTML.includes('走廊夜灯') && elements.planBody.innerHTML.includes('共 42 项'), '灯光页应写走廊夜灯、点位共 41 项（12-15 下午）');
 assert(plan.rooms.find(r => r.key === 'mbr').points.some(t => [].concat(t).join(' ').includes('床头阅读灯两盏')), '主人房要点应写床头阅读灯两盏');
 assert.strictEqual(app.currentView, 7, '「灯光与电」不动相机');
 plan.rooms.forEach((r) => {
@@ -832,6 +832,13 @@ assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 
   const ph = read('drawings/points.html');
   assert(ph.includes('<meta name="points-sha256" content="' + psha + '">'), '点位表网页版和 build_elev.rb 的 POINTS 对不上：先跑 python3 -I sketchup/points_to_web.py');
   assert(read('index.html').includes('href="drawings/points.html"'), '侧栏要有点位表网页版入口');
+  // 点位总数：入口上的「N 项」、灯光与电那句「共 N 项」都要和 POINTS 的条数一致（12-17 加第 42 项电动床垫时改成按数据核对）
+  const nPts = (pblock.match(/\n    \['[0-9]+', /g) || []).length;
+  assert(nPts >= 42, '点位表至少 42 项');
+  assert(read('index.html').includes('<span class="s">' + nPts + ' 项 · '), '点位表网页版入口上的项数应等于 POINTS 条数 ' + nPts);
+  assert(read('plan.js').includes('共 ' + nPts + ' 项'), '灯光与电那句「共 N 项」应等于 POINTS 条数 ' + nPts);
+  assert(/电动床垫/.test(row(42)) && /双位 13A/.test(row(42)), '点位表第 42 项是电动床垫的双位 13A');
+  assert(/HomeView/.test(row(7)) && /HomePod/.test(row(2)) && /13A/.test(row(5)) && /电动沙发/.test(row(6)), 'HomeView、HomePod 前后、电动沙发都要有电位');
 }
 {
   // 12-17 用户「预算是不是不要写网页里 让供应商来报价。预算自己知道就行」：本仓是公开仓，预算和报价单价都不进来（预算表在私有 homelab-runbook）
