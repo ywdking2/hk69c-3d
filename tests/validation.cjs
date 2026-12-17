@@ -822,7 +822,7 @@ assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 
   const row = (n) => (elev.match(new RegExp("\\['" + n + "', [^\\n]*")) || [''])[0];
   assert(/双位 13A/.test(row(8)) && /扫地机/.test(row(8)), '点位表第 8 项改双位 13A、给扫地机充电座');
   assert(/IP66/.test(row(14)) && !/可选/.test(row(14)), '点位表第 14 项露台防水插座定加，不再写可选');
-  assert(/客厅/.test(row(15)) && /PoE 摄像机 ×1/.test(row(15)), '点位表第 15 项是客厅一台 PoE 摄像机');
+  assert(/客厅/.test(row(15)) && /PoE 摄像机 ×1/.test(row(15)) && /'已定（12-17 用户：按建议的装）'\],$/.test(row(15)), '点位表第 15 项是客厅一台 PoE 摄像机，位置已定（12-17 用户：按建议的装）');
   assert(/独立回路/.test(row(16)), '点位表第 16 项书房要独立回路');
   assert(/双位 13A/.test(row(24)) && /投影/.test(row(24)), '点位表第 24 项床头改双位 13A、给投影机');
   assert(!/板下净空 160 放常穿的拖鞋/.test(elev), '立面说明不应再写板下放拖鞋（改停扫地机）');
