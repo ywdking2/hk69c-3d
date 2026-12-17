@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="points-sha256" content="da902ca61f16">
+<title>点位表 · V8（网页版）</title>
+<style>
+:root{--bg:#f7f4ed;--panel:#eae4d8;--line:#d6cec0;--ink:#202227;--ink-2:#4b4d52;--mute:#6f6a62;--accent:#a4601a;--sky:#3f6f8c;--ok:#2f6b3a;--todo:#8a5a00;--site:#3f6f8c}
+@media (prefers-color-scheme: dark){:root{--bg:#15181d;--panel:#252a31;--line:#343a43;--ink:#e9e5dd;--ink-2:#c5c0b6;--mute:#a09a90;--accent:#e0a45c;--sky:#86b6d0;--ok:#7dbb8a;--todo:#e0b45c;--site:#86b6d0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:20px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 8px;color:var(--ink-2)}
+a{color:var(--sky)}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.todo{color:var(--todo)}.pill.site{color:var(--site)}.pill.off{color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+thead th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--bg)}
+tr.sec th{background:var(--panel);font-size:14px;color:var(--ink);padding:7px 10px}
+td.no{font-weight:600;width:3em}
+td.fig{color:var(--mute);font-size:12px;width:7em}
+td.where{width:15%}
+td.pos{width:24%;color:var(--ink-2)}
+td.st{width:9em}
+.tag{display:inline-block;margin-left:6px;font-size:12px;color:var(--accent);font-weight:600}
+tr.new td.no{color:var(--accent)}
+@media (max-width:720px){
+  main{padding:16px 14px 40px}
+  thead{display:none}
+  table,tbody,tr,td,th{display:block;width:auto!important}
+  tr{border-bottom:1px solid var(--line);padding:8px 0}
+  tr.sec{border:0;padding:0;margin-top:14px}
+  td{border:0;padding:2px 0}
+  td.no,td.fig,td.st{display:inline-block;margin-right:8px}
+  td.where{font-weight:600}
+  td.pos::before{content:"定位：";color:var(--mute)}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>点位表 · V8（网页版）</h1>
+<p>插座、出线、网线、电源位共 41 项，从立面交底图用的同一份数据生成。<b>以本页为准</b>：立面交底图 PDF 里的点位表还是 12-15 版，标「12-17 改」的几项以本页为准。</p>
+<p>「图上」是立面图编号（如 E2-⑥ 是入户墙立面第 ⑥ 条图注），「—」是立面图上没画的。标「待定」的收楼后对图再定，水电进场前不要按示意位置直接开孔。<a href="../">← 回到 3D 方案</a> · <a href="elev-v8.pdf">立面交底图 PDF</a></p>
+<div class="sum"><span class="pill ok">已定 24</span><span class="pill todo">待定 / 建议 13</span><span class="pill site">收楼确认 3</span><span class="pill off">取消 / 不用 1</span></div>
+<table>
+<thead><tr><th>#</th><th>图上</th><th>位置</th><th>内容</th><th>定位 / 高度</th><th>状态</th></tr></thead>
+<tbody>
+<tr class="sec"><th colspan="6" scope="rowgroup">客厅</th></tr>
+<tr><td class="no">1</td><td class="fig">E1-②</td><td class="where">电视墙·电视背后</td><td class="what">双位 13A＋HDMI 出口＋Cat6A＋32 mm 空管出口</td><td class="pos">开在挂架范围内、被机身挡住；按挂架孔距和接口位置定</td><td class="st"><span class="pill todo">待定（封墙前锁定电视型号）</span></td></tr>
+<tr><td class="no">2</td><td class="fig">E1-⑥</td><td class="where">电视矮柜·中段下翻门内</td><td class="what">2 个双位 13A（前置 HomePod×2、Apple TV、备用）＋USB hub</td><td class="pos">矮柜中段（离窗墙 805–1387），柜背开散热孔</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">3</td><td class="fig">E1-③④</td><td class="where">书房 → 电视墙走线</td><td class="what">HDMI 2.1 光纤成品线（约 4.6 m，买 8–10 m）＋Cat6A×2（电视、Apple TV）＋32 mm 空管＋牵引绳（另加一根备用）＋有源 USB 3（进矮柜）</td><td class="pos">书房窗墙踢脚 → 共墙窗端低位穿墙（离地约 60，模型值）→ 假墙空腔里上行</td><td class="st"><span class="pill ok">路线已定，孔位收楼确认</span></td></tr>
+<tr><td class="no">4</td><td class="fig">E1-⑩</td><td class="where">电视墙灯带</td><td class="what">电视龛四角（一圈）、上方木龛顶板底两段的驱动电源和开关回路，分两路：电视龛一圈单独一路、可调光（12-14 傍晚定保留；矮柜底那段 12-14 中午取消）</td><td class="pos">驱动放矮柜里，电视龛和木龛两段的线在假墙空腔里走</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr><td class="no">5</td><td class="fig">E2-③</td><td class="where">后环绕搁板下 ×2</td><td class="what">13A（单位）</td><td class="pos">搁板正下方：中心离窗墙 400 / 2200，中心离地约 1000</td><td class="st"><span class="pill ok">已定（搁板高度收楼试坐后定）</span></td></tr>
+<tr><td class="no">6</td><td class="fig">E2-②</td><td class="where">入户墙·沙发位</td><td class="what">双位 13A（电动沙发）</td><td class="pos">离窗墙 1000–1500；高度按沙发电机线位；不用地插</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">7</td><td class="fig">E2-⑧</td><td class="where">回家角墙上（12-15 上午洞洞板挪到门后）</td><td class="what">HomeView 壁挂座接线盒 + 13A＋USB-C（手机、手表）</td><td class="pos">HomeView：中心离窗墙 3840、离地 1450（盒型按 Schneider 挂座实物定）；13A＋USB-C：中心离窗墙 3955、离地 1010（随手台面 930 以上）</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr class="new"><td class="no">8</td><td class="fig">E2-⑥⑦</td><td class="where">卡座底座里（靠回家角那头）<span class="tag">12-17 改</span></td><td class="what">双位 13A（12-17 改）：一位给两条回家灯带的驱动，一位给扫地机充电座（扫地机停在回家角拖鞋搁板下，线从底座靠回家角那头侧板下沿 Ø30 过线孔出来）</td><td class="pos">底座内离窗墙约 3300–3640、离地 80–400，灯带线沿回家角墙面暗管上来（12-14 回家角上柜取消，从上柜挪来；12-15 回家角改版后照旧）</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">9</td><td class="fig">—</td><td class="where">入户墙（原来预留）</td><td class="what">双位 13A</td><td class="pos">离地 ≤600，原位保留；落在卡座后面的，卡座底座背板留检修口</td><td class="st"><span class="pill ok">按原图</span></td></tr>
+<tr><td class="no">10</td><td class="fig">E2-⑨</td><td class="where">餐桌上方天花</td><td class="what">筒灯出线＋可调光开关（12-14 傍晚吊灯改筒灯；12-15 下午起嵌进假天花带、直下不调角）</td><td class="pos">离入户墙 650、距窗墙 3080（和洗墙两盏一条线、对桌心）</td><td class="st"><span class="pill ok">出线已定，开关待定</span></td></tr>
+<tr><td class="no">11</td><td class="fig">E2-⑫</td><td class="where">随手台底、拖鞋搁板底灯带</td><td class="what">接门磁或人体感应做回家灯（驱动在卡座底座里，见 8）</td><td class="pos">—</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr><td class="no">12</td><td class="fig">E2-⑪</td><td class="where">窗帘盒</td><td class="what">2 个电机电源位（遮光＋纱各一）</td><td class="pos">窗帘盒内，和窗帘商对图</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr><td class="no">13</td><td class="fig">—</td><td class="where">客厅</td><td class="what">USB 电源位（红外伴侣控冷气）</td><td class="pos">—</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr class="new"><td class="no">14</td><td class="fig">—</td><td class="where">露台<span class="tag">12-17 改</span></td><td class="what">IP66 防水插座 ×1（12-17 用户定加）</td><td class="pos">露台墙面，离地 ≥ 300，避开冷气机平台；收楼对图</td><td class="st"><span class="pill ok">已定（位置收楼定）</span></td></tr>
+<tr class="new"><td class="no">15</td><td class="fig">—</td><td class="where">客厅（12-17 用户：客厅一个就行）<span class="tag">12-17 改</span></td><td class="what">PoE 摄像机 ×1：Cat6A 从书房机架来，跟第 3 项一起在共墙窗端低位穿墙，电视假墙窗端空腔里上到天花，进窗帘盒到摄像机；网线单独穿管、和窗帘电机电源分开；PoE 供电，不另取电</td><td class="pos">窗帘盒正面、离电视墙顶柜前沿约 500（离共墙约 800、离地约 2800），避开顶柜门开启范围；朝大门斜看，管大门、餐桌卡座、沙发区</td><td class="st"><span class="pill todo">位置建议（待确认）</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">书房</th></tr>
+<tr class="new"><td class="no">16</td><td class="fig">E3-③</td><td class="where">主人房共墙桌下<span class="tag">12-17 改</span></td><td class="what">独立回路（12-17 用户定）：电箱单独拉一路、单独空气开关，只接这里两个新增双位 13A：一个喂桌下 PDU（主机、六屏），一个喂机架 PDU（T630、网络设备）；主机和服务器长期开着，按约 1.5 kW 长期负载，线径和开关规格电工定</td><td class="pos">桌下</td><td class="st"><span class="pill ok">回路已定，插座位置待定</span></td></tr>
+<tr><td class="no">17</td><td class="fig">—</td><td class="where">书房墙上</td><td class="what">原有单位 13A ×2</td><td class="pos">—</td><td class="st"><span class="pill site">收楼确认位置</span></td></tr>
+<tr><td class="no">18</td><td class="fig">E5-②</td><td class="where">桌上书架最下一格背板</td><td class="what">13A＋USB</td><td class="pos">外侧那一半（离主人房共墙 400–782），台面高那一格</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">19</td><td class="fig">E3-②</td><td class="where">书桌台面</td><td class="what">线孔 Ø60 ×2</td><td class="pos">离墙 65，距窗墙 600、1700</td><td class="st"><span class="pill ok">已定</span></td></tr>
+<tr><td class="no">20</td><td class="fig">—</td><td class="where">原弱电入线点 → 书房</td><td class="what">32 mm 空管＋牵引绳＋2×Cat6A；ONT 落书房</td><td class="pos">入线点在哪收楼确认</td><td class="st"><span class="pill site">收楼确认</span></td></tr>
+<tr><td class="no">21</td><td class="fig">E3-⑨</td><td class="where">书房 → 客厅天花 AP</td><td class="what">Cat6A（PoE，吸顶 AP）</td><td class="pos">从吊柜转角格里贴背板上行（转角下半 12-14 下午改小门，线不挡门），贴天花从书房冷气机顶上过，穿房门、走廊口两道门楣（门楣如是混凝土过梁就不打孔，改贴天花角明装细线槽绕过），到客厅天花（走廊口外约 0.5 m，离客厅冷气前面约 0.23 m），约 5.8 m</td><td class="st"><span class="pill ok">路线已定（AP 12-13 傍晚为冷气往客厅挪 0.4 m）</span></td></tr>
+<tr><td class="no">22</td><td class="fig">—</td><td class="where">书房 → 主人房</td><td class="what">25 mm 空管＋牵引绳，先不穿线（12-15 下午：投影机放床头搁板、走 Wi-Fi，不用 Cat6A）</td><td class="pos">桌下 → 床尾那面隔墙贴窗那端低位（和 28 同一处）</td><td class="st"><span class="pill ok">已定（只留空管）</span></td></tr>
+<tr><td class="no">23</td><td class="fig">E3-⑪ E4-⑥ E5-⑧</td><td class="where">书房灯带</td><td class="what">吊柜底（可单独中性色温）、洞洞板背一圈（电源从板后走）；门顶柜底那段随柜取消</td><td class="pos">—</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">主人房</th></tr>
+<tr class="new"><td class="no">24</td><td class="fig">E6-④</td><td class="where">床头背板上、搁板上方<span class="tag">12-17 改</span></td><td class="what">无线场景键（上照壁灯、地台和搁板灯带）＋双位 13A＋USB；13A 一位给床头投影机、一位备用（12-17 用户「投影要考虑供电」，单位改双位）；12-15 下午起不穿双控线、不用单火开关</td><td class="pos">距窗墙约 2050；按床面 600–650 定高</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">25</td><td class="fig">E7-⑨⑬</td><td class="where">衣柜</td><td class="what">13A 双位（抽湿棒／小抽湿机）＋灯带电源位（驱动放顶柜里）；灯带开门感应亮，想当夜灯另加 1 路手动开关；顶柜两区各预留一根灯带线到驱动（12-15 傍晚：先不装灯，驱动留两路余量）</td><td class="pos">13A：通宽区背板、抽屉顶上离地约 500；灯带电源：顶柜里</td><td class="st"><span class="pill ok">区间已定</span></td></tr>
+<tr><td class="no">26</td><td class="fig">E6-③⑤</td><td class="where">主人房灯带</td><td class="what">地台前沿、床头搁板底，两个驱动分开控（12-15 下午）：地台当起夜灯、接人体感应；搁板底由床头无线键单控</td><td class="pos">驱动放地台可拆面板后（避开抽屉轨道）</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr><td class="no">27</td><td class="fig">—</td><td class="where">主人房</td><td class="what">USB 电源位（红外伴侣控冷气）</td><td class="pos">—</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr><td class="no">28</td><td class="fig">—</td><td class="where">主人房窗台床尾（台灯）</td><td class="what">13A（可选：台灯选插电款才要，选充电款就不用留）；12-15 下午台灯缩到 Ø90、放卷帘前面，收楼量窗洞放不下就取消</td><td class="pos">床尾那面隔墙贴窗那端，离地约 450（地台面以上，被床尾挡住）</td><td class="st"><span class="pill todo">可选（看台灯选哪款）</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">入户 · 厨房</th></tr>
+<tr><td class="no">29</td><td class="fig">—</td><td class="where">入户门顶吊柜</td><td class="what">不用留（12-14 整件取消）</td><td class="pos">—</td><td class="st"><span class="pill off">取消</span></td></tr>
+<tr><td class="no">30</td><td class="fig">—</td><td class="where">厨房干衣机格</td><td class="what">13A</td><td class="pos">放格子上方的柜内或侧板上，不放机身正后方；开关要够得着</td><td class="st"><span class="pill ok">已定（具体位置按柜）</span></td></tr>
+<tr><td class="no">31</td><td class="fig">—</td><td class="where">厨房干衣机格</td><td class="what">冷凝水排水：台面后沿开 40–50 mm 孔，软管接洗衣机去水位（高位接入或加存水弯防返味）</td><td class="pos">台面后沿</td><td class="st"><span class="pill ok">已定（按选定型号复核）</span></td></tr>
+<tr><td class="no">32</td><td class="fig">E1-⑪ E5-⑨ E7-⑪</td><td class="where">三台冷气室内机（发展商原装）</td><td class="what">不用留（电源、冷媒管、去水发展商已做）</td><td class="pos">按示范单位推定：客厅走廊口门楣、书房门洞左上、主人房门楣；木作已让位</td><td class="st"><span class="pill site">收楼核对位置和尺寸</span></td></tr>
+<tr><td class="no">33</td><td class="fig">E5 附注</td><td class="where">书房天花</td><td class="what">天花灯出线（Ø450 超薄吸顶灯；接房门边原有开关）</td><td class="pos">中心离客厅共墙 850、离窗墙 1025（避开桌上方吊柜和冷气）；发展商原有灯位不在这里就移位</td><td class="st"><span class="pill ok">位置推定，强电阶段定</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">12-14 中午新增</th></tr>
+<tr><td class="no">34</td><td class="fig">E2-⑬</td><td class="where">客厅天花筒灯 ×4（12-14 中午加）</td><td class="what">4 个灯位出线＋2 路可调光开关（洗墙两盏一路、基础两盏一路）</td><td class="pos">洗墙：离入户墙 650、离窗墙 825 / 1775，嵌进假天花带、可调角 ≥30°；基础：离入户墙 1500、离窗墙 1150，离入户墙 1650、离窗墙 2750（客厅到餐位的过道），明装、墙色细线槽从带边接过去；全部 2700 K</td><td class="st"><span class="pill ok">位置已定；走线 12-15 下午定（假天花带，见 37）</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">12-14 傍晚新增</th></tr>
+<tr><td class="no">35</td><td class="fig">E3-⑬</td><td class="where">书房窗帘盒</td><td class="what">2 个电机电源位（遮光＋纱各一）</td><td class="pos">窗帘盒内（离窗墙 60–250、2700 到顶），电机在哪头和窗帘商对图</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">12-14 晚新增</th></tr>
+<tr><td class="no">36</td><td class="fig">E2-⑭</td><td class="where">入户门内天花</td><td class="what">筒灯出线＋开关（门边单独一路）；嵌进假天花带</td><td class="pos">离入户墙 650、离窗墙 4775（对门洞中线，和洗墙、餐桌三盏一条线）</td><td class="st"><span class="pill ok">位置已定，走线同第 34 项</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">12-15 下午新增（灯光评审）</th></tr>
+<tr><td class="no">37</td><td class="fig">E2-⑮</td><td class="where">客厅入户墙天花</td><td class="what">走线假天花带 800 宽、降 100（底 2900）：收洗墙、餐桌、入户四盏嵌入式筒灯和走线，留检修口</td><td class="pos">离入户墙 0–800、离窗墙 220–5325（窗帘盒到大门那头）</td><td class="st"><span class="pill todo">待定（收楼量楼板后定降多少）</span></td></tr>
+<tr><td class="no">38</td><td class="fig">E6-⑥</td><td class="where">主人房床头墙·挂画上方</td><td class="what">上照壁灯出线＋可调光（门边原有开关改接这盏，床头无线键也能开关）；原天花灯位断电、封板批平</td><td class="pos">灯底离地 2200、离窗墙 325–1525；线从加高的床头背板后面上来（西墙是结构墙不开槽）</td><td class="st"><span class="pill ok">位置已定</span></td></tr>
+<tr><td class="no">39</td><td class="fig">E6-⑦</td><td class="where">主人房窗洞</td><td class="what">卷帘 2 个电机电源位（遮光＋纱各一）；12-15 傍晚：遮光层加侧轨和底边封光条，卷帘商出剖面（电机端、侧轨、下封边、窗把手）</td><td class="pos">窗楣底（窗顶 2500）、卷帘盒一端，和卷帘商对图；和台灯冲突就取消台灯和第 28 项</td><td class="st"><span class="pill todo">待定</span></td></tr>
+<tr class="sec"><th colspan="6" scope="rowgroup">12-15 下午新增（阅读灯、夜灯）</th></tr>
+<tr><td class="no">40</td><td class="fig">E6-⑨</td><td class="where">主人房床头阅读灯 ×2</td><td class="what">低压出线：灯座在软包床屏顶沿，线走床屏和地台里；驱动和地台灯带驱动放一起、共用第 26 项电源位（电工要单独回路才多开 1 个）</td><td class="pos">灯离窗墙 180 / 1670、灯头离地约 1420；驱动在地台可拆面板后</td><td class="st"><span class="pill ok">位置已定（灯具待选）</span></td></tr>
+<tr><td class="no">41</td><td class="fig">E5 附注</td><td class="where">走廊（主人房门和书房门之间那段墙）</td><td class="what">走廊夜灯出线：嵌墙脚灯 86×86（盒深 ≤35），自带人体感应＋光感；就近接 3A 熔断开关</td><td class="pos">中心离主人房门框 430、离地 300；书房那面同位置别开盒</td><td class="st"><span class="pill ok">位置已定，取电回路收楼定</span></td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

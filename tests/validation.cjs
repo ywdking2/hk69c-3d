@@ -805,6 +805,35 @@ assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 
   assert.deepStrictEqual(hits, [], '对外文件不应写楼层、座号、单位号，命中：' + hits.join(', '));
 }
 {
+  // 12-17 用户定点位：「客厅一个摄像头就行 书房要单独一路电 主人房可能还要有投影 要考虑供电 扫地机器人放餐桌旁边那个低架子下 5加上」
+  const F = windowObject.HK69C.furniture;
+  const box = (o) => { const b = o.parts.map((p) => p.box); return [Math.min(...b.map((x) => x[0])), Math.min(...b.map((x) => x[1])), Math.min(...b.map((x) => x[2])), Math.max(...b.map((x) => x[3])), Math.max(...b.map((x) => x[4])), Math.max(...b.map((x) => x[5]))]; };
+  const cams = F.objects.filter((o) => /摄像机/.test(o.name));
+  assert.strictEqual(cams.length, 1, '客厅只装一台摄像机');
+  const cb = box(cams[0]);
+  assert(cb[0] >= 4550 + 383 && cb[1] >= 220 && cb[5] <= 3000, '摄像机装窗帘盒正面、在电视墙顶柜第一扇门的开启范围（前沿外 383）以外');
+  assert(F.cables.some((c) => /Cat6A/.test(c.name) && /摄像机/.test(c.name)), '摄像机要有一根从机架来的 Cat6A');
+  const shelf = F.objects.find((o) => o.name.startsWith('回家角 拖鞋搁板'));
+  const rv = F.objects.find((o) => /^扫地机/.test(o.name));
+  assert(rv, '扫地机要画在模型里');
+  const rb = box(rv), sb = box(shelf);
+  assert(rb[5] < sb[2] && rb[1] >= sb[1] && rb[4] <= sb[4] && rb[3] === 6900, '扫地机和充电座停在拖鞋搁板下面（高度低于板底、宽度不出搁板、贴墙）');
+  const elev = read('sketchup/build_elev.rb');
+  const row = (n) => (elev.match(new RegExp("\\['" + n + "', [^\\n]*")) || [''])[0];
+  assert(/双位 13A/.test(row(8)) && /扫地机/.test(row(8)), '点位表第 8 项改双位 13A、给扫地机充电座');
+  assert(/IP66/.test(row(14)) && !/可选/.test(row(14)), '点位表第 14 项露台防水插座定加，不再写可选');
+  assert(/客厅/.test(row(15)) && /PoE 摄像机 ×1/.test(row(15)), '点位表第 15 项是客厅一台 PoE 摄像机');
+  assert(/独立回路/.test(row(16)), '点位表第 16 项书房要独立回路');
+  assert(/双位 13A/.test(row(24)) && /投影/.test(row(24)), '点位表第 24 项床头改双位 13A、给投影机');
+  assert(!/板下净空 160 放常穿的拖鞋/.test(elev), '立面说明不应再写板下放拖鞋（改停扫地机）');
+  // 点位表网页版（12-17：SketchUp 出不了 PDF，网页版从同一份 POINTS 生成）要和 build_elev.rb 一致
+  const pblock = (elev.match(/POINTS = (\[[\s\S]*?\n  \])\.freeze/) || [])[1];
+  const psha = require('crypto').createHash('sha256').update(pblock, 'utf8').digest('hex').slice(0, 12);
+  const ph = read('drawings/points.html');
+  assert(ph.includes('<meta name="points-sha256" content="' + psha + '">'), '点位表网页版和 build_elev.rb 的 POINTS 对不上：先跑 python3 -I sketchup/points_to_web.py');
+  assert(read('index.html').includes('href="drawings/points.html"'), '侧栏要有点位表网页版入口');
+}
+{
   // 12-17 用户「预算是不是不要写网页里 让供应商来报价。预算自己知道就行」：本仓是公开仓，预算和报价单价都不进来（预算表在私有 homelab-runbook）
   assert(!fs.existsSync(path.join(root, 'budget.json')), 'budget.json 不应再在公开仓里');
   assert(!('budget' in windowObject.HK69C), 'data.js 不应再带预算');
