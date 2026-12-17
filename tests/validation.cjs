@@ -599,25 +599,6 @@ assert.strictEqual(app.state.cables, false, '预留线开关应能关');
 assert.strictEqual(app.groups.cables.visible, false, '关闭预留线后线路组应隐藏');
 assert.strictEqual(elements.tCables.attrs['aria-pressed'], 'false', '预留线按钮状态应更新');
 
-/* ---------------- 预算字段缺失不报错 ---------------- */
-
-const savedBudget = context.window.HK69C.budget;
-context.window.HK69C.budget = { version: 'V8', currency: '港币', status: '重算中', note: '不含 PC、床垫', groups: [] };
-app.renderBudget();
-assert(elements.budget.innerHTML.includes('重算中'), '空预算组应显示 status');
-assert(elements.budget.innerHTML.includes('港币'), '预算应显示币种');
-context.window.HK69C.budget = {};
-app.renderBudget();
-assert(elements.budget.innerHTML.length > 0, '预算字段缺失时也不应报错');
-context.window.HK69C.budget = savedBudget;
-app.renderBudget();
-const realBudget = savedBudget;
-assert.strictEqual(realBudget.date, '2026-12-15', '预算应是 12-15 按报价重算的版本（12-14 晚按报价单价规则重算，12-15 随回家角改版更新）');
-assert(Math.abs(realBudget.groups.reduce((s, g) => s + g.low, 0) - realBudget.total.low) < 0.05 &&
-  Math.abs(realBudget.groups.reduce((s, g) => s + g.high, 0) - realBudget.total.high) < 0.05, '预算各组之和应等于总计');
-realBudget.groups.forEach((g) => assert(Math.abs(g.items.reduce((s, x) => s + x.low, 0) - g.low) < 0.05, g.name + ' 明细之和应等于小计'));
-assert(!/入户门顶吊柜|圆餐桌|圆桌吊灯/.test(JSON.stringify(realBudget)), '预算里不应再有已取消的门顶吊柜、圆桌、吊灯');
-assert(elements.budget.innerHTML.includes('1.168'), '预算说明应写汇率');
 
 /* ---------------- 效果图（12-13 加；01–08 对应 SketchUp 的 8 个场景，09 是另加的书房机位，10–15 是 12-14 加的；12-14 晚删了 D5 Lite，只剩 V-Ray） ---------------- */
 
@@ -804,27 +785,37 @@ assert(elements.changes.innerHTML.includes('衣柜定稿'), '最近改动应有 
   assert(!/<details open/.test(pb), '要点详情默认收起');
   const sm = elements.summary.innerHTML;
   assert(plan.summary.length >= 6 && plan.summary.length <= 9 && plan.summary.every(r => r.length === 2 && r[1].length <= 55), '一页看懂应 6–9 行，每行 ≤55 字');
-  const bt = windowObject.HK69C.budget.total;
-  assert(sm.includes('<dt>预算</dt>') && sm.includes(bt.low.toFixed(2) + '–' + bt.high.toFixed(2)), '一页看懂的预算应从 budget.json 读');
+  assert(!sm.includes('预算'), '一页看懂不写预算（12-17 用户：让供应商报价，预算自己知道就行）');
   const cl = elements.clearances.innerHTML;
   const nGroups = (cl.match(/<details class="cl">/g) || []).length;
   const nRows = (cl.match(/<div class="row/g) || []).length;
   const nKeys = Object.keys(windowObject.HK69C.furniture.clearances).filter(k => k.startsWith('新 ')).length;
   assert(nGroups >= 5 && nRows === nKeys && !/<details class="cl" open/.test(cl), '净距应按房间分组、默认收起，项数不少（' + nRows + ' / ' + nKeys + '）');
-  const bd = elements.budget.innerHTML;
-  assert(bd.indexOf('budget-total top') >= 0 && bd.indexOf('budget-total top') < bd.indexOf('budget-groups') && bd.indexOf('怎么算的') > bd.indexOf('budget-groups'), '预算应总计在最上、说明收起');
   const htmlSrc = read('index.html');
-  assert(htmlSrc.indexOf('id="summary"') < htmlSrc.indexOf('id="views"') && htmlSrc.indexOf('id="budget"') < htmlSrc.indexOf('id="clearances"'), '一页看懂在最上；预算排在净距前面');
+  assert(htmlSrc.indexOf('id="summary"') < htmlSrc.indexOf('id="views"'), '一页看懂在最上');
 }
 {
   // 对外资料统一隐去楼层、座号、单位号（12-15 下午用户）。正则只写通用形态，不把具体号码写进仓库；扫全部入库文本文件，不只 index.html
   const unitRe = /[0-9]+ *[A-Z]? *座|[0-9]+ *[楼樓] *[A-Z]? *室|[A-Z] *室|[0-9][A-Z]-[0-9]+[A-Z]/;
   let files;
   try { files = require('child_process').execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n'); }
-  catch (e) { files = ['index.html', 'app.js', 'data.js', 'plan.js', 'renders.js', 'gallery.js', 'README.md', 'budget.json']; }
+  catch (e) { files = ['index.html', 'app.js', 'data.js', 'plan.js', 'renders.js', 'gallery.js', 'README.md']; }
   files = files.filter((f) => /\.(html|js|cjs|json|md|py|rb|txt|svg|csv)$/.test(f) && !/^(vendor|tests)\//.test(f));
   const hits = files.filter((f) => unitRe.test(read(f)));
   assert.deepStrictEqual(hits, [], '对外文件不应写楼层、座号、单位号，命中：' + hits.join(', '));
+}
+{
+  // 12-17 用户「预算是不是不要写网页里 让供应商来报价。预算自己知道就行」：本仓是公开仓，预算和报价单价都不进来（预算表在私有 homelab-runbook）
+  assert(!fs.existsSync(path.join(root, 'budget.json')), 'budget.json 不应再在公开仓里');
+  assert(!('budget' in windowObject.HK69C), 'data.js 不应再带预算');
+  assert(!/id="budget"|data-to="#budget"/.test(read('index.html')), '网页不应再有预算块和预算跳转');
+  const moneyRe = /[0-9]+(\.[0-9]+)? *[–-] *[0-9]+(\.[0-9]+)? *万|[0-9]+(\.[0-9]+)? *万(港币|港元|元)|元\s*\/\s*(m²|米|个|套)|万港币/;
+  let pub;
+  try { pub = require('child_process').execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n'); }
+  catch (e) { pub = ['index.html', 'app.js', 'data.js', 'plan.js', 'README.md', 'docs/web-v8-task.md', 'legacy/index-v7.html']; }
+  pub = pub.filter((f) => /\.(html|js|cjs|json|md|py|rb|txt|svg|csv)$/.test(f) && !/^(vendor|tests)\//.test(f) && fs.existsSync(path.join(root, f)));
+  const money = pub.filter((f) => moneyRe.test(read(f))).map((f) => f + '：' + read(f).match(moneyRe)[0]);
+  assert.deepStrictEqual(money, [], '公开仓不应出现预算金额或报价单价，命中：' + money.join('；'));
 }
 assert(elements.changes.innerHTML.includes('先改两条 P0'), '最近改动应有 12-15 下午外部点评两条 P0（电视龛余量、书房腿位）');
 assert(elements.changes.innerHTML.includes('上午 10 点效果图 15 张全部出齐'), '最近改动应有上午效果图出齐');
@@ -869,7 +860,7 @@ assert(html.indexOf('src="gallery.js?') < html.indexOf('src="plan.js?'), 'plan.j
   assert(html.indexOf('src="plan.js?') < html.indexOf('src="mobile.js?'), 'mobile.js 要最后加载（要等方案要点的按钮生成）');
   const jumpHtml = (html.match(/<nav class="jump m-only" id="jump"[\s\S]*?<\/nav>/) || [''])[0];
   const targets = [...jumpHtml.matchAll(/data-to="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
-  assert.deepStrictEqual(targets.map((t) => t[1]), ['重点', '视角', '要点', '改动', '效果图', '立面', '预算', '净距'], '手机跳转条应是 重点/视角/要点/改动/效果图/立面/预算/净距');
+  assert.deepStrictEqual(targets.map((t) => t[1]), ['重点', '视角', '要点', '改动', '效果图', '立面', '净距'], '手机跳转条应是 重点/视角/要点/改动/效果图/立面/净距（预算 12-17 下网页）');
   targets.forEach(([sel, name]) => {
     const ok = sel[0] === '#' ? html.includes('id="' + sel.slice(1) + '"') : html.includes('class="' + sel.slice(1) + '"');
     assert(ok, '跳转条「' + name + '」指向的 ' + sel + ' 在页面里不存在');

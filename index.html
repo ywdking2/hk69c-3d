@@ -158,16 +158,6 @@ body{
 .row.stack .v{white-space:normal;text-align:left;font-size:12.5px}
 .conflict+.conflict{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 
-.budget-groups{display:flex;flex-direction:column}
-.budget-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.budget-total .k{font-weight:600;color:var(--ink);font-size:12.5px}
-.budget-total .v{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.budget-total .v i{font-style:normal;font-size:10px;color:var(--mute);margin-left:3px}
-.budget-note{margin-top:8px;font-size:11.5px;color:var(--mute)}
-.budget-empty .bt{font-size:15px;font-weight:600;color:var(--ink)}
-.budget-empty .bs{margin-top:3px;font-size:11.5px;color:var(--mute)}
-.budget-options{margin:0;padding-left:16px;font-size:12px}
-.budget-options li{margin:3px 0}
 
 details{margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}
 /* 12-17 用户「字太多了，总结下重点，需要看详情的可以再展开」：一页看懂 + 一句话重点（点开看原文）+ 净距按房间收起 */
@@ -197,10 +187,6 @@ details.cl summary{display:flex;justify-content:space-between;gap:8px;font-weigh
 details.cl summary .n{font-weight:400;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
 details.cl[open] summary{margin-bottom:4px}
 details.cl .row{padding:6px 0}
-#budget details.cl{margin-top:10px;border-top:1px solid var(--line);padding:8px 0 0 13px}
-#budget details.cl summary{font-size:12px;color:var(--ink-2)}
-.budget-total.top{margin:0 0 6px;padding:0 0 8px;border-top:0;border-bottom:1px solid var(--line)}
-.budget-total.top .v{font-size:17px}
 summary{cursor:pointer;font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.02em}
 details[open] summary{margin-bottom:8px}
 details .note{font-size:12px}
@@ -286,7 +272,6 @@ details .note{font-size:12px}
         <button type="button" data-to="#changes">改动</button>
         <button type="button" data-to="#renderEngines">效果图</button>
         <button type="button" data-to=".pdf-link">立面</button>
-        <button type="button" data-to="#budget">预算</button>
         <button type="button" data-to="#clearances">净距</button>
       </nav>
       <div class="lbl">一页看懂 <span class="count">细节在下面各块，点开看</span></div>
@@ -326,9 +311,6 @@ details .note{font-size:12px}
       </div>
       <p class="shots-note">从 SketchUp 模型剖切出的立面，尺寸是模型值；标「待定」的点位收楼或选型后再定。点页名看单页大图。</p>
       <!-- drawings:end -->
-
-      <div class="lbl">预算 <span class="count" id="budgetMeta"></span></div>
-      <div class="note" id="budget"></div>
 
       <div class="lbl">方案</div>
       <div class="seg" id="variants"></div>
@@ -383,11 +365,11 @@ details .note{font-size:12px}
 
 <script src="vendor/three.min.js?v=9274bbcec8"></script>
 <script src="vendor/OrbitControls.js?v=02bb4ade71"></script>
-<script src="data.js?v=7bf252c8c8"></script>
+<script src="data.js?v=dc0c3de7d3"></script>
 <script src="renders.js?v=bf40848aa4"></script>
-<script src="app.js?v=74173e0ad7"></script>
+<script src="app.js?v=f89f62c0e6"></script>
 <script src="gallery.js?v=cbf36dac86"></script>
-<script src="plan.js?v=9a13953152"></script>
-<script src="mobile.js?v=3afa9ef925"></script>
+<script src="plan.js?v=59f80eef10"></script>
+<script src="mobile.js?v=31b8580f29"></script>
 </body>
 </html>

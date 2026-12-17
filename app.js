@@ -33,8 +33,6 @@
   var clearancesEl = document.getElementById('clearances');
   var clearanceCountEl = document.getElementById('clearanceCount');
   var conflictsEl = document.getElementById('conflicts');
-  var budgetEl = document.getElementById('budget');
-  var budgetMetaEl = document.getElementById('budgetMeta');
   var tWalls = document.getElementById('tWalls');
   var tLabels = document.getElementById('tLabels');
   var tCables = document.getElementById('tCables');
@@ -570,10 +568,6 @@
     return groupThousands(Number.isInteger(num) ? String(num) : String(num));
   }
 
-  function formatWan(value) {
-    if (typeof value !== 'number' || !isFinite(value)) return '—';
-    return groupThousands((Math.round(value * 100) / 100).toFixed(2));
-  }
 
   // 净距的单位：默认 mm；名字里写了「（度」「可开角度」的是角度，「m³」是体积，「mm / 度」两种混着的不标
   function clearanceUnit(key) {
@@ -631,44 +625,6 @@
       return '<div class="conflict"><p class="bad">碰撞：' + esc(conflict.a || '') + ' × ' + esc(conflict.b || '') +
         '</p><p class="meta">' + meta.join(' · ') + '</p></div>';
     }).join('');
-  }
-
-  function renderBudget() {
-    var budget = DATA.budget || {};
-    var groupsArr = Array.isArray(budget.groups) ? budget.groups : [];
-    var optionsArr = Array.isArray(budget.options) ? budget.options : [];
-    var meta = [];
-    if (budget.version) meta.push('预算 ' + budget.version);
-    if (budget.currency) meta.push(budget.currency);
-    if (budgetMetaEl) budgetMetaEl.textContent = meta.join(' · ');
-
-    var html = '';
-    if (groupsArr.length) {
-      // 12-17：总计放最上面，分项其次，600 多字的计价说明收进「怎么算的」
-      if (budget.total) {
-        html += '<div class="budget-total top"><span class="k">总计</span><span class="v">' +
-          formatWan(budget.total.low) + '–' + formatWan(budget.total.high) + '<i>万</i></span></div>';
-      }
-      html += '<div class="budget-groups">';
-      html += groupsArr.map(function (group) {
-        return '<div class="row"><span class="k">' + esc(group.name || '') +
-          '</span><span class="v">' + formatWan(group.low) + '–' + formatWan(group.high) +
-          '<i>万</i></span></div>';
-      }).join('');
-      html += '</div>';
-      if (optionsArr.length) {
-        html += '<div class="lbl">可选未计入</div><ul class="budget-options">';
-        html += optionsArr.map(function (option) {
-          return '<li>' + esc(typeof option === 'string' ? option : (option.name || '')) + '</li>';
-        }).join('');
-        html += '</ul>';
-      }
-      if (budget.note) html += '<details class="cl"><summary>怎么算的</summary><p class="budget-note">' + esc(budget.note) + '</p></details>';
-    } else {
-      html = '<div class="budget-empty"><p class="bt">' + esc(budget.status || '预算待更新') + '</p>' +
-        '<p class="bs">' + esc([budget.currency, budget.note].filter(Boolean).join(' · ')) + '</p></div>';
-    }
-    budgetEl.innerHTML = html;
   }
 
   function renderPanel() {
@@ -892,7 +848,6 @@
   syncVariantUI();
   applyVisibility();
   renderPanel();
-  renderBudget();
   var startView = 0;
   try {
     var hash = (typeof location !== 'undefined' && location.hash ? location.hash.slice(1) : '');
@@ -919,7 +874,6 @@
     views: VIEWS,
     go: go,
     setVariant: setVariant,
-    renderBudget: renderBudget,
     get variant() { return variant; },
     layoutLabels: layoutLabels,
     get currentView() { return currentView; }

@@ -19,7 +19,7 @@ V8 的几何已经有一份权威数据，是 SketchUp 模型用的同一份。*
 ## 已经准备好的东西（不要改）
 
 - `vendor/three.min.js`、`vendor/OrbitControls.js`：原来内嵌在页面里的库，已拆出来。`THREE.OrbitControls` 是全局的。
-- `data.js`：`window.HK69C = { shell, furniture, budget }`，由 `sketchup/export_web.py` 生成，不要手改。
+- `data.js`：`window.HK69C = { shell, furniture }`（12-17 起预算不进网页），由 `sketchup/export_web.py` 生成，不要手改。
 - `legacy/app-v7.js`、`legacy/index-v7.html`：旧版场景代码和旧页面，只作参考（材质、灯光、相机补间、面板样式、标注做法可以沿用），不要改、不要引用。
 - `sketchup/` 目录整个不要动。
 - `index.html` 现在末尾引用了 `vendor/three.min.js`、`vendor/OrbitControls.js`、`data.js`、`app.js` 四个脚本；`app.js` 还不存在，由你新写。
@@ -48,7 +48,6 @@ V8 的几何已经有一份权威数据，是 SketchUp 模型用的同一份。*
 - `conflicts[]`：`{variant, a, b, area_mm2, bbox, z}`，该方案下的碰撞；PC 方案应当是 0 条。
 - `section_z`：1550，剖切高度。
 
-`HK69C.budget`：`{version, currency, status, note, groups:[{name, low, high, items:[…]}], total:{low, high}, options:[…]}`，金额单位万。`groups` 可能是空数组（还在重算），这时预算区块显示 `status` 那句话即可。字段缺失时不要报错。
 
 ## 要做的事
 
@@ -59,7 +58,6 @@ V8 的几何已经有一份权威数据，是 SketchUp 模型用的同一份。*
    - 视角按钮（键盘 1–7 也能切）：总览鸟瞰、平面俯视、客厅（从窗边看入户墙）、客厅（从入户看窗）、电脑室 BR、主人房、厨房洗衣角。相机位置自己按数据里的房间范围定，切换有补间；系统设了「减少动态效果」时直接跳。
    - 净距列表：当前方案的 `clearances`，每行「说明 + 数值 mm」，数值右对齐、等宽数字、千分位。
    - 冲突：当前方案有 `conflicts` 时红字列出，没有时写「无碰撞」。
-   - 预算区块：从 `HK69C.budget` 渲染，不要把数字写死在 HTML 里。
 2. 改 `index.html` 的面板和文字：
    - 标题改成「V8 · 电脑进睡房」，`<title>` 同步；副标题保留「楼书结构尺寸为底图，家具为方案假设」的意思。
    - 删掉 V7 专用的控件（桌深、办公椅、床下储物、升降桌、沙发、幕布、阳光）和写死的「关键数字」「预算 V6」内容，换成上面第 1 条的控件和区块。
@@ -87,7 +85,7 @@ V8 的几何已经有一份权威数据，是 SketchUp 模型用的同一份。*
 
 - 不联网下载任何库，不加外部字体、外链脚本、统计代码。
 - 不执行 `git push`，不执行任何 `git commit`、`git add`，不改 git 历史；提交由派活的人做。
-- 不动 `sketchup/`、`vendor/`、`legacy/`、`data.js`、`budget.json`。
+- 不动 `sketchup/`、`vendor/`、`legacy/`、`data.js`。
 - 不读、不输出任何凭据文件。
 - 做完用中文写一段报告：改了哪些文件、测试结果、截图看到了什么、遗留问题。
 
