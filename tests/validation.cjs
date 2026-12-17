@@ -220,7 +220,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     const pts = o.parts[0].poly;
     assert(pts && pts.length > 8 && !pts.some(([x, y]) => x === bbOf(o)[0] && (y === 3640 || y === 4040)), o.name.slice(0, 10) + ' 朝外两角应是圆角，不是直角');
   });
-  const board = peg.parts.find(q => q.mat === '浅橡木');
+  const board = peg.parts.find(q => q.mat === '橡木');   // 12-16 跟客厅小件改烟熏橡木（原浅橡木）
   // 12-15 下午用户「大门后的洞洞板 是不是可以大一点 居中」：600×1200 对那段墙（鞋柜 5850–入户墙 6900）居中
   assert.deepStrictEqual(board && Array.from(board.box), [6075, 5287, 900, 6675, 5305, 2100], '门后洞洞板应是 600×1200：x 6075–6675（对 5850–6900 居中）、900–2100、板面 y 5287');
   assert.strictEqual(board.box[0] + board.box[3], 5850 + 6900, '门后洞洞板应对那段墙居中');
@@ -421,6 +421,22 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
     const o = pcObjs.find(x => x.name.includes(k) && (x.name.startsWith('悬空电视矮柜') || x.name.startsWith('方桌') || x.name.startsWith('卡座')));
     assert(o && o.parts.some(q => q.mat === '橡木'), k + ' 应仍是烟熏橡木（客厅小件）');
   });
+  // 12-17 网页 3D 配色对齐效果图定稿：橡木 = 烟熏橡木 #786753，布艺 = 沙发灰褐丝绒（不再是 V7 的绿），卡座面料 #8f8072，床屏深棕
+  {
+    const rgb = (src => { const m = src.match(/var RGB = \{([\s\S]*?)\n  \};/); const o = {}; m[1].replace(/'([^']+)':\s*\[(\d+),\s*(\d+),\s*(\d+)/g, (_, k, r, g, b) => { o[k] = [+r, +g, +b]; }); return o; })(read('app.js'));
+    assert.deepStrictEqual(rgb['橡木'], [120, 103, 83], '橡木应是烟熏橡木 #786753（12-16 定）');
+    assert.deepStrictEqual(rgb['卡座面料'], [143, 128, 114], '卡座面料应是 V-Ray 定稿 #8f8072');
+    assert.deepStrictEqual(rgb['床屏面料'], [93, 67, 56], '床屏应是深棕 #5d4338');
+    ['布艺', '布艺深'].forEach(k => assert(rgb[k] && rgb[k][0] > rgb[k][1] && rgb[k][1] > rgb[k][2], k + ' 应是灰褐（R>G>B），不能是绿色'));
+    const used = new Set(); fur.objects.forEach(o => o.parts.forEach(q => used.add(q.mat)));
+    used.forEach(m => assert(rgb[m], '材质「' + m + '」在 app.js 颜色表里没有'));
+    assert(peg.parts.some(q => q.mat === '橡木') && !peg.parts.some(q => q.mat === '浅橡木'), '门后洞洞板应是烟熏橡木（12-16）');
+    const vanity = fur.objects.find(o => o.name.startsWith('浴室 洗手盆柜'));
+    assert(vanity && vanity.parts.some(q => q.mat === '木纹胶板') && !vanity.parts.some(q => q.mat === '橡木'), '浴室发展商洗手盆柜应是木纹胶板，不跟客厅烟熏橡木');
+    fur.objects.filter(o => o.name.startsWith('餐椅')).forEach(o => assert(o.parts.filter(q => q.mat !== '深灰').every(q => q.mat === '卡座面料'), o.name.slice(0, 6) + ' 面料应同卡座'));
+    const hb = fur.objects.find(o => o.name.startsWith('床头软包床屏'));
+    assert(hb && hb.parts.every(q => q.mat === '床屏面料'), '床屏应用「床屏面料」');
+  }
   [tvw, tvu, strip, ap].forEach(o => acs.forEach(a => o.parts.forEach(q => a.parts.forEach(r =>
     assert(!ov(q.box, r.box), a.name.slice(0, 9) + ' 不应和 ' + o.name.slice(0, 8) + ' 重叠')))));
   // 12-14 下午开放木龛做到墙端、伸进冷气底下：侧向 50 只量 2300 以上的闭门顶柜；木龛顶板离机底至少 250
