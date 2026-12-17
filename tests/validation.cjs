@@ -309,7 +309,7 @@ assert(elements.clearances.innerHTML.includes('row stack'), '长的多值净距�
   ['书房 门框', '主人房 门框', '浴室 门框'].forEach(k => assert.strictEqual(frames.filter(f => f.name.startsWith(k)).length, 2, k + '应有两边'));
   assert(!frames.some(f => f.name.startsWith('主人房门')), '门框名不能以「主人房门」开头（渲染导出会按前缀去掉）');
   assert(!pcObjs.some(o => o.name.startsWith('灯带：电视墙格栅顶')), '格栅顶灯带应已取消（12-14 起没有格栅了）');
-  // 12-14 上午用户「门顶柜不要了」：入户门顶吊柜整件取消（12-13 下午改过木门，见 git 历史 ab5e3e1）
+  // 12-14 上午用户「门顶柜不要了」：入户门顶吊柜整件取消（12-13 下午改过木门，见 git 历史 2849f09）
   assert(!pcObjs.some(o => o.name.includes('门顶吊柜')), '入户门顶吊柜应已取消');
   // 12-14：电视上方顶柜窗端贴帘盒（2700 起凸出约 2 m），留 40 固定收口板，靠窗那扇门才开得到 90°
   assert(tvu.name.includes('收口板 40'), '电视上方顶柜窗端应留 40 收口板');
