@@ -858,12 +858,32 @@ planView.select(0, false);
 
 const html = read('index.html');
 // 12-17：脚本引用带内容版本号（?v=sha256 前 10 位），防 GitHub Pages 10 分钟缓存造成「新 HTML + 旧 JS」混搭
-['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'renders.js', 'app.js', 'gallery.js', 'plan.js'].forEach((script) => {
+['vendor/three.min.js', 'vendor/OrbitControls.js', 'data.js', 'renders.js', 'app.js', 'gallery.js', 'plan.js', 'mobile.js'].forEach((script) => {
   const v = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, script))).digest('hex').slice(0, 10);
   assert(html.includes('<script src="' + script + '?v=' + v + '"></script>'), 'index.html 引用 ' + script + ' 的版本号和文件内容对不上：先跑 python3 -I sketchup/stamp_assets.py');
 });
 assert(html.indexOf('src="renders.js?') < html.indexOf('src="gallery.js?'), 'renders.js 要在 gallery.js 之前加载');
 assert(html.indexOf('src="gallery.js?') < html.indexOf('src="plan.js?'), 'plan.js 要在 gallery.js 之后加载（要用效果图列表）');
+// 12-17 手机版（用户「注意手机端和 pc 端是不同的界面」）：跳转条、文字区放大、触屏提示，只在手机上出现
+{
+  assert(html.indexOf('src="plan.js?') < html.indexOf('src="mobile.js?'), 'mobile.js 要最后加载（要等方案要点的按钮生成）');
+  const jumpHtml = (html.match(/<nav class="jump m-only" id="jump"[\s\S]*?<\/nav>/) || [''])[0];
+  const targets = [...jumpHtml.matchAll(/data-to="([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2]]);
+  assert.deepStrictEqual(targets.map((t) => t[1]), ['重点', '视角', '要点', '改动', '效果图', '立面', '预算', '净距'], '手机跳转条应是 重点/视角/要点/改动/效果图/立面/预算/净距');
+  targets.forEach(([sel, name]) => {
+    const ok = sel[0] === '#' ? html.includes('id="' + sel.slice(1) + '"') : html.includes('class="' + sel.slice(1) + '"');
+    assert(ok, '跳转条「' + name + '」指向的 ' + sel + ' 在页面里不存在');
+  });
+  assert(html.indexOf('id="jump"') < html.indexOf('id="summary"'), '跳转条要在侧栏最上面');
+  assert(/\.m-only,\.t-hint\{display:none\}/.test(html), '.m-only 默认（电脑）要隐藏');
+  const mq = html.slice(html.indexOf('@media (max-width:720px){'));
+  assert(/\.m-only\{display:block\}/.test(mq) && /\.jump\{display:flex\}/.test(mq), '手机宽度下才显示跳转条和 .m-only');
+  assert(html.includes('id="mSize"') && /#app\.read\{grid-template-rows:30dvh auto\}/.test(mq), '手机上应能切换「展开文字」（文字区七成屏）');
+  assert(/<div id="hint"><span class="k-hint">[^<]*滚轮[^<]*<\/span><span class="t-hint">[^<]*双指[^<]*<\/span><\/div>/.test(html), '3D 提示应分键盘版和触屏版');
+  assert(/@media \(hover:none\) and \(pointer:coarse\)\{\.k-hint\{display:none\}\.t-hint\{display:inline\}\}/.test(html), '触屏设备显示手势提示、藏键盘提示');
+  assert(/<span class="t-hint">[^<]*左右滑/.test(html), '效果图说明在触屏上应说「左右滑换图」');
+  assert(/#app\{grid-template-columns:minmax\(0,1fr\)/.test(mq) && /#lightbox\{[^}]*grid-template-columns:minmax\(0,1fr\)/.test(html), '手机网格列和大图网格列要写 minmax(0,1fr)，写 1fr 会被横滑条撑宽（12-17 实测整页变 529 px）');
+}
 assert(!html.includes('E 换引擎'), '灯箱提示不应再写「E 换引擎」（12-14 晚删了 D5）');
 assert.strictEqual(html.includes('E 换一套'), renders.engines.length > 1, '有多套时灯箱提示写「E 换一套」（12-15 晚加 D5 后从「换时段」改名），只有一套时不写');
 assert(!html.includes('2026-12-09 · 方案验证'), '页脚日期不应停在 12-09');
