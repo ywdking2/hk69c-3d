@@ -8,7 +8,7 @@ APP="/Applications/SketchUp 2027/SketchUp.app"
 REC="$HOME/Library/Application Support/SketchUp 2027/SketchUp/working"
 if pgrep -x SketchUp >/dev/null; then pkill -9 -x SketchUp; perl -e 'sleep 3'; fi
 # 每次 open -na，macOS 都会在临时目录旁的 X/ 下给应用留一份签名克隆，pkill -9 之后不回收：
-# 2026-12-09～12-16 堆了 384 份、663 万个文件，实占约 16 GB（du 显示 827 GB 是 APFS 共享块的假象），把内置盘挤到只剩 9 GB。
+# 2026-12-09～12-16 堆了 384 份、663 万个文件；du 显示 827 GB 是 APFS 共享块的假象，12-18 删掉后实测释放 5.1 GiB、少了 875 万个 inode。
 # 走到这里已没有 SketchUp 在跑，旧克隆全是孤儿，启动前清掉。
 CLONES="$(dirname "$(getconf DARWIN_USER_TEMP_DIR)")/X/com.sketchup.SketchUp.2027.code_sign_clone"
 if ! pgrep -x SketchUp >/dev/null && [ -d "$CLONES" ]; then rm -rf "$CLONES"/code_sign_clone.*; fi
